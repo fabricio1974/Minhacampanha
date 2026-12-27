@@ -32,6 +32,7 @@
   <div class="busca"><svg><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar lugar, NPC ou nome" aria-label="Buscar" autocomplete="off"><div id="resultados" class="resultados" hidden></div></div>
   <button id="bt-camadas" class="redondo" aria-expanded="false" title="Camadas"><svg><use href="#i-camadas"/></svg></button>
   <button id="bt-indice" class="redondo" aria-expanded="false" title="Índice da campanha"><svg><use href="#i-livro"/></svg></button>
+  <button id="bt-trilha" class="redondo" aria-pressed="false" title="Trilha sonora"><svg><use href="#i-nota"/></svg></button>
   <button id="bt-arquivo" class="redondo" aria-expanded="false" title="Guardar e abrir a campanha"><svg><use href="#i-arca"/></svg></button>
 </div>
 
@@ -41,6 +42,7 @@
 <aside id="painel" class="folha painel" hidden aria-label="Notas"></aside>
 
 <div id="faixa" class="faixa" hidden></div>
+<section id="tocador" class="folha tocador" hidden aria-label="Trilha sonora"><div id="video" hidden></div><div id="toc-corpo"></div></section>
 <div id="aviso" class="aviso" role="status" hidden></div>
 <div id="carregando" class="carregando"><p>Desenhando o mapa</p></div>
 
@@ -64,6 +66,14 @@
   <symbol id="i-relevo" viewBox="0 0 24 24"><path d="M2.5 18.5 9 7l3.5 5.500L15 9l6.5 9.5z"/><path d="m9 7 1.5 6 2-1M15 9l1.5 5M12 15l2 3"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M9 17.500V5l10-1.800v12.500M9 8.500l10-1.800"/><path d="M9 17.500c0 1.600-1.300 2.700-3 2.700s-2.600-1-2.600-2.300 1.300-2.500 3-2.500 2.600.8 2.600 2.100zM19 15.700c0 1.600-1.300 2.700-3 2.700s-2.600-1-2.600-2.300 1.300-2.500 3-2.500 2.600.8 2.600 2.100z"/></symbol>
+  <symbol id="i-imagem" viewBox="0 0 24 24"><path d="M3.500 5.500h17v13h-17zM4 16l5-5.500 4 4.300 2.500-2.300 4.500 4.300"/><circle cx="15.500" cy="9" r="1.400"/></symbol>
+  <symbol id="i-toca" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3.200"/></symbol>
+  <symbol id="i-prox" viewBox="0 0 24 24"><path d="M6 6v12l9-6z" fill="currentColor"/><path d="M18 6v12"/></symbol>
+  <symbol id="i-ante" viewBox="0 0 24 24"><path d="M18 6v12l-9-6z" fill="currentColor"/><path d="M6 6v12"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9 4.500 7.500 7.500L9 19.500"/></symbol>
+  <symbol id="i-sobe" viewBox="0 0 24 24"><path d="M12 19V6M6.500 11 12 5.500 17.500 11"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 </defs></svg>
 <script src="vendor/maplibre-gl.js"></script>

@@ -1,0 +1,37 @@
+// Trabalhadores que pintam em segundo plano, e a altitude do terreno para a câmera, os nomes e o cursor.
+export const base = new URL('../', import.meta.url).href, dpr = window.devicePixelRatio || 1;
+export const nitidez = dpr >= 1.75 ? Math.min(2, dpr) : 1.35;
+export const cam = {};                                    // camadas ligadas
+const nTrab = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)), fila = [], espera = new Map(); let seq = 0;
+const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.livre = true; w.postMessage({ tipo: 'iniciar', base });
+  w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.livre = true; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
+// poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
+const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); if (!ent) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
+function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, 3)) p.ok(m); if (prontas.length) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
+function girar() { for (const w of trab) { if (!w.livre) continue; let j; do j = fila.pop(); while (j && j.cancelado); if (!j) return; w.livre = false; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); } }
+export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
+export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); fila.push(j); girar(); });
+export const ocupacao = () => ({ fila: fila.length, esp: espera.size });
+
+const nums = u => u.split('://')[1].split('/').map(Number);
+export function protocolos(ml) {
+  for (const [nome, modo] of [['nanquim', 'mapa'], ['chao', 'chao'], ['mundo', 'mundo'], ['veu', 'mundo']]) ml.addProtocol(nome, async (p, ab) => { const [z, x, y] = nums(p.url); return { data: (await tarefa({ modo, z, x, y, perto: nome === 'veu' }, ab.signal)).bm }; });
+  ml.addProtocol('altura', async (p, ab) => { const [z, x, y] = nums(p.url), r = await tarefa({ modo: 'altura', z, x, y }, ab.signal); if (r.h) guardar(`${z}/${x}_${y}`, r.h); return { data: r.bm }; });
+}
+
+/* ---------- altitude ---------- */
+export const merc = ([lo, la]) => { const s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
+export const geo = (X, Y) => [X * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI];
+const indice = fetch(base + 'data/indice.json').then(r => r.json()).then(i => Object.fromEntries(Object.entries(i.d).map(([z, s]) => [z, new Set(s.split(' '))])));
+const prontos = new Map(), pedidos = new Map();           // ladrilhos de altitude na memória
+function guardar(k, h) { prontos.delete(k); prontos.set(k, h); if (prontos.size > 160) prontos.delete(prontos.keys().next().value); }
+async function ladrilho(z, x, y) { const k = `${z}/${x}_${y}`; if (prontos.has(k)) return prontos.get(k); if (!(await indice)[z]?.has(`${x}_${y}`)) return null; if (!pedidos.has(k)) pedidos.set(k, tarefa({ modo: 'altura', z, x, y }).then(r => { r.bm.close(); pedidos.delete(k); if (r.h) guardar(k, r.h); return r.h; })); return pedidos.get(k); }
+const ler = (H, a, b) => { const X = a * 256 + 1.5, Y = b * 256 + 1.5, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, o = j * 260 + i; return (H[o] * (1 - u) + H[o + 1] * u) * (1 - v) + (H[o + 260] * (1 - u) + H[o + 261] * u) * v; };
+export async function altitudeEm({ lng, lat }) { const [X, Y] = merc([lng, lat]); for (const z of [10, 9, 8]) { const n = 2 ** z, x = Math.floor(X * n), y = Math.floor(Y * n), h = await ladrilho(z, x, y); if (h) return ler(h, X * n - x, Y * n - y); } return 0; }
+// a melhor altitude que já está na memória, sem esperar
+export function altJa(X, Y) { for (let z = 10; z >= 8; z--) { const n = 2 ** z, x = Math.floor(X * n), y = Math.floor(Y * n), h = prontos.get(`${z}/${x}_${y}`); if (h) return ler(h, X * n - x, Y * n - y); } return alto(X, Y); }
+
+// terreno do Japão bem suavizado, sempre na memória: é ele que a câmera acompanha
+let G = null; const GX = 52 / 64, GY = 21 / 64, GN = 1 / 64 / 256 * 2;
+export const altoPronto = (async () => { const b = await createImageBitmap(await (await fetch(base + 'data/alto.webp')).blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, H = new Float32Array(b.width * b.height); for (let i = 0; i < H.length; i++) H[i] = d[i * 4] * 12; G = { H, w: b.width, h: b.height }; })().catch(e => console.error(e));
+export function alto(X, Y) { if (!G) return 0; const a = (X - GX) / GN - .5, b = (Y - GY) / GN - .5, i = Math.floor(a), j = Math.floor(b); if (i < 1 || j < 1 || i > G.w - 3 || j > G.h - 3) return 0; const p = t => { const a = 1 - t; return [a * a * a / 6, (4 - 6 * t * t + 3 * t * t * t) / 6, (4 - 6 * a * a + 3 * a * a * a) / 6, t * t * t / 6]; }, u = p(a - i), v = p(b - j); let s = 0; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) s += G.H[(j - 1 + r) * G.w + i - 1 + c] * u[c] * v[r]; return s; }

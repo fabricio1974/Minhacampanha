@@ -119,7 +119,7 @@ export const NOMES = [
   ["rio-kumano-r", "Rio Kumano", "rio", 135.8007, 33.9491, -80, 13, 8, 12.5, 0],
   ["rio-sagami-r", "Rio Sagami", "rio", 139.3236, 35.5507, 43, 12, 8.6, 12.5, 0],
   ["rio-kushiro-r", "Rio Kushiro", "rio", 144.4789, 43.2091, -51, 12, 8.6, 12.5, 0],
-  ["lago-biwa-l", "Lago Biwa", "lago", 136.0808, 35.0447, 0, 14, 6.8, 12.5, 0],
+  ["lago-biwa-l", "Lago Biwa", "lago", 136.09, 35.29, 0, 14, 6.8, 12.5, 0],
   ["lago-kasumigaura-l", "Lago Kasumigaura", "lago", 140.3558, 35.9338, 0, 13, 8.2, 12.5, 0],
   ["lagoa-saroma-l", "Lagoa Saroma", "lago", 143.8242, 44.0877, 0, 13, 8.2, 12.5, 0],
   ["lago-inawashiro-l", "Lago Inawashiro", "lago", 140.0874, 37.414, 0, 13, 8.2, 12.5, 0],

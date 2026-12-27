@@ -4,13 +4,20 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 
 ## Usar
 
-- **Clique no mapa** para criar um lugar. Escolha o símbolo e o caderno abre com Notas, NPCs, Locais, Ganchos e Segredos.
-- **Domínio** desenha um reino, um território de monstro ou uma zona de perigo.
-- **Rota** desenha estradas. **Medir** dá quilômetros e dias de viagem.
+- **Role para perto** e a câmera desce sozinha: de longe o mapa é plano, perto do chão o relevo se ergue. Arraste com o botão direito para girar e inclinar. A rosa dos ventos volta o norte para cima. Em **Camadas** dá para desligar a descida.
+- **Clique no mapa** para criar um lugar. O caderno abre com Notas, NPCs, Locais, Ganchos, Trilha e Segredos.
+- **Domínio** desenha um reino, um território de monstro ou uma zona de perigo. **Rota** desenha estradas, trilhas e rotas de navio. **Medir** dá quilômetros e dias de viagem.
 - **Clique num nome natural** (rio, serra, mar) para renomear ou ocultar.
-- O botão da montanha inclina o mapa e ergue o relevo. Arraste com o botão direito para girar.
+- **Imagens**: arraste para o caderno, cole com Ctrl+V ou use o botão. Vale para lugares, domínios, rotas, locais e NPCs. "Fotografar no mapa" usa a vista 3D como imagem do lugar.
+- **Trilha**: cada lugar e domínio tem faixas de calma e de combate, vindas do catálogo do Music RPG, do YouTube ou de um arquivo seu. Com "Seguir o mapa", a música muda conforme o lugar para onde você olha.
+- **Caderno do mundo** (no Índice) guarda notas, NPCs e trilha que valem para a campanha inteira.
+- Os reinos e cidades que já vêm no mapa são exemplos. Saem juntos em **Arquivo → Tirar os exemplos**.
 
-A campanha fica guardada no navegador. Em **Arquivo**, baixe uma cópia para levar a outro aparelho.
+## Onde fica guardado
+
+Tudo fica no navegador. Com a **senha do Mestre** (em Arquivo), também vai para o banco e abre em qualquer aparelho. Quem não tem a senha não lê nem grava nada lá. O banco guarda uma versão a cada dez minutos de trabalho, em "Versões anteriores".
+
+O banco é o projeto Supabase `oneshot-cartas`, só nas tabelas com prefixo `campanha_`, no balde privado `campanha` e na função `campanha`. O código está em `docs/banco/`. Esqueceu a senha? No painel do Supabase, apague a linha de `campanha_mestre` e crie outra pelo site; a campanha continua lá.
 
 ## Publicar no GitHub Pages
 
@@ -28,13 +35,20 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 
 | Pasta | O que tem |
 |---|---|
-| `js/app.js` | Mapa, ferramentas, caderno, busca |
-| `js/pintor.js` | Desenha cada pedaço do mapa (roda em segundo plano) |
-| `js/dados.js` | Guarda, baixa e abre a campanha |
+| `js/app.js` | Mapa, ferramentas, caderno, busca, imagens, trilha |
+| `js/camera.js` | A descida: inclinação e relevo conforme o zoom |
+| `js/cena.js` | Árvores, casas e castelos em pé, em WebGL. A disposição de cada cidade está em `plano` |
+| `js/letras.js` | Nomes presos ao mapa |
+| `js/pintor.js` | Pinta o mapa de longe, o chão de perto, reinos e rotas, e semeia as plantas (roda em segundo plano) |
+| `js/oficina.js` | Distribui o trabalho dos pintores e lê a altitude |
+| `js/trilha.js` | Tocador e catálogo |
+| `js/dados.js` | Guarda no navegador, imagens e cópias |
+| `js/banco.js` | Conversa com o banco |
 | `js/tipos.js` | Tipos de lugar, domínio e rota: mude aqui para criar novos |
 | `js/nomes.js` | Nomes naturais |
 | `data/` | Costa, rios, montanhas, relevo e vegetação, por nível de zoom |
-| `assets/` | Papel, símbolos e letras |
+| `data/exemplo.json` | O mundo de exemplo |
+| `assets/` | Papel, símbolos, letras e as figuras do 3D (`arvores.webp`) |
 | `ferramentas/` | Programas em Python e C que geraram `data/` e `assets/` |
 | `docs/pesquisa.md` | A pesquisa que guiou o site |
 
@@ -43,6 +57,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 - Relevo: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen; SRTM, GMTED2010, ETOPO1 e outras fontes).
 - Costa: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Aterros e portos modernos foram retirados.
 - Símbolos: [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0. Os castelos vêm de um mapa japonês do século XVII.
+- Árvores, casas e castelos da vista de perto: desenhados para este mapa (`ferramentas/arvores3d.py`).
 - Papel: [ambientCG](https://ambientcg.com), CC0.
 - Letras: Cartografa (Uncial Antiqua modificada, com k, P, t e g redesenhados) e Alegreya, licença OFL.
 - Mapa: [MapLibre GL JS](https://maplibre.org), BSD.

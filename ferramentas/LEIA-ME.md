@@ -12,6 +12,10 @@ Os programas ficaram como foram usados, com caminhos fixos em `/home/claude/work
 6. `raster_tiles.py`, `eco_tiles.py`, `raster9.py`, `vec.py`, `index.py`: gravam `data/`.
 7. `atlas.py`, `icons.py`, `tex.py`, `cartela.py`, `font.py`: gravam `assets/`.
 
+8. `carve.c` (compilar com `gcc -O3 -shared -fPIC -o carve.so carve.c -lm`) e `vales.py`: relevo do 3D, com os vales escavados ao longo dos rios. `alto.py`: terreno suavizado que a câmera acompanha.
+9. `arvores3d.py`: árvores, casas, castelos e fumaça da vista de perto.
+10. `exemplo_base.py` e `exemplos_rotas.py`: o mundo de exemplo, com as estradas traçadas pelo caminho mais fácil no relevo.
+
 `tudo.sh` roda os passos 4 a 6. `medidor.py` confere se todo afluente encosta no rio maior.
 
 Python: numpy, scipy, opencv, shapely, scikit-image, mercantile, pyogrio, cairocffi, Pillow, fonttools.

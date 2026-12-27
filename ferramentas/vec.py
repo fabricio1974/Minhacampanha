@@ -89,6 +89,7 @@ def build(Z):
             kl+=[enc(np.array(q.coords),x,y,S) for q in getattr(g,'geoms',[g]) if q.geom_type=='LineString' and not q.is_empty]
         if k: t['k']=k;t['kl']=kl
     # rios
+    GUARDA=[]
     def rivers(key,Z2):
         s2=2.0**(Z2-Z);px=pxu/s2;C=1.6
         for R,FZ in ((RJ,FJ),(RA,FA)) if Z<=8 else ((RJ,FJ),):
@@ -169,7 +170,9 @@ def build(Z):
                             i_=min(cand_,key=lambda i:pol[i].distance(e_));n_=shapely.shortest_line(e_,bd[i_]).coords[-1];vx,vy=X[-1]-n_[0]/px,Y[-1]-n_[1]/px;dd=math.hypot(vx,vy);al=7-dd
                         if dd<1e-6 or al<=.3 or al>40: break
                         X=np.r_[X,X[-1]+vx/dd*al];Y=np.r_[Y,Y[-1]+vy/dd*al];w=np.r_[w,w[-1]];t=np.r_[t,t[-1]+al]
-                Q=np.c_[X,Y]*px;ii=dp(Q,tol*.9/s2);w=w*np.clip(.45+t/60,0,1);q=Q[ii];w=w[ii]
+                Q=np.c_[X,Y]*px
+                if key=='r1': GUARDA.append((Q.copy(),np.asarray(w,np.float32).copy(),bool(foz and not cut)))
+                ii=dp(Q,tol*.9/s2);w=w*np.clip(.45+t/60,0,1);q=Q[ii];w=w[ii]
                 tx0,ty0=(q.min(0)*S-b).astype(int);tx1,ty1=(q.max(0)*S+b).astype(int)
                 for x in range(tx0,tx1+1):
                     for y in range(ty0,ty1+1):
@@ -182,7 +185,8 @@ def build(Z):
                             c=np.round((q[s_:e_]*S-np.array([x,y]))*EXT).astype(int);dd=c.copy();dd[1:]=c[1:]-c[:-1]
                             tiles[(x,y)].setdefault(key,[]).append(np.c_[dd,np.round(w[s_:e_]*10).astype(int)].ravel().tolist())
     rivers('r',Z)
-    if Z==10: rivers('r1',11)
+    if Z==10:
+        rivers('r1',11);pickle.dump(GUARDA,open('grid/r1.pkl','wb'))
     # montanhas
     MG=.17 if Z>=9 else .15;VG=.55 if Z>=8 else .25
     m=MT[min(Z,9)] if Z>=9 else MT[Z];m=m[np.argsort(m[:,1])]
