@@ -9,6 +9,14 @@ export const LUGARES = {
 export const DOMINIOS = {
   reino: { nome: 'Reino', plural: 'Reinos', cor: '#9c3b2e' }, monstro: { nome: 'Território de monstro', plural: 'Territórios de monstros', cor: '#4c5a2e' }, perigo: { nome: 'Zona de perigo', plural: 'Zonas de perigo', cor: '#6b3f63' },
 };
+// uso da terra: [singular, plural, cor, o que muda no lugar]
+export const TERRAS = {
+  arrozal: ['Arrozal', 'Arrozais', '#8fa892', 'Tabuleiros alagados. Na encosta viram terraços.'], roca: ['Plantação', 'Plantações', '#b89a45', 'Trigo, painço, nabo. Talhões de cores diferentes.'],
+  cha: ['Chá', 'Chá', '#5e7a40', 'Fileiras fechadas que seguem o morro.'], pomar: ['Pomar', 'Pomares', '#c0672e', 'Árvores de fruta em linha.'],
+  pasto: ['Pasto', 'Pastos', '#a3ab5f', 'Capim baixo, cercas e bichos.'], bosque: ['Mata plantada', 'Matas plantadas', '#647a3a', 'Floresta fechada onde antes não havia.'],
+  corte: ['Mata derrubada', 'Matas derrubadas', '#94764a', 'Terra nua, tocos e toras.'], queimada: ['Terra queimada', 'Terras queimadas', '#4f433a', 'Cinza e troncos pretos.'],
+  mina: ['Mina a céu aberto', 'Minas a céu aberto', '#a07a50', 'Um buraco em degraus.'], salina: ['Salina', 'Salinas', '#c9b8a6', 'Tanques rasos de água do mar secando.'],
+};
 export const ROTAS = { estrada: 'Estrada', trilha: 'Trilha', maritima: 'Rota marítima' };
 export const CORES = ['#9c3b2e', '#b5742a', '#a8912f', '#5f7038', '#3f6f64', '#3c5f86', '#5a4a86', '#8a4668', '#6a4a35', '#4a4640'];
 export const ATITUDES = ['Desconhecida', 'Aliado', 'Amigável', 'Neutro', 'Desconfiado', 'Hostil'];

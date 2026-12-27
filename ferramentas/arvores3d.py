@@ -230,10 +230,72 @@ def ponte():
     return arr(s)
 def sagrada():
     s=pinheiro((186,176,116),(104,96,56));return s
+# ---- uso da terra: pomar, queimada, corte, bichos, salina, mina
+def frutifera(claro,escuro,fruta,flor=False):
+    s,c=surf();b=178;sombra(c,96,b,44);tronco(c,96,120,b,12,galhos=2);L=[(66,100,27,23),(126,102,27,23),(80,78,28,24),(114,78,28,24),(96,62,27,22),(96,104,30,20)];massa(c,[(x+rng.normal(0,2),y+rng.normal(0,2),a,b_) for x,y,a,b_ in L],claro,escuro)
+    for i in range(34 if flor else 17):
+        a=rng.uniform(0,6.28);r=rng.uniform(.1,.92);x=96+48*r*math.cos(a);y=86+34*r*math.sin(a);c.arc(x,y,rng.uniform(2.6,3.8) if flor else 4.2,0,7);c.set_source_rgba(*rgb(fruta if not flor or i%3 else (255,240,236)));c.fill_preserve();c.set_source_rgba(*rgb(INK,.5 if flor else .85));c.set_line_width(1.0 if flor else 1.5);c.stroke()
+    return arr(s)
+def queimada(v=0):
+    s,c=surf();b=180;c.save();c.translate(96,b);c.scale(1,.2);c.arc(0,0,40,0,7);c.set_source_rgba(*rgb((40,28,22),.45));c.fill();c.restore();T=[(96,b),(93+v*6,130),(99-v*5,84),(95+v*4,34+v*18)]
+    tr(c,T,15,4,col=(30,20,14));tr(c,T,10,2,col=(74,60,50))
+    for y,k,l,h in ((126,1,34,30),(106,-1,38,34),(82,1,28,30),(66,-1,22,24),(50,1,14,18)):
+        if v and y<60: continue
+        P=[(96,y),(96+k*l*.55,y-h*.35),(96+k*l,y-h)];tr(c,P,7,2.6,col=(30,20,14));tr(c,P,4,1,col=(70,56,46));tr(c,[(96+k*l*.55,y-h*.35),(96+k*l*.95,y-h*.25)],3.4,1.6,col=(30,20,14))
+    for i in range(6): x=96+rng.uniform(-5,5);y=rng.uniform(100,168);c.arc(x,y,1.5,0,7);c.set_source_rgba(*rgb((206,98,40),.9));c.fill()
+    return arr(s)
+def toco(v=0):
+    s,c=surf();b=174;sombra(c,96,b,44);w=30+v*7;h=34-v*8;e=[(96-w-12,b),(96-w-1,b-10),(96-w,b-h)];d=[(96+w,b-h),(96+w+1,b-9),(96+w+13,b)];pol(c,e+d+[(96+w*.3,b-5),(96-w*.25,b+3)]);c.set_source_rgba(*rgb((134,90,54)));c.fill();tr(c,e,3,3);tr(c,d,3.2,3.4);tr(c,[(96-w-12,b),(96-w*.25,b+3),(96+w*.3,b-5),(96+w+13,b)],2.6,2.6)
+    for x in(-.6,-.2,.25,.65): tr(c,[(96+w*x,b-h+12),(96+w*x*1.1,b-6)],2,1.4,al=.7)
+    for r,cor in((1,(228,196,142)),(.66,(206,166,110)),(.34,(228,196,142))):
+        c.save();c.translate(96,b-h);c.scale(1,.36);c.arc(0,0,w*r,0,7);c.restore();c.set_source_rgba(*rgb(cor));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.8 if r==1 else 1.4);c.stroke()
+    if v: tr(c,[(96+16,b-h-6),(96+42,b-h-50)],5,5,col=(150,104,62));tr(c,[(96+13,b-h-6),(96+39,b-h-50)],1.6,1.6);tr(c,[(96+19,b-h-5),(96+45,b-h-49)],1.6,1.6);pol(c,[(96+6,b-h-2),(96+12,b-h-20),(96+28,b-h-10),(96+20,b-h+3)]);c.set_source_rgba(*rgb((176,178,172)));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.4);c.stroke()
+    return arr(s)
+def toras():
+    s,c=surf();b=176;sombra(c,96,b,66)
+    for x,y in((52,b-14),(82,b-14),(112,b-14),(67,b-38),(97,b-38),(82,b-62)):
+        P=[(x,y-14),(x+46,y-26),(x+46,y+2),(x,y+14)];pol(c,P);g=cairo.LinearGradient(0,y-24,0,y+14);g.add_color_stop_rgba(0,*rgb((176,126,80)));g.add_color_stop_rgba(1,*rgb((104,66,38)));c.set_source(g);c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.4);c.stroke();tr(c,[(x+14,y-6),(x+40,y-13)],1.5,1.2,al=.7)
+        for r,cor in((14,(232,202,150)),(8,(208,168,112)),(3,(232,202,150))): c.arc(x,y,r,0,7);c.set_source_rgba(*rgb(cor));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.4 if r==14 else 1.2);c.stroke()
+    return arr(s)
+def bicho(tipo):
+    s,c=surf();b=172;sombra(c,96,b,50);cor,esc={'boi':((150,98,60),(92,56,34)),'cavalo':((186,140,92),(112,74,44)),'ovelha':((244,234,206),(196,178,140))}[tipo];pern=dict(boi=34,cavalo=48,ovelha=24)[tipo];y0=b-pern
+    for x in(62,76,114,128): tr(c,[(x,y0-8),(x+(1 if x<96 else -1),b-14),(x,b)],10,7,col=INK);tr(c,[(x,y0-8),(x+(1 if x<96 else -1),b-14),(x,b)],6,3.6,col=esc if x in(76,128) else cor)
+    if tipo=='ovelha':
+        p=lobo(94,y0-20,42,28,12,.24);pol(c,p);g=cairo.RadialGradient(80,y0-36,4,94,y0-18,48);g.add_color_stop_rgba(0,*rgb((255,250,232)));g.add_color_stop_rgba(1,*rgb(esc));c.set_source(g);c.fill();tr(c,np.vstack([p,p[:1]]),2.6,2.8);[tr(c,[(x,y),(x+5,y+4),(x+10,y)],1.7,1.3,al=.6) for x,y in((70,y0-26),(90,y0-14),(106,y0-28),(82,y0-6),(112,y0-12))]
+        pol(c,[(128,y0-38),(150,y0-34),(158,y0-20),(148,y0-14),(130,y0-20)]);c.set_source_rgba(*rgb((92,70,54)));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.6);c.stroke()
+    else:
+        k=0 if tipo=='boi' else 6;C_=[(48,y0-30-k),(60,y0-46-k),(98,y0-42-k),(126,y0-52-k),(138,y0-30),(130,y0-4),(96,y0+4),(60,y0),(48,y0-10)]
+        t=np.linspace(0,1,64,endpoint=False);q=np.array(C_);n=len(q);P=[]
+        for u in t: i=int(u*n);f=u*n-i;a,b0,c0,d0=[q[(i+j)%n] for j in(-1,0,1,2)];P.append(.5*((2*b0)+(-a+c0)*f+(2*a-5*b0+4*c0-d0)*f*f+(-a+3*b0-3*c0+d0)*f**3))
+        P=np.array(P);pol(c,P);g=cairo.LinearGradient(0,y0-52,0,y0+6);g.add_color_stop_rgba(0,*rgb(mix(cor,(255,244,214),.3)));g.add_color_stop_rgba(1,*rgb(esc));c.set_source(g);c.fill();tr(c,np.vstack([P,P[:1]]),2.8,2.8)
+        if tipo=='boi':
+            H=[(130,y0-50),(152,y0-52),(168,y0-34),(162,y0-22),(140,y0-26)];pol(c,H);c.set_source_rgba(*rgb(cor));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.8);c.stroke();tr(c,[(146,y0-52),(142,y0-68),(152,y0-76)],6,2.4,col=INK);tr(c,[(146,y0-53),(143,y0-67),(151,y0-74)],3,1,col=(238,222,184));tr(c,[(134,y0-48),(124,y0-42)],5,3);tr(c,[(48,y0-30),(40,y0-8),(42,b-18)],3.4,4.4)
+            pol(c,[(76,y0-44),(94,y0-42),(98,y0-22),(82,y0-16),(72,y0-28)]);c.set_source_rgba(*rgb((238,222,190)));c.fill()
+        else:
+            H=[(118,y0-50),(138,y0-92),(150,y0-96),(172,y0-74),(168,y0-64),(150,y0-72),(138,y0-34)];pol(c,H);c.set_source_rgba(*rgb(cor));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.8);c.stroke();tr(c,[(144,y0-95),(142,y0-108)],5,2)
+            for i in range(7): tr(c,[(142-i*4,y0-94+i*8),(128-i*4,y0-86+i*8)],5,2,col=(70,42,24))
+            tr(c,[(48,y0-32),(34,y0-16),(36,b-22)],9,4,col=(70,42,24))
+    return arr(s)
+def espantalho():
+    s,c=surf();b=178;sombra(c,96,b,30);tr(c,[(96,b),(97,b-104)],7,6,col=INK);tr(c,[(96,b),(97,b-104)],4,3,col=(150,104,62));tr(c,[(48,b-78),(96,b-82),(146,b-74)],7,6,col=INK);tr(c,[(48,b-78),(96,b-82),(146,b-74)],4,3,col=(150,104,62))
+    P=[(60,b-88),(134,b-86),(130,b-66),(116,b-64),(120,b-34),(108,b-40),(98,b-30),(86,b-40),(74,b-32),(78,b-66),(62,b-68)];pol(c,P);g=cairo.LinearGradient(60,0,130,0);g.add_color_stop_rgba(0,*rgb((96,120,140)));g.add_color_stop_rgba(1,*rgb((54,70,90)));c.set_source(g);c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.8);c.stroke()
+    c.arc(97,b-104,15,0,7);c.set_source_rgba(*rgb((232,206,150)));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.6);c.stroke();pol(c,[(64,b-108),(97,b-138),(130,b-108),(97,b-101)]);c.set_source_rgba(*rgb((206,166,92)));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.stroke();[tr(c,[(97,b-137),(97+x,b-105)],1.4,1.2,al=.7) for x in(-22,-9,6,19)]
+    for x in(50,56,140,146): tr(c,[(x,b-76),(x+rng.uniform(-5,5),b-60)],2,1.2)
+    return arr(s)
+def sal():
+    s,c=surf();b=172;sombra(c,96,b,48);P=[(48,b),(66,b-24),(84,b-52),(97,b-66),(108,b-50),(126,b-24),(146,b),(118,b+5),(78,b+5)];pol(c,P);g=cairo.LinearGradient(60,b-50,140,b);g.add_color_stop_rgba(0,*rgb((255,253,244)));g.add_color_stop_rgba(1,*rgb((196,190,178)));c.set_source(g);c.fill();tr(c,P+P[:1],2.8,2.8);[tr(c,[(x,y),(x+4,y+12)],1.6,1.0,al=.55) for x,y in((104,b-44),(112,b-28),(100,b-22),(122,b-16),(108,b-10))]
+    return arr(s)
+def guindaste():
+    s,c=surf();b=178;sombra(c,96,b,52)
+    for q in([(58,b),(96,b-112)],[(134,b),(96,b-112)],[(100,b-6),(96,b-112)]): tr(c,q,9,8,col=INK);tr(c,q,5,4.4,col=(156,110,68))
+    tr(c,[(70,b-36),(122,b-36)],7,7,col=INK);tr(c,[(70,b-36),(122,b-36)],4,4,col=(156,110,68));c.arc(96,b-104,12,0,7);c.set_source_rgba(*rgb((206,166,110)));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2.8);c.stroke();tr(c,[(96,b-92),(96,b-62)],2,2);face(c,[(84,b-62),(108,b-62),(104,b-44),(88,b-44)],(150,104,62),(96,62,36),2.4)
+    for x in(140,152,146): pol(c,[(x-9,b),(x-5,b-11),(x+5,b-10),(x+9,b)]);c.set_source_rgba(*rgb((178,150,112)));c.fill_preserve();c.set_source_rgba(*rgb(INK));c.set_line_width(2);c.stroke()
+    return arr(s)
 V=[((190,188,120),(112,106,56)),((180,174,106),(102,92,46)),((202,188,120),(130,108,58)),((166,170,104),(90,92,48))]
 OUTONO=[((222,166,104),(158,88,44)),((214,146,92),(146,70,36))]
 G=dict(f=[folhosa(*V[i%4],alt=rng.uniform(.9,1.12),larg=rng.uniform(.9,1.12)) for i in range(8)],o=[folhosa(*OUTONO[i%2],alt=.95,larg=.95) for i in range(2)],m=[pinheiro((176,168,112),(98,92,54)) for _ in range(4)],c=[cedro((166,158,108),(88,82,48),larg=rng.uniform(.72,1.0)) for _ in range(6)],b=[bambu((186,192,112),(112,122,58)) for _ in range(2)],a=[arbusto(*V[i]) for i in range(3)],g=[capim() for _ in range(3)],j=[junco() for _ in range(3)],p=[pedra() for _ in range(3)],s=[fumo(34),fumo(40)],
  h=[casa(0,30),casa(1,29),casa(2,31),casa(0,25)],K=[castelo(5,50)],C=[castelo(3,42)],F=[castelo(3,54,(92,70,56),(48,34,28))],P=[pagode()],T=[templo()],I=[torii()],R=[ruina(0),ruina(1)],A=[tenda()],M=[caverna()],O=[caverna(True)],W=[torre()],N=[porto()],G=[tumulos()],L=[marco()],E=[espadas()],B=[ponte()],S=[folhosa((226,204,160),(168,134,86),1.12,1.12)],u=[susuki() for _ in range(2)],l=[higanbana() for _ in range(2)])
+G.update(y=[frutifera((176,184,108),(98,108,56),(214,104,38)),frutifera((230,184,176),(176,112,108),(250,214,206),True)],q=[queimada(0),queimada(1)],t=[toco(0),toco(1)],r=[toras()],v=[bicho('boi'),bicho('cavalo'),bicho('ovelha')],e=[espantalho()],z=[sal()],w=[guindaste()])
 L=[(k,i,im) for k,l in G.items() for i,im in enumerate(l)];N=8;C=CP;R=math.ceil(len(L)/N);A=np.zeros((R*C,N*C,4),np.float32);meta={}
 for n,(k,i,im) in enumerate(L): A[n//N*C:(n//N+1)*C,n%N*C:(n%N+1)*C]=im;meta.setdefault(k,[]).append(n)
 al=np.maximum(A[...,3:],1e-3);o=np.dstack([np.clip(np.where(A[...,3:]>.5,A[...,:3]/al*255,INK),0,255),A[...,3]]).astype(np.uint8)

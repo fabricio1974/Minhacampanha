@@ -6,7 +6,7 @@ export const ajuste = { auto: true, giro: 0, desvio: 0 };
 export const inclinacao = z => 55 * liso(9.06, 10.3, z) + 6 * liso(10.35, 12.2, z);
 export const exagero = z => ajuste.auto ? liso(9.26, 10.1, z) * (2.05 - .55 * liso(10.2, 12.4, z)) : 0;
 export const peso = z => ajuste.auto ? liso(9.02, 9.6, z) : 0;
-export const nascer = z => ajuste.auto ? liso(9.03, 9.27, z) : 0;       // quanto da cena 3D já apareceu
+export const nascer = z => ajuste.auto ? liso(9.09, 9.32, z) : 0;       // quanto da cena 3D já apareceu
 const TETO = 75;
 
 export function montarCamera(mapa, { aoTrocar }) {

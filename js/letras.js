@@ -1,14 +1,14 @@
 // Nomes do mapa: cada um é desenhado uma única vez como imagem; a cada quadro só muda de posição.
 import { dpr, merc, altJa } from './oficina.js';
 import { naTela, vista } from './cena.js';
-const Q = Math.min(3, dpr * 1.4), regua = document.createElement('canvas').getContext('2d'), CAP = 1.22, fonte = t => `${t}px Uncial, serif`;
-export const medir = (t, tam) => { regua.font = fonte(tam); return regua.measureText(t).width; };
+const Q = Math.min(3, dpr * 1.4), regua = document.createElement('canvas').getContext('2d'), CAP = 1.22, fonte = (t, f) => `${f || '400'} ${t}px ${f ? 'AlegreyaSC' : 'Uncial'}, serif`;
+export const medir = (t, tam, f) => { regua.font = fonte(tam, f); return regua.measureText(t).width; };
 const maiuscula = /[A-ZÀ-Ý]/;
-function compor(texto, tam, esp) { let x = 0; const L = []; [...texto].forEach((c, i, a) => { const cap = maiuscula.test(c) && (i === 0 || a[i - 1] === ' '), t = cap ? tam * CAP : tam, w = medir(c, t); if (c !== ' ') L.push([c, x + w / 2, t, cap]); x += w + tam * esp; }); return { L, larg: x - tam * esp }; }
-export function largura(texto, tam, esp) { return Math.max(...texto.split('\n').map(l => compor(l, tam, esp).larg)) + 8; }
-export function gravar(texto, { tam, esp = .02, curva = 0, cor = '#6b3315', capital = '#8a3a14', papel = '#efdcab', nevoa = .55, halo = .72, raio = 5, fio = 6 }) {
-  const linhas = texto.split('\n').map(l => compor(l, tam, esp)), W = Math.max(...linhas.map(l => l.larg)) + 44, H = tam * (1.3 + 1.15 * (linhas.length - 1)) + Math.abs(curva) + 40, c = document.createElement('canvas'); c.width = Math.ceil(W * Q); c.height = Math.ceil(H * Q); c.style.width = W + 'px'; c.style.height = H + 'px';
-  const pinta = (g, f) => linhas.forEach(({ L, larg }, i) => L.forEach(([ch, x, t, cap]) => { const u = (x - larg / 2) / (larg / 2 || 1), y = tam * .32 + (i - (linhas.length - 1) / 2) * tam * 1.15 + curva * (u * u - .5); g.save(); g.translate(W / 2 + x - larg / 2, H / 2 + y); if (curva) g.rotate(Math.atan(4 * curva * u / larg)); g.font = fonte(t); g.textAlign = 'center'; f(g, ch, cap); g.restore(); }));
+function compor(texto, tam, esp, f) { let x = 0; const L = []; [...texto].forEach((c, i, a) => { const cap = maiuscula.test(c) && (i === 0 || a[i - 1] === ' '), t = cap ? tam * CAP : tam, w = medir(c, t, f); if (c !== ' ') L.push([c, x + w / 2, t, cap]); x += w + tam * esp; }); return { L, larg: x - tam * esp }; }
+export function largura(texto, tam, esp, f) { return Math.max(...texto.split('\n').map(l => compor(l, tam, esp, f).larg)) + 8; }
+export function gravar(texto, { tam, esp = .02, curva = 0, cor = '#6b3315', capital = '#8a3a14', papel = '#efdcab', nevoa = .55, halo = .72, raio = 5, fio = 6, letra }) {
+  const linhas = texto.split('\n').map(l => compor(l, tam, esp, letra)), W = Math.max(...linhas.map(l => l.larg)) + 44, H = tam * (1.3 + 1.15 * (linhas.length - 1)) + Math.abs(curva) + 40, c = document.createElement('canvas'); c.width = Math.ceil(W * Q); c.height = Math.ceil(H * Q); c.style.width = W + 'px'; c.style.height = H + 'px';
+  const pinta = (g, f) => linhas.forEach(({ L, larg }, i) => L.forEach(([ch, x, t, cap]) => { const u = (x - larg / 2) / (larg / 2 || 1), y = tam * .32 + (i - (linhas.length - 1) / 2) * tam * 1.15 + curva * (u * u - .5); g.save(); g.translate(W / 2 + x - larg / 2, H / 2 + y); if (curva) g.rotate(Math.atan(4 * curva * u / larg)); g.font = fonte(t, letra); g.textAlign = 'center'; f(g, ch, cap); g.restore(); }));
   const g = c.getContext('2d'), m = document.createElement('canvas'), q = m.getContext('2d'); m.width = c.width; m.height = c.height;
   for (const [e, a, b] of [[15, nevoa, raio], [fio, halo, 1.6]]) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, m.width, m.height); q.setTransform(Q, 0, 0, Q, 0, 0); q.lineJoin = 'round'; q.strokeStyle = papel; q.lineWidth = e; pinta(q, (g, ch) => g.strokeText(ch, 0, 0)); g.globalAlpha = a; if ('filter' in g) { g.filter = `blur(${b * Q}px)`; g.drawImage(m, 0, 0); g.filter = 'none'; } else { g.globalAlpha = a / 5; for (let i = 0; i < 9; i++) g.drawImage(m, Math.cos(i * .7) * b * Q * .8, Math.sin(i * .7) * b * Q * .8); } }
   g.globalAlpha = 1; g.setTransform(Q, 0, 0, Q, 0, 0); pinta(g, (g, ch, cap) => { g.fillStyle = cap ? capital : cor; g.fillText(ch, 0, 0); }); return c;

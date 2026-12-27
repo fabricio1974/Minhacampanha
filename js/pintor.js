@@ -150,13 +150,14 @@ const VT = { 3: 24, 4: 27, 5: 32, 6: 38, 7: 50, 8: 72, 9: 104, 10: 140, 11: 84, 
 const LIMIAR = { 3: .88, 4: .84, 5: .78, 6: .71, 7: .66, 8: .62, 9: .58, 10: .55, 11: .52, 12: .50 };
 
 // ---------- domínios e rotas criados na campanha
-let MUNDO = { dominios: [], rotas: [], lugares: [] };
+let MUNDO = { dominios: [], rotas: [], lugares: [], terras: [] };
+importScripts('./terra.js');
 const merc = ([lo, la]) => { const r = la * Math.PI / 180; return [(lo + 180) / 360, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2]; };
 function suave(p, fechado, n = 3) { for (let k = 0; k < n; k++) { const q = [], m = p.length; if (!fechado) q.push(p[0]);
     for (let i = 0; i < (fechado ? m : m - 1); i++) { const a = p[i], b = p[(i + 1) % m]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } if (!fechado) q.push(p[m - 1]); p = q; } return p; }
 function prepararMundo(m) {
   const cx = (pts) => pts.reduce((c, p) => [Math.min(c[0], p[0]), Math.min(c[1], p[1]), Math.max(c[2], p[0]), Math.max(c[3], p[1])], [9, 9, -9, -9]);
-  MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }) };
+  MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) };
 }
 const naVista = (o, z, x, y) => { const n = 2 ** z, f = .2; return o.cx[0] * n < x + 1 + f && o.cx[2] * n > x - f && o.cx[1] * n < y + 1 + f && o.cx[3] * n > y - f; };
 function tracoMundo(o, z, x, y, S, fechado) { const n = 2 ** z, p = new Path2D(); o.q.forEach((v, i) => { const X = (v[0] * n - x) * S, Y = (v[1] * n - y) * S; i ? p.lineTo(X, Y) : p.moveTo(X, Y); }); if (fechado) p.closePath(); return p; }
@@ -227,28 +228,17 @@ async function pintar({ z, x, y, u, cam }) {
 // ---------- camada do mundo: reinos, monstros, perigos e rotas num véu transparente, para o resto não ser repintado
 async function pintarMundo({ z, x, y, u, cam, perto }) {
   const D = MUNDO.dominios.filter(d => cam[LIGA[d.tipo]] && naVista(d, z, x, y)), Rt = cam.rotas ? MUNDO.rotas.filter(r => naVista(r, z, x, y)) : [];
-  if (!D.length && !Rt.length) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v.transferToImageBitmap(); }
+  const campo = perto && z >= 10 && cam.lugares && cam.campos, lavra = cam.terras && z >= 5 && usoDaTerra(z, x, y, 24, 8, campo);
+  if (!D.length && !Rt.length && !lavra) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v.transferToImageBitmap(); }
   const { S, c, g } = tela(u);
-  g.lineJoin = g.lineCap = 'round'; const p3 = perto && z >= 9; for (const d of D) if (d.mar) aguada(g, d, z, x, y, u, S, p3);
+  g.lineJoin = g.lineCap = 'round'; const p3 = perto && z >= 9; if (lavra) { if (p3) await lavrar(g, z, x, y, u, S, campo); else { const t = achar('v', z, x, y); if (t) { const V = await lerV(t), f = 1 << t.d; g.save(); g.clip(caminho(V.f, S * f / EXT, -(x - t.x * f) * S, -(y - t.y * f) * S, true), 'evenodd'); lavrarPena(g, z, x, y, u); g.restore(); } } }
+  for (const d of D) if (d.mar) aguada(g, d, z, x, y, u, S, p3);
   const t = achar('v', z, x, y), T = D.filter(d => !d.mar);
   if (t && T.length) { const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S; g.save(); g.clip(caminho(V.f, k, ox, oy, true), 'evenodd'); for (const d of T) aguada(g, d, z, x, y, u, S, p3); for (const d of T) fronteira(g, d, z, x, y, u, S, p3); g.restore(); }
   for (const d of D) if (d.mar) fronteira(g, d, z, x, y, u, S, p3);
-  if (p3 && z >= 10 && t && cam.lugares && cam.campos) await arrozais(g, z, x, y, u, S);
   const perto10 = p3 && z >= 10 && t, V1 = perto10 && await lerV(t), f1 = t && 1 << t.d, lago = perto10 && V1.k && caminho(V1.k, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), terra1 = perto10 && caminho(V1.f, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), agua = perto10 && ((X, Y) => (lago && g.isPointInPath(lago, X, Y, 'evenodd')) || (X > 0 && Y > 0 && X < S && Y < S && !g.isPointInPath(terra1, X, Y, 'evenodd')));
   for (const r of Rt) if (perto10 && r.tipo !== 'maritima') { estrada(g, r, z, x, y, u, S, agua); if (cam.rios && V1.r1) { const fw = [.66, 1.2, 2.3][Math.min(2, z - 10)]; for (const c of cruzamentos(V1.r1, r, z, x, y, L * f1 / EXT, -(x - t.x * f1) * L, -(y - t.y * f1) * L, fw)) if (!agua(c[0] * u, c[1] * u)) ponte(g, c, z, u, r.tipo === 'trilha'); } } else rota(g, r, z, x, y, u, S, p3 ? { ...cam, lugares: z >= 10 ? 0 : cam.lugares, perto3: 1 } : cam);
   return c.transferToImageBitmap();
-}
-// arrozais e roças em volta de quem mora na planície, num desenho fixo no mundo
-async function arrozais(g, z, x, y, u, S) {
-  const n = 2 ** z, C = MUNDO.lugares.filter(l => l.raio >= 2.3).map(l => [(l.q[0] * n - x) * L, (l.q[1] * n - y) * L, 34 * l.raio * noMundo(z)]).filter(([a, b, r]) => a > -r && b > -r && a < L + r && b < L + r); if (!C.length) return;
-  const [q, eco] = [await relevoFino(z, x, y), await ecoAmostra(z, x, y)]; if (!q) return; const alt = altDe(q), cel = 15 * noMundo(z), gx = x * L, gy = y * L, e9 = 2 ** (9 - z), cm = 40075016.7 * .81 / n; if (cel < 5) return;
-  const t = achar('v', z, x, y), V = t && await lerV(t), m = new OffscreenCanvas(256, 256), h = m.getContext('2d', { willReadFrequently: true }), k = 256 * (1 << t.d) / EXT, ox = -(x - t.x * (1 << t.d)) * 256, oy = -(y - t.y * (1 << t.d)) * 256; h.fillStyle = '#fff'; h.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); h.fillStyle = h.strokeStyle = '#000'; h.lineWidth = 4; h.stroke(caminho(V.c || [], k, ox, oy, false)); if (V.r1) h.fill(fitas(V.r1, k, ox, oy, .5, [.6, 1.2, 2.4][Math.min(2, z - 10)], -3, .4, { gx: 0, gy: 0, a: 0, t: 0 })); if (V.k) h.fill(caminho(V.k, k, ox, oy, true), 'evenodd'); const D = h.getImageData(0, 0, 256, 256).data, seco = (X, Y) => X < 0 || Y < 0 || X >= L || Y >= L || D[((Y / 2 | 0) * 256 + (X / 2 | 0)) * 4] > 127;
-  g.save(); g.lineJoin = 'round'; for (let j = Math.floor(gy / cel) - 1; j <= (gy + L) / cel + 1; j++) for (let i = Math.floor(gx / cel) - 1; i <= (gx + L) / cel + 1; i++) {
-    const X = (i + .5) * cel - gx, Y = (j + .5) * cel - gy; let k = 0; for (const [a, b, r] of C) { const d = Math.hypot(X - a, Y - b); k = Math.max(k, 1 - d / r); } if (k <= 0 || k > .93) continue; const X9 = (gx + X) * e9, Y9 = (gy + Y) * e9; if (vn(X9 / 5, Y9 / 4.4, 61) + k * .5 < .62) continue;
-    const cx = Math.max(0, Math.min(L - 1, X)), cy = Math.max(0, Math.min(L - 1, Y)), a = cx / L, b = cy / L, d = .01, inc = Math.hypot(alt(Math.min(1, a + d), b) - alt(Math.max(0, a - d), b), alt(a, Math.min(1, b + d)) - alt(a, Math.max(0, b - d))) / (2 * d * cm); if (inc > .034 || !seco(X, Y) || !seco(X - cel * .5, Y) || !seco(X + cel * .5, Y) || !seco(X, Y - cel * .5) || !seco(X, Y + cel * .5) || mata(eco(cx, cy)[0], X9, Y9) > -.02) continue;
-    const c = (p, r) => [((p + (h2(p, r, 91) - .5) * .34) * cel - gx) * u, ((r + (h2(p, r, 92) - .5) * .34) * cel - gy) * u], Q = [c(i, j), c(i + 1, j), c(i + 1, j + 1), c(i, j + 1)], tm = h2(i, j, 93); g.beginPath(); Q.forEach((p, w) => w ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.globalAlpha = .62; g.fillStyle = tm < .34 ? '#a3b4a0' : tm < .66 ? '#b9b878' : tm < .85 ? '#cbb673' : '#a9ad6c'; g.fill(); g.globalAlpha = .8; g.lineWidth = Math.max(.7, 1.1 * noMundo(z)) * u; g.strokeStyle = '#7a5a30'; g.stroke();
-    if (z >= 11) { g.save(); g.clip(); g.globalAlpha = .5; g.lineWidth = .8 * u; g.strokeStyle = tm < .34 ? '#dfe6cf' : '#7d7038'; const v = tm * 10 % 1 > .5; for (let w = 1; w < 5; w++) { const f = w / 5; g.beginPath(); const A = Q[0], B = Q[1], E = Q[2], F = Q[3], mx = (p, r) => [p[0] + (r[0] - p[0]) * f, p[1] + (r[1] - p[1]) * f]; g.moveTo(...(v ? mx(A, B) : mx(A, F))); g.lineTo(...(v ? mx(F, E) : mx(B, E))); g.stroke(); } g.restore(); } }
-  g.restore();
 }
 // estrada vista de perto: leito de terra batida, irregular, com dois sulcos de roda. As larguras são do mundo, para casar entre ladrilhos de níveis diferentes
 const noMundo = z => 2 ** (z - 11);
@@ -349,14 +339,14 @@ async function semear({ z, x, y, cam }) {
   if (cam.lugares) for (const l of MUNDO.lugares) { const X = (l.q[0] * 2 ** z - x) * n, Y = (l.q[1] * 2 ** z - y) * n, r = px(tam * l.raio); if (X > -r && Y > -r && X < n + r && Y < n + r) { g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); } }
   for (const v of V.v || []) { g.beginPath(); g.arc((v[0] * f / EXT - (x - t.x * f)) * n, (v[1] * f / EXT - (y - t.y * f)) * n, px((v[2] === 3 ? 15 : 11) * 2 ** (z - 10)), 0, 7); g.fill(); }
   const D = g.getImageData(0, 0, n, n).data, livre = (X, Y) => D[((Y * u | 0) * n + (X * u | 0)) * 4] > 127, e9 = 2 ** (9 - z), gx = x * L, gy = y * L, som = r => l => l[Math.floor(r * l.length) % l.length], cm = 40075016.7 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z;
-  const A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b]);
-  const perto = cam.lugares ? MUNDO.lugares.filter(l => l.raio >= 2.3).map(l => [(l.q[0] * 2 ** z - x) * L, (l.q[1] * 2 ** z - y) * L, 40 * l.raio * 2 ** (z - 11)]) : [], roca = (X, Y) => perto.some(([a, b, r]) => Math.hypot(X - a, Y - b) < r);
+  const uso = cam.terras && usoDaTerra(z, x, y), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true), A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b]);
   for (let j = Math.ceil((gy - CEL) / CEL); j <= (gy + L + CEL) / CEL; j++) for (let i = Math.ceil((gx - CEL) / CEL); i <= (gx + L + CEL) / CEL; i++) {
     if (z > 8 && !(i & 1) && !(j & 1)) continue;                          // já plantado no nível de cima
     const r1 = h2(i, j, 101 + z), r2 = h2(i, j, 202 + z), r3 = h2(i, j, 303 + z), r4 = h2(i, j, 404 + z), X = (i + (r1 - .5) * .84) * CEL - gx, Y = (j + (r2 - .5) * .84) * CEL - gy; if (X < 0 || Y < 0 || X >= L || Y >= L || !livre(X, Y)) continue;
     const e = eco(X, Y), brejo = e[2], tp = e[1], X9 = (gx + X) * e9, Y9 = (gy + Y) * e9, q0 = mata(e[0], X9, Y9), a = X / L, b = Y / L, h = alt(a, b), d = .012, inc = Math.hypot(alt(Math.min(1, a + d), b) - alt(Math.max(0, a - d), b), alt(a, Math.min(1, b + d)) - alt(a, Math.max(0, b - d))) / (2 * d * cm), S = som(r3); if (h < .5) continue;
     const poe = (fig, tm, sb = 0) => ARV.has(fig) ? A.push([h2(i, j, 505 + z), a, b, h, fig, tm, sb, r4]) : O.push(a, b, h, fig, tm, sb, r4);
-    if (cam.florestas && h < 2550 && q0 > (inc > .95 ? .16 : 0)) {
+    let bosque = false; if (uso) { const T = uso(X, Y); if (T) { if (T.tipo === 'bosque') bosque = r2 < .97; else { const dd = uso.d; if (dd > 2) { plantarUso(T, dd, { z, r1, r2, r3, r4, X9, Y9, h, som, F: FIG, poe: (fig, tm) => O.push(a, b, h, fig, tm, 0, r4) }); continue; } } } }
+    if (cam.florestas && h < 2550 && (bosque || q0 > (inc > .95 ? .16 : 0))) {
       const porte = .84 + r4 * .36, man = vn(X9 / 26, Y9 / 22, 9), rub = vn(X9 / 34, Y9 / 30, 15);
       if (h > 2380) { if (r3 < .4) poe(som(r1)(FIG.a), .8 * porte); }
       else if (h > 1500) poe(S(FIG.c), .95 * porte);
@@ -368,11 +358,13 @@ async function semear({ z, x, y, cam }) {
     // bosques ralos de cedro nas encostas, que no mapa de longe ficam escondidos pelos desenhos de montanha
     if (cam.florestas && inc > .13 && inc < 1 && h > 120 && h < 2350 && vn(X9 / 24, Y9 / 21, 27) * .75 + vn(X9 / 7, Y9 / 6, 28) * .25 > .50 && r3 < .62) { poe(tp === 3 && h < 700 && r1 > .45 ? som(r2)(FIG.f) : som(r1)(FIG.c), .84 + r4 * .3); continue; }
     if (!cam.campos) continue;
+    if (lav) { const T = lav(X, Y); if (T?.campo && inc < .075 && q0 < -.02 && vn(X9 / 9, Y9 / 8, 61) + (1 - Math.hypot(lav.x0 + X * lav.e - T.c[0], lav.y0 + Y * lav.e - T.c[1]) / T.c[2]) * .6 > .55) { if (z === 10 && r3 < .02) poe(som(r1)(FIG.h), 1.5); else if (z === 11 && r3 < .012) poe(FIG.e[0], .74); continue; } }
     if (brejo > .40 + (r3 - .5) * .2) { if (r2 < .7) poe(som(r1)(FIG.j), .72 + r4 * .2); }
     else if ((inc > .75 || h > 2300) && r3 < .20 && z >= 10) poe(som(r1)(FIG.p), .62 + r4 * .4);
-    else if (z === 10 && r3 < .05 && inc < .06 && roca(X, Y)) poe(som(r1)(FIG.h), 2.0);
-    else if (z >= 10 && h < 2300) { const pr = vn(X9 / 7, Y9 / 6, 19), su = vn(X9 / 4.4, Y9 / 3.9, 21), fl = vn(X9 / 2.6, Y9 / 2.3, 23); if (su > .74 && h < 1100 && r3 < .72) poe(som(r1)(FIG.u), .86 + r4 * .3); else if (fl > .83 && h < 700 && r3 < .6) poe(som(r1)(FIG.l), .62 + r4 * .22); else if (r3 < .06 + .26 * pr) poe(som(r1)(FIG.g), .66 + r4 * .24); else if (r3 > .968) poe(som(r2)(FIG.a), .7); else if (r3 > .958) poe(som(r2)(FIG.p), .5 + r4 * .3); else if (r3 > .949) poe(som(r2)(h > 1300 ? FIG.c : FIG.f), 1.02); }
+        else if (z >= 10 && h < 2300) { const pr = vn(X9 / 7, Y9 / 6, 19), su = vn(X9 / 4.4, Y9 / 3.9, 21), fl = vn(X9 / 2.6, Y9 / 2.3, 23); if (su > .74 && h < 1100 && r3 < .72) poe(som(r1)(FIG.u), .86 + r4 * .3); else if (fl > .83 && h < 700 && r3 < .6) poe(som(r1)(FIG.l), .62 + r4 * .22); else if (r3 < .06 + .26 * pr) poe(som(r1)(FIG.g), .66 + r4 * .24); else if (r3 > .968) poe(som(r2)(FIG.a), .7); else if (r3 > .958) poe(som(r2)(FIG.p), .5 + r4 * .3); else if (r3 > .949) poe(som(r2)(h > 1300 ? FIG.c : FIG.f), 1.02); }
   }
+  // pomar: árvores em fila
+  if (uso && z === 10 && uso.T.some(T => T.tipo === 'pomar')) { const ps = 9.5; for (let j = Math.ceil(gy / ps); j < (gy + L) / ps; j++) for (let i = Math.ceil(gx / ps); i < (gx + L) / ps; i++) { const X = i * ps - gx, Y = j * ps - gy; if (!livre(X, Y)) continue; const T = uso(X, Y); if (!T || T.tipo !== 'pomar' || uso.d < 8 || h2(i, j, 95) < .06) continue; const h = alt(X / L, Y / L); if (h > .5) O.push(X / L, Y / L, h, FIG.y[vn((gx + X) / 60, (gy + Y) / 60, 96) > .52 ? 1 : 0], .74 + h2(i, j, 97) * .14, 0, h2(i, j, 98)); } }
   const fu = []; if (cam.vulcoes && V.v && z === 9) for (const v of V.v) { const a = v[0] * f / EXT - (x - t.x * f), b = v[1] * f / EXT - (y - t.y * f); if (!v[3] || a < 0 || b < 0 || a >= 1 || b >= 1) continue; const h = alt(a, b), g_ = v[2] >= 2 ? 1.15 : .85; for (let i = 0; i < 7; i++) fu.push(a, b, h, FIG.s[(i + v[3]) % 2], g_ * (.85 + i * .30), (.02 + i * .175) * g_, 10 + i + h2(v[3], i, 9) * .9); }
   const baixas = O.length / 7; A.sort((p, q) => p[0] - q[0]); for (const p of A) for (let i = 1; i < 8; i++) O.push(p[i]);
   return { v: new Float32Array(O), f: new Float32Array(fu), baixas };
@@ -409,6 +401,7 @@ function curvas(g, A, t, x, y, S, u) {
 async function glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra }) {
   const fila = [], G = R.G, A = R.glifos;
   const OC = 4, ON = Math.ceil((L + 160) / OC), oc = new Uint8Array(ON * ON);      // ocupação das montanhas
+  const uso = cam.terras && usoDaTerra(z, x, y, 24, z < 8 ? 4 : 8), daTerra = (X, Y) => uso && X > -23 && Y > -23 && X < L + 22 && Y < L + 22 ? uso(X, Y) : null;
   const marca = (X, Y, w) => { const rx = w * .46, ry = w * .30, cy = Y - w * .10; for (let j = Math.floor((cy - ry + 80) / OC); j <= (cy + ry + 80) / OC; j++) for (let i = Math.floor((X - rx + 80) / OC); i <= (X + rx + 80) / OC; i++) { if (i < 0 || j < 0 || i >= ON || j >= ON) continue; const ex = (i * OC - 80 - X) / rx, ey = (j * OC - 80 - cy) / ry; if (ex * ex + ey * ey < 1) oc[j * ON + i] = 1; } };
   // máscara: só terra firme, longe de rios, lagos e da linha da costa
   { const m = new OffscreenCanvas(ON, ON), q = m.getContext('2d', { willReadFrequently: true }), e = 1 / (OC * u); q.setTransform(e, 0, 0, e, 80 / OC, 80 / OC);
@@ -429,7 +422,7 @@ async function glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra }) {
     for (let i = 0; i < V.m.length; i += 5) {
       const X = (V.m[i] * k + ox) / u, Y = (V.m[i + 1] * k + oy) / u, w0 = V.m[i + 2], w = w0 * esc; if (X < -70 - w * geo || Y < -70 - w * geo || X > L + 70 + w * geo || Y > L + 80 + w * geo) continue;
       const alt = V.m[i + 3] * 15, mi = V.m[i + 4] * 25; let fora = false;
-      for (const v of vul) { const ex = (X - v[0]) / (v[2] * .56 + w * .34), ey = (Y - v[1] - v[2] * .06) / (v[2] * .44 + w * .16); if (ex * ex + ey * ey < 1) { fora = true; break; } } if (fora) continue;
+      for (const v of vul) { const ex = (X - v[0]) / (v[2] * .56 + w * .34), ey = (Y - v[1] - v[2] * .06) / (v[2] * .44 + w * .16); if (ex * ex + ey * ey < 1) { fora = true; break; } } if (fora) continue; { const T = daTerra(X, Y); if (T && T.tipo !== 'bosque' && T.tipo !== 'corte' && T.tipo !== 'queimada' && w < 40) continue; }
       marca(X, Y, z <= 9 ? w : w0 * geo); if (w0 < corte) continue;
       const wx = Math.round((V.m[i] / EXT + t.x) * 2048), wy = Math.round((V.m[i + 1] / EXT + t.y) * 2048), r = h2(wx, wy, 7);
       const tipo = w < 28 && alt < 480 && mi < 450 ? 'H' : w < 27 ? 'S' : w < 39 ? 'M' : w < 56 ? 'L' : 'X';
@@ -441,7 +434,7 @@ async function glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra }) {
     const livre = (X, Y) => { const i = (X + 80) / OC | 0, j = (Y + 80) / OC | 0; return i < 0 || j < 0 || i >= ON || j >= ON || !oc[j * ON + i]; };
     const esc = z >= 11 ? 1.25 : z === 10 ? 1.1 : 1;
     if (cam.florestas) {
-      const mi = [1, 1.12, 1.3, 1.55, 1.85, 2.15][Math.max(0, Math.min(5, z - 7))], cx = 5.3 * mi, cy = 3.6 * mi, gx = x * L, gy = y * L, F = (X, Y) => { const e = eco(X, Y), n = (vn((gx + X) / 42, (gy + Y) / 32, 3) - .5) * (z >= 10 ? .46 : .30) + (z >= 10 ? (vn((gx + X) / 120, (gy + Y) / 95, 8) - .5) * .5 : 0) + (vn((gx + X) / 15, (gy + Y) / 12, 4) - .5) * .16; return e[0] > .05 ? e[0] + n - th : -1; };
+      const mi = [1, 1.12, 1.3, 1.55, 1.85, 2.15][Math.max(0, Math.min(5, z - 7))], cx = 5.3 * mi, cy = 3.6 * mi, gx = x * L, gy = y * L, F = (X, Y) => { const T = daTerra(X, Y); if (T) return T.tipo === 'bosque' ? .3 : -1; const e = eco(X, Y), n = (vn((gx + X) / 42, (gy + Y) / 32, 3) - .5) * (z >= 10 ? .46 : .30) + (z >= 10 ? (vn((gx + X) / 120, (gy + Y) / 95, 8) - .5) * .5 : 0) + (vn((gx + X) / 15, (gy + Y) / 12, 4) - .5) * .16; return e[0] > .05 ? e[0] + n - th : -1; };
       for (let j = Math.floor((gy - 20) / cy); j <= (gy + L + 24) / cy; j++) for (let i = Math.floor((gx - 18) / cx); i <= (gx + L + 18) / cx; i++) {
         const r1 = h2(i, j, 1), r2 = h2(i, j, 2), r4 = h2(i, j, 6), X = (i + (j & 1) * .5 + (r1 - .5) * .95) * cx - gx, Y = (j + (r2 - .5) * 1.1) * cy - gy;
         const q = F(X, Y); if (q < -.07 || !livre(X, Y - 1)) continue;
@@ -456,7 +449,7 @@ async function glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra }) {
       const cx = 23, cy = 15, gx = x * L, gy = y * L;
       for (let j = Math.floor((gy - 12) / cy); j <= (gy + L + 14) / cy; j++) for (let i = Math.floor((gx - 20) / cx); i <= (gx + L + 20) / cx; i++) {
         const r1 = h2(i, j, 21), r2 = h2(i, j, 22), r3 = h2(i, j, 23), X = (i + (j & 1) * .5 + (r1 - .5) * .7) * cx - gx, Y = (j + (r2 - .5) * .8) * cy - gy, e = eco(X, Y);
-        if (!livre(X, Y)) continue;
+        if (!livre(X, Y) || daTerra(X, Y)) continue;
         if (e[2] > .42 + (r3 - .5) * .2) { fila.push([Y, 'r', Math.floor(r1 * 12), X, 15]); continue; }
         if (e[1] > 0 && e[0] < th - .10 && z >= 5) { if (r3 < .20) fila.push([Y, 'i', Math.floor(r1 * 10), X, 11]); else if (r3 < .34) fila.push([Y, 'b', Math.floor(r1 * 10), X, 8]); else if (r3 < .39) fila.push([Y, 'a', Math.floor(r1 * 18), X, 9.5]); }
       }
