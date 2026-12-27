@@ -1,20 +1,20 @@
 // Guarda a campanha no navegador (IndexedDB): o mundo num documento, as imagens e músicas à parte.
 const BANCO = 'minha-campanha', LOJA = 'mundo', ARQ = 'arquivos';
 export const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-export const vazio = () => ({ versao: 2, titulo: 'Minha Campanha', subtitulo: 'Três mil anos depois do fim', lugares: [], dominios: [], rotas: [], nomes: {}, camadas: {}, vista: null });
+export const vazio = () => ({ versao: 2, titulo: 'Minha Campanha', subtitulo: 'Três mil anos depois do fim', lugares: [], dominios: [], rotas: [], nomes: {}, camadas: {}, vista: null, fichas: [], quadros: [], ligacoes: [], musicas: {}, acervo: [] });
 let db = null, relogio = 0, aoFalhar = () => {}, aoSalvar = () => {};
-export let mundo = vazio();
+export let mundo = vazio(), edicao = 0;       // edicao muda a cada alteração: quem calcula em cima do mundo sabe quando refazer
 const abrir = () => new Promise((ok, erro) => { const r = indexedDB.open(BANCO, 2); r.onupgradeneeded = () => { for (const l of [LOJA, ARQ]) if (!r.result.objectStoreNames.contains(l)) r.result.createObjectStore(l); }; r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result); }; r.onerror = () => erro(r.error); });
 const pedir = (loja, modo, f) => new Promise((ok, erro) => { const t = db.transaction(loja, modo), r = f(t.objectStore(loja)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => erro(t.error); });
 export async function carregar(falha) {
   aoFalhar = falha;
-  try { db = await abrir(); const m = await pedir(LOJA, 'readonly', s => s.get('atual')); if (m) mundo = Object.assign(vazio(), m); navigator.storage?.persist?.(); } catch (e) { db = null; aoFalhar(e); }
+  try { db = await abrir(); const m = await pedir(LOJA, 'readonly', s => s.get('atual')); if (m) mundo = Object.assign(vazio(), m); edicao++; navigator.storage?.persist?.(); } catch (e) { db = null; aoFalhar(e); }
   if (await migrar(mundo)) await gravar(); return mundo;
 }
 const gravar = async () => { if (!db) return; try { await pedir(LOJA, 'readwrite', s => s.put(structuredClone(mundo), 'atual')); } catch (e) { aoFalhar(e); } };
 export const escutar = f => { aoSalvar = f; };
-export function salvar(ja, { calado } = {}) { clearTimeout(relogio); if (!calado) aoSalvar(); if (ja) return gravar(); relogio = setTimeout(gravar, 350); }
-export async function trocar(m, op) { mundo = Object.assign(vazio(), m); await migrar(mundo); return salvar(true, op); }
+export function salvar(ja, { calado } = {}) { clearTimeout(relogio); edicao++; if (!calado) aoSalvar(); if (ja) return gravar(); relogio = setTimeout(gravar, 350); }
+export async function trocar(m, op) { mundo = Object.assign(vazio(), m); edicao++; await migrar(mundo); return salvar(true, op); }
 export function validar(m) {
   if (!m || typeof m !== 'object' || !Array.isArray(m.lugares) || !Array.isArray(m.dominios) || !Array.isArray(m.rotas)) return false;
   const pt = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
@@ -29,8 +29,8 @@ export const guardarArquivo = (id, a) => db ? pedir(ARQ, 'readwrite', s => s.put
 export const idsGuardados = async () => db ? pedir(ARQ, 'readonly', s => s.getAllKeys()) : [];
 export async function novoArquivo(blob, { nome = '', tipo = 'imagem' } = {}) { const id = novoId(); await guardarArquivo(id, { blob, mime: blob.type, nome, tipo, enviado: false }); urls.set(id, URL.createObjectURL(blob)); return id; }
 export function urlDe(id) { if (urls.has(id)) return Promise.resolve(urls.get(id)); if (/^(assets|data)\//.test(id)) return Promise.resolve(id); if (!pedidos.has(id)) pedidos.set(id, (async () => { let a = await arquivo(id).catch(() => null); if (!a && buscarFora) { a = await buscarFora(id).catch(() => null); if (a) await guardarArquivo(id, a).catch(() => {}); } pedidos.delete(id); if (!a) return null; const u = URL.createObjectURL(a.blob); urls.set(id, u); return u; })()); return pedidos.get(id); }
-const todos = m => [...m.lugares, ...m.dominios, ...m.rotas].flatMap(o => [o, ...(o.npcs || []), ...(o.locais || [])]);
-export const usados = (m = mundo) => { const s = new Set(); for (const o of [...todos(m), m]) { for (const i of o.imgs || []) if (!/^(assets|data)\//.test(i.id)) s.add(i.id); for (const k of ['calma', 'combate']) for (const f of o.trilha?.[k] || []) if (f.arq) s.add(f.arq); } return s; };
+const todos = m => [...m.lugares, ...m.dominios, ...m.rotas, ...(m.fichas || []), m].flatMap(o => [o, ...(o.npcs || []), ...(o.locais || [])]);
+export const usados = (m = mundo) => { const s = new Set(); for (const f of m.acervo || []) if (f.arq) s.add(f.arq); for (const q of m.quadros || []) for (const c of q.cartas) if (c.img && !/^(assets|data)\//.test(c.img)) s.add(c.img); for (const o of todos(m)) { for (const i of o.imgs || []) if (!/^(assets|data)\//.test(i.id)) s.add(i.id); for (const k of ['calma', 'combate']) for (const f of o.trilha?.[k] || []) if (f.arq) s.add(f.arq); } return s; };
 // da versão antiga: a imagem morava dentro do documento
 async function migrar(m) { let mudou = false; for (const o of todos(m)) if (typeof o.img === 'string') { try { const b = await (await fetch(o.img)).blob(), id = await novoArquivo(b, { nome: o.nome }); (o.imgs ||= []).unshift({ id }); } catch { continue; } delete o.img; mudou = true; } m.versao = 2; return mudou; }
 // reduz a imagem antes de guardar
@@ -45,8 +45,12 @@ export async function copia() { const c = structuredClone(mundo), arqs = {}; for
 export async function abrirCopia(m) { const { arquivos, ...doc } = m; for (const id in arquivos || {}) if (!await arquivo(id)) { const a = arquivos[id], blob = await (await fetch(a.dados)).blob(); await guardarArquivo(id, { blob, mime: blob.type, nome: a.nome, tipo: a.tipo, enviado: false }); } await trocar(doc); }
 
 /* ---------- mundo de exemplo: entra sozinho quando a campanha está vazia, e sai inteiro com um clique ---------- */
-const GRUPOS = ['lugares', 'dominios', 'rotas'];
+const GRUPOS = ['lugares', 'dominios', 'rotas', 'fichas', 'quadros', 'ligacoes'];
 export const temExemplo = () => GRUPOS.some(k => mundo[k].some(o => o.exemplo));
-export const soExemplo = () => !GRUPOS.some(k => mundo[k].some(o => !o.exemplo));
-export async function porExemplo(url, op) { const e = await (await fetch(url)).json(); for (const k of GRUPOS) { const tem = new Set(mundo[k].map(o => o.id)); mundo[k].push(...e[k].filter(o => !tem.has(o.id))); } mundo.semExemplo = false; salvar(false, op); }
+export const soExemplo = () => !GRUPOS.some(k => mundo[k].some(o => !o.exemplo)) && !mundo.notas && !mundo.segredos && !mundo.npcs?.length && !mundo.acervo.length;
+const VERSAO_EX = 2;
+export async function porExemplo(url, op) { const e = await (await fetch(url)).json(); for (const k of GRUPOS) { const tem = new Set(mundo[k].map(o => o.id)); mundo[k].push(...(e[k] || []).filter(o => !tem.has(o.id))); } mundo.semExemplo = false; mundo.exemploV = VERSAO_EX; salvar(false, op); }
+// quem já tinha os exemplos antigos recebe as ligações novas, sem perder o que mudou neles
+const solto = s => s.replace(/\[\[([^\[\]|\n]+)(?:\|([^\[\]\n]+))?\]\]/g, (_, a, b) => b || a);
+export async function renovarExemplo(url) { if (!temExemplo() || (mundo.exemploV || 1) >= VERSAO_EX) return false; const e = await (await fetch(url)).json(), casa = (a, n) => { for (const k in n) if (typeof n[k] === 'string' && a[k] === solto(n[k])) a[k] = n[k]; else if (Array.isArray(n[k]) && Array.isArray(a[k]) && n[k][0] && typeof n[k][0] === 'object') n[k].forEach((x, i) => { const y = x.id ? a[k].find(z => z.id === x.id) : a[k][i]; if (y) casa(y, x); }); }; for (const k of GRUPOS) for (const n of e[k] || []) { const a = mundo[k].find(o => o.id === n.id); if (a) casa(a, n); else if (k === 'fichas' || k === 'quadros' || k === 'ligacoes') mundo[k].push(n); } mundo.exemploV = VERSAO_EX; salvar(false, { calado: true }); return true; }
 export function tirarExemplo() { for (const k of GRUPOS) mundo[k] = mundo[k].filter(o => !o.exemplo); mundo.semExemplo = true; salvar(); }

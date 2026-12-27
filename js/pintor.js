@@ -349,12 +349,13 @@ async function semear({ z, x, y, cam }) {
   if (cam.lugares) for (const l of MUNDO.lugares) { const X = (l.q[0] * 2 ** z - x) * n, Y = (l.q[1] * 2 ** z - y) * n, r = px(tam * l.raio); if (X > -r && Y > -r && X < n + r && Y < n + r) { g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); } }
   for (const v of V.v || []) { g.beginPath(); g.arc((v[0] * f / EXT - (x - t.x * f)) * n, (v[1] * f / EXT - (y - t.y * f)) * n, px((v[2] === 3 ? 15 : 11) * 2 ** (z - 10)), 0, 7); g.fill(); }
   const D = g.getImageData(0, 0, n, n).data, livre = (X, Y) => D[((Y * u | 0) * n + (X * u | 0)) * 4] > 127, e9 = 2 ** (9 - z), gx = x * L, gy = y * L, som = r => l => l[Math.floor(r * l.length) % l.length], cm = 40075016.7 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z;
+  const A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b]);
   const perto = cam.lugares ? MUNDO.lugares.filter(l => l.raio >= 2.3).map(l => [(l.q[0] * 2 ** z - x) * L, (l.q[1] * 2 ** z - y) * L, 40 * l.raio * 2 ** (z - 11)]) : [], roca = (X, Y) => perto.some(([a, b, r]) => Math.hypot(X - a, Y - b) < r);
   for (let j = Math.ceil((gy - CEL) / CEL); j <= (gy + L + CEL) / CEL; j++) for (let i = Math.ceil((gx - CEL) / CEL); i <= (gx + L + CEL) / CEL; i++) {
     if (z > 8 && !(i & 1) && !(j & 1)) continue;                          // já plantado no nível de cima
     const r1 = h2(i, j, 101 + z), r2 = h2(i, j, 202 + z), r3 = h2(i, j, 303 + z), r4 = h2(i, j, 404 + z), X = (i + (r1 - .5) * .84) * CEL - gx, Y = (j + (r2 - .5) * .84) * CEL - gy; if (X < 0 || Y < 0 || X >= L || Y >= L || !livre(X, Y)) continue;
     const e = eco(X, Y), brejo = e[2], tp = e[1], X9 = (gx + X) * e9, Y9 = (gy + Y) * e9, q0 = mata(e[0], X9, Y9), a = X / L, b = Y / L, h = alt(a, b), d = .012, inc = Math.hypot(alt(Math.min(1, a + d), b) - alt(Math.max(0, a - d), b), alt(a, Math.min(1, b + d)) - alt(a, Math.max(0, b - d))) / (2 * d * cm), S = som(r3); if (h < .5) continue;
-    const poe = (fig, tm, sb = 0) => O.push(a, b, h, fig, tm, sb, r4);
+    const poe = (fig, tm, sb = 0) => ARV.has(fig) ? A.push([h2(i, j, 505 + z), a, b, h, fig, tm, sb, r4]) : O.push(a, b, h, fig, tm, sb, r4);
     if (cam.florestas && h < 2550 && q0 > (inc > .95 ? .16 : 0)) {
       const porte = .84 + r4 * .36, man = vn(X9 / 26, Y9 / 22, 9), rub = vn(X9 / 34, Y9 / 30, 15);
       if (h > 2380) { if (r3 < .4) poe(som(r1)(FIG.a), .8 * porte); }
@@ -373,7 +374,8 @@ async function semear({ z, x, y, cam }) {
     else if (z >= 10 && h < 2300) { const pr = vn(X9 / 7, Y9 / 6, 19), su = vn(X9 / 4.4, Y9 / 3.9, 21), fl = vn(X9 / 2.6, Y9 / 2.3, 23); if (su > .74 && h < 1100 && r3 < .72) poe(som(r1)(FIG.u), .86 + r4 * .3); else if (fl > .83 && h < 700 && r3 < .6) poe(som(r1)(FIG.l), .62 + r4 * .22); else if (r3 < .06 + .26 * pr) poe(som(r1)(FIG.g), .66 + r4 * .24); else if (r3 > .968) poe(som(r2)(FIG.a), .7); else if (r3 > .958) poe(som(r2)(FIG.p), .5 + r4 * .3); else if (r3 > .949) poe(som(r2)(h > 1300 ? FIG.c : FIG.f), 1.02); }
   }
   const fu = []; if (cam.vulcoes && V.v && z === 9) for (const v of V.v) { const a = v[0] * f / EXT - (x - t.x * f), b = v[1] * f / EXT - (y - t.y * f); if (!v[3] || a < 0 || b < 0 || a >= 1 || b >= 1) continue; const h = alt(a, b), g_ = v[2] >= 2 ? 1.15 : .85; for (let i = 0; i < 7; i++) fu.push(a, b, h, FIG.s[(i + v[3]) % 2], g_ * (.85 + i * .30), (.02 + i * .175) * g_, 10 + i + h2(v[3], i, 9) * .9); }
-  return { v: new Float32Array(O), f: new Float32Array(fu) };
+  const baixas = O.length / 7; A.sort((p, q) => p[0] - q[0]); for (const p of A) for (let i = 1; i < 8; i++) O.push(p[i]);
+  return { v: new Float32Array(O), f: new Float32Array(fu), baixas };
 }
 // onde a estrada cruza um rio de verdade: [x, y, rumo, largura do rio] em px css do ladrilho (com folga para não cortar na emenda)
 function cruzamentos(rios, r, z, x, y, k, ox, oy, fw) {

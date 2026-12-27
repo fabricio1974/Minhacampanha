@@ -80,3 +80,53 @@ R('mar-leste','maritima','Rota da Sucata',[[139.72,35.25],[139.0,34.4],[137.2,34
 R('trilha-ezo','trilha','Rastro dos Ursos',e('ultima-lanterna')+[[140.35,42.25],[140.6,42.55],[141.0,42.4]]+e('grande-fogueira')+[[142.37,43.77]]+e('ursos'),'Não há placas. Siga as marcas de garra nas árvores.')]
 json.dump(dict(lugares=lug,dominios=dom,rotas=rot),open('exemplo_base.json','w'),ensure_ascii=False)
 print(len(lug),len(dom),len(rot),sum(len(l['npcs']) for l in lug))
+# ---- fichas, laços, quadro e textos ligados
+import re
+ex=json.load(open('exemplo_base.json'))
+fi=[dict(id='ex-aiko',tipo='personagem',nome='Aiko Tanuma',jogador='',papel='Humana, patrulheira',resumo='Escavadora que conhece cada andar das Torres Mortas.',jeito='Corda no ombro, caderno de mapas na mão. Conta os passos em voz baixa.',quer='Achar o irmão, que desceu às Galerias Fundas e não voltou.',notas='Cresceu na Rua das Bigornas. Deve um favor a Renji Sem Sombra.',segredos='O irmão não se perdeu. Ele foi chamado pelo nome.',exemplo=True),
+dict(id='ex-daigo',tipo='personagem',nome='Daigo Pé de Ferro',jogador='',papel='Anão, artífice',resumo='Aprendiz expulso que ainda dorme na oficina.',jeito='A perna é de metal azul, e ele jura que é pintura.',quer='Terminar a lâmina que Suzu das Tenazes começou.',notas='Foi aprendiz de Suzu das Tenazes por nove anos.',segredos='',exemplo=True),
+dict(id='ex-metal',tipo='nota',nome='O fim do metal',notas='# O fim do metal\nO metal de Kagerou acaba em dois anos. Quem já sabe:\n- [x] Tadaoki Hibana\n- [x] Suzu das Tenazes\n- [ ] os doze clãs do Xogunato das Cinzas\n- [ ] Shirogane, que compra tudo dali\n\n**Se vazar:** a trégua com o Domínio da Geada acaba na primavera.\n\n> A Zeladora tem a chave de um depósito que ninguém abriu.\n\n#trama',exemplo=True)]
+n=lambda l,i:f'npc:ex-{l}-n{i}'
+lac=[(n('kagerou',0),n('kagerou',2),'comprou a sombra dele'),('personagem:ex-aiko','personagem:ex-daigo','viajam juntos'),('dominio:ex-geada','dominio:ex-cinzas','trégua até a primavera'),(n('naniwa',0),n('akashima',0),'deve uma fortuna'),(n('kumoyama',0),'dominio:ex-tengu','foi criado por eles'),(n('porto-cinza',0),'lugar:ex-akashima','a filha mora lá')]
+C=[];S=[]
+def no(i,ref,x,y,w=250,h=140,**k): C.append(dict(id='ex-c-'+i,tipo='no',ref=ref,x=x,y=y,w=w,h=h,**k))
+C.append(dict(id='ex-c-g',tipo='grupo',nome='Embaixo da cidade',x=600,y=386,w=720,h=280,cor='#5a4a86'))
+no('kag','lugar:ex-kagerou',0,0,270,236);no('tad',n('kagerou',0),-380,-40,260,140);no('ren',n('kagerou',2),-380,230,260,140);no('suz',n('kagerou',1),20,340,260,140);no('tor','lugar:ex-torres',640,-10,270,236);no('gal','lugar:ex-galerias',640,444,260,140);no('zel',n('torres',0),1010,444,270,172);no('aik','personagem:ex-aiko',400,-300,270,140);no('dai','personagem:ex-daigo',20,600,270,140);no('met','nota:ex-metal',-420,460,300,230)
+C.append(dict(id='ex-c-t1',tipo='texto',x=960,y=20,w=280,h=170,cor='#a8912f',texto='**Pergunta da mesa**\nSe a [[A Zeladora]] entregar a chave, quem chega primeiro: os clãs ou os jogadores?\n- [ ] decidir antes da sessão 3'))
+no('mus','musica:yt-%s',20,-200,290,92)
+def st(a,la,b,lb,nome='',**k): S.append(dict(id=f'ex-s{len(S)}',de='ex-c-'+a,para='ex-c-'+b,la=la,lb=lb,nome=nome,**k))
+st('tad','l','kag','o','governa');st('kag','l','tor','o','arranca metal de');st('ren','n','tad','s','perdeu a sombra para',cor='#8a4668');st('zel','o','gal','l','tem a chave',cor='#5a4a86');st('aik','l','tor','n','procura o irmão',cor='#3c5f86');st('tor','s','gal','n','descem até');st('suz','n','kag','s','forja para');st('dai','n','suz','s','foi aprendiz de');st('met','n','ren','s');st('mus','s','kag','n')
+qd=[dict(id='ex-trama',nome='A trama do metal',cartas=C,setas=S,exemplo=True)]
+MUS=dict(calma=('KVi3iQOUlLU','x'),combate=('x','x'))
+ex.update(fichas=fi,quadros=qd,ligacoes=[dict(id=f'ex-l{i}',a=a,b=b,nome=t,exemplo=True) for i,(a,b,t) in enumerate(lac)])
+m=json.load(open('/home/claude/leitura/OneShotPandora/musicrpg/catalogo/musicas.json'));F={f['k']:f for f in m['faixas']}
+faixa=lambda k,i:dict(id='ex-m'+i,yt=(F[k].get('videos') or [k])[0],alt=(F[k].get('videos') or [])[1:4],nome=F[k]['nome'],cat=1)
+CALMA,COMB=json.load(open('faixas_ex.json'))
+for l in ex['lugares']:
+    if l['id']=='ex-kagerou': l['trilha'].update(calma=[faixa(CALMA,'0')],combate=[faixa(COMB,'1')])
+for c in C:
+    if c.get('ref')=='musica:yt-%s': c['ref']='musica:yt-'+faixa(CALMA,'0')['yt']
+# primeira menção de cada nome vira ligação
+nomes={}
+for l in ex['lugares']:
+    nomes[l['nome']]=l['id']
+    for x in l['npcs']+l['locais']: nomes[x['nome']]=x['id']
+for k in('dominios','rotas','fichas'):
+    for l in ex[k]: nomes[l['nome']]=l['id']
+R=re.compile(r'(?<!\w)('+'|'.join(re.escape(x) for x in sorted(nomes,key=len,reverse=True))+r')(?!\w)')
+def liga(t,eu):
+    ja=set(re.findall(r'\[\[([^\]|]+)',t))
+    def f(r):
+        a=r.group(1)
+        if nomes[a]==eu or a in ja or t[max(0,r.start()-2):r.start()]=='[[': return a
+        ja.add(a);return f'[[{a}]]'
+    return R.sub(f,t)
+def passa(o,eu):
+    for k in('governo','notas','segredos','segredo','quer','jeito','texto','resumo'):
+        if isinstance(o.get(k),str): o[k]=liga(o[k],eu)
+    for g in o.get('ganchos',[]): g['texto']=liga(g['texto'],eu)
+    for x in o.get('npcs',[])+o.get('locais',[]): passa(x,x['id'])
+for k in('lugares','dominios','rotas','fichas'):
+    for l in ex[k]: passa(l,l['id'])
+json.dump(ex,open('exemplo_base.json','w'),ensure_ascii=False)
+print('ligações no texto:',json.dumps(ex,ensure_ascii=False).count('[['))

@@ -18,7 +18,7 @@ export async function sair() { try { await pedir('sair'); } catch { /* a sessão
 export const mudarSenha = async (senha, novaS) => { const r = await pedir('mudarSenha', { senha, nova: novaS }); B.sessao = r.sessao; anotar(); };
 export const versoes = async () => (await pedir('versoes')).versoes, versao = async id => (await pedir('versao', { id })).doc;
 
-const doc = () => { const d = structuredClone(D.mundo); delete d.vista; delete d.camadas; delete d.viu3d; delete d.auto3d; delete d.som; return d; };   // o que é de cada aparelho não sobe
+const doc = () => { const d = structuredClone(D.mundo); delete d.vista; delete d.camadas; delete d.viu3d; delete d.auto3d; delete d.som; delete d.mesa; return d; };   // o que é de cada aparelho não sobe
 async function gravar(op) { const d = doc(), r = await pedir('salvar', { rev: B.rev, doc: d }, op); B.rev = r.rev; B.sujo = false; B.hora = new Date(); mudar('dentro'); }
 export async function sincronizar() {
   if (!B.sessao || ocupado) { if (ocupado) agendar(); return; } ocupado = true; mudar(B.sujo ? 'gravando' : B.estado === 'dentro' ? 'dentro' : 'lendo');

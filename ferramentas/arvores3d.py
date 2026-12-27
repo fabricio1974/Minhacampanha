@@ -70,12 +70,13 @@ def cedro(claro,escuro,larg=1.):
         c.restore();tr(c,[P[0],P[1],P[2]],2.4,2.9);tr(c,R,2.8,2.4);tr(c,[P[-1],P[0]],2.2,2.2);tr(c,[R[-1],P[-1]],2.3,2.2)
     return arr(s)
 def bambu(claro,escuro):
-    s,c=surf();b=178;sombra(c,96,b,40)
-    for i in range(9):
-        x=96+(i-4)*7+rng.normal(0,2);d=(i-4)*rng.uniform(3,7);h=rng.uniform(96,140);P=[(x,b-rng.uniform(0,4)),(x+d*.25,b-h*.5),(x+d,b-h)];tr(c,P,6.2,3.8);tr(c,P,3.6,1.8,col=mix(claro,escuro,.35))
-        for j in range(4): t=.2+.2*j;xx=np.interp(t,[0,.5,1],[p[0] for p in P]);yy=np.interp(t,[0,.5,1],[p[1] for p in P]);tr(c,[(xx-3,yy),(xx+3,yy)],1.6,1.6,al=.9)
-        for j in range(13):
-            t=rng.uniform(.5,1.05);xx=np.interp(t,[0,.5,1],[p[0] for p in P]);yy=np.interp(t,[0,.5,1],[p[1] for p in P]);a=rng.uniform(.2,2.9);l=rng.uniform(11,19);e=(xx+l*math.cos(a),yy+l*.62*math.sin(a));m=((xx+e[0])/2-2.4*math.sin(a),(yy+e[1])/2+2.4*math.cos(a));m2=((xx+e[0])/2+2.4*math.sin(a),(yy+e[1])/2-2.4*math.cos(a));pol(c,[(xx,yy),m,e,m2]);c.set_source_rgba(*rgb(mix(claro,escuro,rng.random()*.8)));c.fill_preserve();c.set_source_rgba(*rgb(INK,.9));c.set_line_width(1.35);c.stroke()
+    """touceira de bambu: colmos verdes com nos e tufos de folhas claras no alto"""
+    s,c=surf();b=178;sombra(c,96,b,40);H=[]
+    for i in rng.permutation(7):
+        x=96+(i-3)*8.5+rng.normal(0,2);d=(i-3)*rng.uniform(4,8);h=rng.uniform(104,140);P=[(x,b-rng.uniform(0,4)),(x+d*.25,b-h*.5),(x+d,b-h)];H.append(P);tr(c,P,7.4,4.6);tr(c,P,5.0,2.8,col=mix((168,176,104),(128,140,74),rng.random()*.8))
+        for j in range(5): t=.12+.17*j;xx=np.interp(t,[0,.5,1],[p[0] for p in P]);yy=np.interp(t,[0,.5,1],[p[1] for p in P]);tr(c,[(xx-3.2,yy),(xx+3.2,yy)],1.5,1.5,al=.8)
+    for P in H:
+        x,y=P[2];massa(c,[(x+rng.normal(0,4),y+rng.uniform(0,8),rng.uniform(13,18),rng.uniform(9,12)),(x*.7+P[1][0]*.3+rng.normal(0,7),y+rng.uniform(22,38),rng.uniform(11,15),rng.uniform(7,10))],claro,escuro)
     return arr(s)
 def arbusto(claro,escuro):
     s,c=surf();sombra(c,96,176,40);massa(c,[(74,152,25,20),(118,154,26,19),(96,142,28,23),(96,162,30,14)],claro,escuro);return arr(s)
@@ -231,7 +232,7 @@ def sagrada():
     s=pinheiro((186,176,116),(104,96,56));return s
 V=[((190,188,120),(112,106,56)),((180,174,106),(102,92,46)),((202,188,120),(130,108,58)),((166,170,104),(90,92,48))]
 OUTONO=[((222,166,104),(158,88,44)),((214,146,92),(146,70,36))]
-G=dict(f=[folhosa(*V[i%4],alt=rng.uniform(.9,1.12),larg=rng.uniform(.9,1.12)) for i in range(8)],o=[folhosa(*OUTONO[i%2],alt=.95,larg=.95) for i in range(2)],m=[pinheiro((176,168,112),(98,92,54)) for _ in range(4)],c=[cedro((166,158,108),(88,82,48),larg=rng.uniform(.72,1.0)) for _ in range(6)],b=[bambu((206,196,132),(140,130,72)) for _ in range(2)],a=[arbusto(*V[i]) for i in range(3)],g=[capim() for _ in range(3)],j=[junco() for _ in range(3)],p=[pedra() for _ in range(3)],s=[fumo(34),fumo(40)],
+G=dict(f=[folhosa(*V[i%4],alt=rng.uniform(.9,1.12),larg=rng.uniform(.9,1.12)) for i in range(8)],o=[folhosa(*OUTONO[i%2],alt=.95,larg=.95) for i in range(2)],m=[pinheiro((176,168,112),(98,92,54)) for _ in range(4)],c=[cedro((166,158,108),(88,82,48),larg=rng.uniform(.72,1.0)) for _ in range(6)],b=[bambu((186,192,112),(112,122,58)) for _ in range(2)],a=[arbusto(*V[i]) for i in range(3)],g=[capim() for _ in range(3)],j=[junco() for _ in range(3)],p=[pedra() for _ in range(3)],s=[fumo(34),fumo(40)],
  h=[casa(0,30),casa(1,29),casa(2,31),casa(0,25)],K=[castelo(5,50)],C=[castelo(3,42)],F=[castelo(3,54,(92,70,56),(48,34,28))],P=[pagode()],T=[templo()],I=[torii()],R=[ruina(0),ruina(1)],A=[tenda()],M=[caverna()],O=[caverna(True)],W=[torre()],N=[porto()],G=[tumulos()],L=[marco()],E=[espadas()],B=[ponte()],S=[folhosa((226,204,160),(168,134,86),1.12,1.12)],u=[susuki() for _ in range(2)],l=[higanbana() for _ in range(2)])
 L=[(k,i,im) for k,l in G.items() for i,im in enumerate(l)];N=8;C=CP;R=math.ceil(len(L)/N);A=np.zeros((R*C,N*C,4),np.float32);meta={}
 for n,(k,i,im) in enumerate(L): A[n//N*C:(n//N+1)*C,n%N*C:(n%N+1)*C]=im;meta.setdefault(k,[]).append(n)
