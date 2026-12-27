@@ -32,6 +32,7 @@ const RAIO = { capital: 4.7, cidade: 3.5, vila: 2.4, porto: 2.4, fortaleza: 2.6,
 const enviarMundo = () => avisarTodos({ tipo: 'mundo', dominios: M().dominios.map(({ id, tipo, cor, mar, pts }) => ({ id, tipo, cor, mar, pts })), rotas: M().rotas.map(({ id, tipo, pts }) => ({ id, tipo, pts })), lugares: [...lugares.values()].map(l => ({ p: l.d.p, lado: l.texto ? 0 : l.lado, z: l.zmin, raio: (RAIO[l.d.tipo] || 0) * (l.d.tam || 1) })) });
 
 /* ================= mapa ================= */
+if (!document.createElement('canvas').getContext('webgl2')) { $('#carregando p').textContent = 'Este navegador está sem aceleração gráfica (WebGL 2), e o mapa precisa dela. Ligue-a nas configurações do navegador ou abra em outro.'; throw new Error('sem WebGL 2'); }
 ajuste.auto = M().auto3d !== false;
 await Promise.all([document.fonts.load('30px Uncial').catch(() => {}), altoPronto]);
 const mapa = new maplibregl.Map({
