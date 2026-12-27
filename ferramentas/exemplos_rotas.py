@@ -48,4 +48,5 @@ if __name__=='__main__':
     for l in ex['lugares']:
         f=l['id'][3:]+'.webp'
         if os.path.exists('/home/claude/minhacampanha/data/exemplo/'+f): l['imgs']=[dict(id='data/exemplo/'+f)]
+    # depois deste: exemplo_terras.py, reinos.py e capas.py
     json.dump(ex,open('/home/claude/minhacampanha/data/exemplo.json','w'),ensure_ascii=False,separators=(',',':'));print(os.path.getsize('/home/claude/minhacampanha/data/exemplo.json')//1024,'KB')

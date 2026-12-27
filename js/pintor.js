@@ -160,9 +160,12 @@ function prepararMundo(m) {
   MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) };
 }
 const naVista = (o, z, x, y) => { const n = 2 ** z, f = .2; return o.cx[0] * n < x + 1 + f && o.cx[2] * n > x - f && o.cx[1] * n < y + 1 + f && o.cx[3] * n > y - f; };
+// recorta o contorno numa caixa em volta do ladrilho: a sombra da aguada é pintada fora da folha, e um reino muito maior que o ladrilho apareceria preto por cima
+function recorte(P, a, b) { for (const [e, v, s] of [[0, a, 1], [0, b, -1], [1, a, 1], [1, b, -1]]) { const Q = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], dp = (p[e] - v) * s, dq = (q[e] - v) * s; if (dp >= 0) Q.push(p); if (dp >= 0 !== dq >= 0) { const k = dp / (dp - dq); Q.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); } } P = Q; if (!P.length) break; } return P; }
+function areaMundo(o, z, x, y, S) { const n = 2 ** z, p = new Path2D(); recorte(o.q.map(v => [(v[0] * n - x) * S, (v[1] * n - y) * S]), -4 * S, 5 * S).forEach((v, i) => i ? p.lineTo(v[0], v[1]) : p.moveTo(v[0], v[1])); p.closePath(); return p; }
 function tracoMundo(o, z, x, y, S, fechado) { const n = 2 ** z, p = new Path2D(); o.q.forEach((v, i) => { const X = (v[0] * n - x) * S, Y = (v[1] * n - y) * S; i ? p.lineTo(X, Y) : p.moveTo(X, Y); }); if (fechado) p.closePath(); return p; }
 function aguada(g, d, z, x, y, u, S, perto) {
-  const p = tracoMundo(d, z, x, y, S, true); g.save(); g.clip(p); g.fillStyle = d.cor; g.globalAlpha = perto ? .06 : .12; g.fill(p);
+  const p = areaMundo(d, z, x, y, S); g.save(); g.clip(p); g.fillStyle = d.cor; g.globalAlpha = perto ? .06 : .12; g.fill(p);
   g.globalAlpha = perto ? .55 : 1; penumbra(g, avesso(p, S), S, perto ? 26 * u : 46 * u * Math.min(1.3, .55 + (z - 4) * .14), d.cor);
   if (d.tipo !== 'reino' && !(perto && z >= 10)) { const gx = x * L, gy = y * L; g.globalAlpha = .55; g.beginPath();
     if (d.tipo === 'monstro') { g.lineWidth = .9 * u; const P = 11; for (let c = Math.floor((gx + gy) / P) * P; c < gx + gy + 2 * L + P; c += P) { const o = c - gx - gy; g.moveTo(o * u, 0); g.lineTo((o - L) * u, L * u); } g.stroke(); }

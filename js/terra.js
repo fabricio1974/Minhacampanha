@@ -29,11 +29,17 @@ const COR = {
   mina: hxs('#cdae7a', '#8d6e50', '#77848a', '#6d9a90'), sal: hxs('#e6dcc6', '#d9c1a8', '#b3c0ba', '#d0b39c', '#efe7d4'), dique: hx('#7a5c33'), capim: hx('#aeb173') };
 let tU = 0, tV = 0, tW = 0, tH = 0, tB = 0, tMB = 0, tId = 0, tX = 0, tY = 0, tK = 0, tM = 0;
 // divide o chão em sítios (manchas grandes, cada uma com o seu rumo) e cada sítio em talhões
+// (guarda as nove sementes da vizinhança e o último talhão, porque os pontos vizinhos quase sempre caem nos mesmos)
+const SX = new Float64Array(9), SY = new Float64Array(9), SC = new Float64Array(9), SS = new Float64Array(9), SR = new Float64Array(9); let gI = 1e9, gJ = 1e9, gM = 0, gT = null, uR = -1, uJ = 0, uK = 1, uL = 0, uC = 1e9, uG = 0, uCw = 0;
 function talhao(t, wx, wy, cw, ch, M, giro) {
-  const wa = wx + (vn(wx / 46, wy / 46, 31) - .5) * M * .24, wb = wy + (vn(wx / 46 + 9, wy / 46 + 5, 32) - .5) * M * .24, mi = Math.floor(wa / M), mj = Math.floor(wb / M); let d1 = 1e18, d2 = 1e18, si = 0, sj = 0, sx = 0, sy = 0;
-  for (let j = mj - 1; j <= mj + 1; j++) for (let i = mi - 1; i <= mi + 1; i++) { const px = (i + .5 + (h2(i, j, 51) - .5) * .8) * M, py = (j + .5 + (h2(i, j, 52) - .5) * .8) * M, d = (wa - px) ** 2 + (wb - py) ** 2; if (d < d1) { d2 = d1; d1 = d; si = i; sj = j; sx = px; sy = py; } else if (d < d2) d2 = d; }
-  const an = t.giro + (h2(si, sj, 53) - .5) * giro, c = Math.cos(an), s = Math.sin(an), dx = wa - sx, dy = wb - sy, a = dx * c + dy * s, b = -dx * s + dy * c, j = Math.floor(b / ch), k = cw * (.8 + .5 * h2(j, si * 3 + sj, 55)), l = h2(j, si * 7 + sj * 13, 54), i = Math.floor(a / k + l), ca = (i + .5 - l) * k, cb = (j + .5) * ch;
-  tU = a - ca + k / 2; tV = b - j * ch; tW = k; tH = ch; tMB = (Math.sqrt(d2) - Math.sqrt(d1)) * .5; tB = Math.min(tU, k - tU, tV, ch - tV, tMB); tId = h2(i + si * 131, j + sj * 177, 56); tX = sx + ca * c - cb * s; tY = sy + ca * s + cb * c; tK = ((si * 4099 + sj) * 4099 + i + 200) * 4099 + j + 200; tM = h2(si, sj, 57);
+  const wa = wx + (vn(wx / 46, wy / 46, 31) - .5) * M * .24, wb = wy + (vn(wx / 46 + 9, wy / 46 + 5, 32) - .5) * M * .24, mi = Math.floor(wa / M), mj = Math.floor(wb / M);
+  if (mi !== gI || mj !== gJ || M !== gM || t !== gT || giro !== uG) { gI = mi; gJ = mj; gM = M; gT = t; uG = giro; uR = -1; for (let r = 0; r < 9; r++) { const i = mi - 1 + r % 3, j = mj - 1 + (r / 3 | 0), an = t.giro + (h2(i, j, 53) - .5) * giro; SX[r] = (i + .5 + (h2(i, j, 51) - .5) * .8) * M; SY[r] = (j + .5 + (h2(i, j, 52) - .5) * .8) * M; SC[r] = Math.cos(an); SS[r] = Math.sin(an); SR[r] = h2(i, j, 57); } }
+  let d1 = 1e18, d2 = 1e18, r = 0; for (let q = 0; q < 9; q++) { const ex = wa - SX[q], ey = wb - SY[q], d = ex * ex + ey * ey; if (d < d1) { d2 = d1; d1 = d; r = q; } else if (d < d2) d2 = d; }
+  const si = mi - 1 + r % 3, sj = mj - 1 + (r / 3 | 0), c = SC[r], s = SS[r], dx = wa - SX[r], dy = wb - SY[r], a = dx * c + dy * s, b = -dx * s + dy * c, j = Math.floor(b / ch);
+  if (r !== uR || j !== uJ || cw !== uCw) { uR = r; uJ = j; uCw = cw; uK = cw * (.8 + .5 * h2(j, si * 3 + sj, 55)); uL = h2(j, si * 7 + sj * 13, 54); uC = 1e9; }
+  const k = uK, i = Math.floor(a / k + uL), ca = (i + .5 - uL) * k;
+  tU = a - ca + k / 2; tV = b - j * ch; tW = k; tH = ch; tMB = (Math.sqrt(d2) - Math.sqrt(d1)) * .5; tB = Math.min(tU, k - tU, tV, ch - tV, tMB);
+  if (i !== uC) { uC = i; const cb = (j + .5) * ch; tId = h2(i + si * 131, j + sj * 177, 56); tX = SX[r] + ca * c - cb * s; tY = SY[r] + ca * s + cb * c; tK = ((si * 4099 + sj) * 4099 + i + 200) * 4099 + j + 200; tM = SR[r]; }
 }
 async function lavrar(g, z, x, y, u, S, campo) {
   const uso = usoDaTerra(z, x, y, 24, 8, campo); if (!uso) return; const q = await relevoFino(z, x, y), t = achar('v', z, x, y); if (!q || !t) return;
@@ -45,7 +51,7 @@ async function lavrar(g, z, x, y, u, S, campo) {
   const eco = uso.T.some(T => T.campo) && await ecoAmostra(z, x, y), p1 = v => Math.max(1, Math.min(L - 2, v)), e9 = 1 / 4;
   // em volta das cidades só se lavra onde já é campo e o chão é quase plano
   const campoLivre = T => { const X = (tX - uso.x0) / e, Y = (tY - uso.y0) / e, X9 = tX * e9, Y9 = tY * e9, k = 1 - Math.hypot(tX - T.c[0], tY - T.c[1]) / T.c[2]; if (vn(X9 / 9, Y9 / 8, 61) + k * .6 < .56) return false; const x1 = p1(X) / L, y1 = p1(Y) / L, d = .012; if (Math.hypot(alt(Math.min(1, x1 + d), y1) - alt(Math.max(0, x1 - d), y1), alt(x1, Math.min(1, y1 + d)) - alt(x1, Math.max(0, y1 - d))) / (2 * d * L * e) > 1.5) return false; return mata(eco(Math.max(-400, Math.min(900, X)), Math.max(-400, Math.min(900, Y)))[0], X9, Y9) < -.02; };
-  const cabe = (T, folga) => { let v = dentroDe.get(tK); if (v === undefined) { v = fundo(T, tX, tY); for (const c of cid) if (Math.hypot(tX - c[0], tY - c[1]) < c[2]) v = -9; if (T.campo && v > 0 && !campoLivre(T)) v = -9; dentroDe.set(tK, v); } return v > folga; };
+  let kU = NaN, vU = 0, tT = null; const cabe = (T, folga) => { if (tK === kU && T === tT) return vU > folga; let D_ = dentroDe.get(T); if (!D_) dentroDe.set(T, D_ = new Map()); let v = D_.get(tK); if (v === undefined) { v = fundo(T, tX, tY); for (const c of cid) if (Math.hypot(tX - c[0], tY - c[1]) < c[2]) v = -9; if (T.campo && v > 0 && !campoLivre(T)) v = -9; D_.set(tK, v); } kU = tK; vU = v; tT = T; return v > folga; };
   const c = new OffscreenCanvas(S, S), k2 = c.getContext('2d'), im = k2.createImageData(S, S), D = im.data, pol = (l, r) => l[Math.floor(r * l.length) % l.length]; let r = 0, gg = 0, b = 0, a = 0;
   const cor = (p, w = 1) => { r += (p[0] - r) * w; gg += (p[1] - gg) * w; b += (p[2] - b) * w; }, luz = v => { r *= v; gg *= v; b *= v; }, traco = (d, w) => { const s = pp * .75; return 1 - liso(w - s, w + s, d); };
   for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {

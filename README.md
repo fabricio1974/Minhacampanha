@@ -7,6 +7,11 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 - **Role para perto** e a câmera desce sozinha: de longe o mapa é plano, perto do chão o relevo se ergue. Arraste com o botão direito para girar e inclinar. A rosa dos ventos volta o norte para cima. Em **Camadas** dá para desligar a descida.
 - **Clique no mapa** para criar um lugar. O caderno abre com Notas, NPCs, Locais, Ganchos, Trilha e Segredos.
 - **Domínio** desenha um reino, um território de monstro ou uma zona de perigo. **Rota** desenha estradas, trilhas e rotas de navio. **Medir** dá quilômetros e dias de viagem.
+- **Terra** desenha o uso da terra: arrozal, plantação, chá, pomar, pasto, mata plantada, mata derrubada, terra queimada, mina e salina. A mata some ali, o chão muda no mapa e de perto, e os arrozais viram terraços na encosta. Nos ajustes de uma cidade dá para escolher quanta lavoura existe em volta dela.
+- **Ligações**: em qualquer texto, digite `[[` e escolha com o que ligar: lugar, NPC, personagem, música, nota, rota, tudo. A aba **Ligações** mostra o que cita e quem é citado, acha nomes escritos sem ligação e cria laços com nome ("deve uma fortuna"). Mudar um nome muda as ligações. `Ctrl+K` vai para qualquer coisa.
+- **Quadros** são telas infinitas: dois cliques criam uma carta, as bolinhas das bordas puxam setas, a roda anda, `Ctrl`+roda aproxima. Arraste coisas da campanha da lista "Da campanha".
+- **Teia** mostra todas as ligações de uma vez, com filtros, ou só o que está em volta de uma coisa.
+- **Árvores demais?** Em Camadas, "Perto do chão", há o controle da quantidade.
 - **Clique num nome natural** (rio, serra, mar) para renomear ou ocultar.
 - **Imagens**: arraste para o caderno, cole com Ctrl+V ou use o botão. Vale para lugares, domínios, rotas, locais e NPCs. "Fotografar no mapa" usa a vista 3D como imagem do lugar.
 - **Trilha**: cada lugar e domínio tem faixas de calma e de combate, vindas do catálogo do Music RPG, do YouTube ou de um arquivo seu. Com "Seguir o mapa", a música muda conforme o lugar para onde você olha.
@@ -38,13 +43,19 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/app.js` | Mapa, ferramentas, caderno, busca, imagens, trilha |
 | `js/camera.js` | A descida: inclinação e relevo conforme o zoom |
 | `js/cena.js` | Árvores, casas e castelos em pé, em WebGL. A disposição de cada cidade está em `plano` |
+| `js/terra.js` | Uso da terra: talhões, terraços, pastos, minas, de longe e de perto |
+| `js/elos.js` | Quem se liga a quem, calculado a partir de tudo o que foi escrito |
+| `js/escrita.js` | Campos de texto com `[[ligações]]`, autocompletar e formatação |
+| `js/quadro.js` | Os quadros (telas infinitas) |
+| `js/teia.js` | A teia, inteira e em miniatura |
+| `js/util.js` | Peças pequenas usadas por todos |
 | `js/letras.js` | Nomes presos ao mapa |
 | `js/pintor.js` | Pinta o mapa de longe, o chão de perto, reinos e rotas, e semeia as plantas (roda em segundo plano) |
 | `js/oficina.js` | Distribui o trabalho dos pintores e lê a altitude |
 | `js/trilha.js` | Tocador e catálogo |
 | `js/dados.js` | Guarda no navegador, imagens e cópias |
 | `js/banco.js` | Conversa com o banco |
-| `js/tipos.js` | Tipos de lugar, domínio e rota: mude aqui para criar novos |
+| `js/tipos.js` | Tipos de lugar, domínio, rota e uso da terra: mude aqui para criar novos |
 | `js/nomes.js` | Nomes naturais |
 | `data/` | Costa, rios, montanhas, relevo e vegetação, por nível de zoom |
 | `data/exemplo.json` | O mundo de exemplo |
@@ -56,8 +67,8 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 
 - Relevo: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen; SRTM, GMTED2010, ETOPO1 e outras fontes).
 - Costa: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Aterros e portos modernos foram retirados.
-- Símbolos: [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0. Os castelos vêm de um mapa japonês do século XVII.
-- Árvores, casas e castelos da vista de perto: desenhados para este mapa (`ferramentas/arvores3d.py`).
+- Montanhas, matas e navios do mapa de longe: [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0.
+- Símbolos dos lugares, árvores, casas, castelos, bichos, rostos, vinhetas e a mesa de madeira: desenhados para este mapa (`ferramentas/arvores3d.py`, `simbolos2d.py`, `vinhetas.py`, `mesa.py`).
 - Papel: [ambientCG](https://ambientcg.com), CC0.
 - Letras: Cartografa (Uncial Antiqua modificada, com k, P, t e g redesenhados) e Alegreya, licença OFL.
 - Mapa: [MapLibre GL JS](https://maplibre.org), BSD.
