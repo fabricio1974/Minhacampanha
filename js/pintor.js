@@ -303,7 +303,7 @@ async function sombreado(z, x, y, cam) {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const X = (i * M + .5) * L / N, Y = (j * M + .5) * L / N, e = eco(Math.min(X, 511.9), Math.min(Y, 511.9)), o = j * n + i; E[0][o] = cam.florestas ? liso(-.10, .10, mata(e[0], (gx + X) * esc9, (gy + Y) * esc9)) : 0; E[1][o] = cam.campos ? liso(.3, .6, e[2]) : 0; E[2][o] = e[1] === 2 ? 1 : 0; }
   const wx = [], base = v => { const i = Math.floor(v), t = v - i, a = 1 - t; return [i - 1, a * a * a / 6, (4 - 6 * t * t + 3 * t * t * t) / 6, (4 - 6 * a * a + 3 * a * a * a) / 6, t * t * t / 6, -a * a / 2, (3 * t * t - 4 * t) / 2, -(3 * a * a - 4 * a) / 2, t * t / 2]; };
   for (let i = 0; i < N; i++) { const b = base((i + .5) / N * q.k + q.ox); b[0] = Math.max(0, Math.min(w - 4, b[0])); wx.push(b); }
-  const fr = [0, 0, 0];
+  const fr = [0, 0, 0], est = cam.est || '', latM = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z))) * 180 / Math.PI, linhaNeve = est === 'inverno' ? Math.max(-300, Math.min(3000, (37.4 - latM) * 230 + 260)) : est === 'primavera' || est === 'outono' ? Math.min(PF.neve, 1750 + (36 - latM) * 130) : PF.neve, macia = est === 'inverno' ? 190 : 80;
   for (let j = 0; j < N; j++) { const wy = base((j + .5) / N * q.k + q.oy); wy[0] = Math.max(0, Math.min(w - 4, wy[0]));
     for (let i = 0; i < N; i++) { const a = wx[i]; let h = 0, dx = 0, dy = 0; for (let r = 0; r < 4; r++) { const o = (wy[0] + r) * w + a[0], c0 = H[o], c1 = H[o + 1], c2 = H[o + 2], c3 = H[o + 3], s = c0 * a[1] + c1 * a[2] + c2 * a[3] + c3 * a[4]; h += s * wy[1 + r]; dy += s * wy[5 + r]; dx += (c0 * a[5] + c1 * a[6] + c2 * a[7] + c3 * a[8]) * wy[1 + r]; }
       let sx = dx * K, sy = dy * K; const inc = Math.hypot(sx, sy), X9 = (gx + (i + .5) * L / N) * esc9, Y9 = (gy + (j + .5) * L / N) * esc9;
@@ -312,9 +312,10 @@ async function sombreado(z, x, y, cam) {
       const ex = i / M, ey = j / M, i0 = ex | 0, j0 = ey | 0, uu = ex - i0, vv = ey - j0, b0 = j0 * n + i0; for (let c = 0; c < 3; c++) { const t = E[c]; fr[c] = (t[b0] * (1 - uu) + t[b0 + 1] * uu) * (1 - vv) + (t[b0 + n] * (1 - uu) + t[b0 + n + 1] * uu) * vv; }
       const fl = fr[0], br = fr[1], al = liso(1500, 2700, h), pe = liso(.55, 1.5, inc) * .8; let cr = 1, cg = 1, cb = 1;
       cr *= 1 - fl * .235; cg *= 1 - fl * .165; cb *= 1 - fl * (.30 + .06 * fr[2]); cr *= 1 - br * .17; cg *= 1 - br * .07; cb *= 1 - br * .06;
+      if (est === 'outono') { cr *= 1.01 + fl * .05; cg *= .975 - fl * .055; cb *= .92 - fl * .11; } else if (est === 'inverno') { cr *= .975; cg *= .965 - fl * .035; cb *= .985 + fl * .05; } else if (est === 'primavera') { cr *= .965; cg *= 1.0; cb *= .94; }
       const roc = Math.max(al * .55, pe * .5); cr *= 1 - roc * .16; cg *= 1 - roc * .15; cb *= 1 - roc * .04;
       if (cam.relevo) { if (nl < 0) { const k = Math.min(1, -nl * 1.75) * .84; cr *= 1 - k * .56; cg *= 1 - k * .70; cb *= 1 - k * .80; } const v = nl > 0 ? Math.min(.62, nl * 1.75) : 0; B[o] = 255; B[o + 1] = 247; B[o + 2] = 218; B[o + 3] = v * 255; }
-      const nv = cam.relevo ? liso(0, 80, h - PF.neve - (vn(X9 * .9, Y9 * .9, 53) - .5) * 620 - (vn(X9 * 3, Y9 * 3, 54) - .5) * 260 + (sy > 0 ? 120 : -120) * Math.min(1, inc)) * (1 - pe * .35) : 0;       // neve nos cumes
+      const nv = cam.relevo ? liso(0, macia, h - linhaNeve - (vn(X9 * .9, Y9 * .9, 53) - .5) * 620 - (vn(X9 * 3, Y9 * 3, 54) - .5) * 260 + (sy > 0 ? 120 : -120) * Math.min(1, inc)) * (1 - pe * .35) : 0;       // neve nos cumes
       if (nv > .01) { const s = nl < 0 ? Math.max(.62, 1 + nl * .75) : 1; cr = cr * (1 - nv) + nv * s; cg = cg * (1 - nv) + nv * (s * .985); cb = cb * (1 - nv) + nv * Math.min(1, s * 1.05); B[o] = 253; B[o + 1] = 250; B[o + 2] = 242; B[o + 3] = Math.max(B[o + 3], nv * (nl < 0 ? .52 : .90) * 255); }
       A[o] = cr * 255; A[o + 1] = cg * 255; A[o + 2] = cb * 255; A[o + 3] = 255; } }
   return Promise.all([createImageBitmap(mul), createImageBitmap(luz)]);
@@ -438,6 +439,16 @@ function ponte(g, [X, Y, rumo, larg], z, u, tri) { const m = noMundo(z), c = (la
 function pontePedra(g, x, y, rumo, c, w, t, m, u) { g.save(); g.translate(x, y); g.rotate(rumo); g.fillStyle = 'rgba(44,26,12,.38)'; g.fillRect(-c / 2, -w / 2 + 1.7 * m * u, c, w); g.fillStyle = '#d3c39e'; g.fillRect(-c / 2, -w / 2, c, w); g.strokeStyle = 'rgba(92,66,38,.5)'; g.lineWidth = Math.max(.4, .42 * m) * u; g.beginPath(); const p = Math.max(2.6, 3.1 * m) * u; for (let i = -c / 2 + p, k = 0; i < c / 2; i += p, k++) { g.moveTo(i, -w / 2); g.lineTo(i, w / 2); g.moveTo(i - p, k % 2 ? -w / 6 : w / 6); g.lineTo(i, k % 2 ? -w / 6 : w / 6); } g.stroke(); g.lineCap = 'butt'; for (const e of [-1, 1]) for (const [cor, l] of [['#3f2a18', t * 2.2], ['#a8977a', t * 1.2]]) { g.strokeStyle = cor; g.lineWidth = l; g.beginPath(); g.moveTo(-c / 2 - (l > t * 2 ? t * .5 : 0), e * w / 2); g.lineTo(c / 2 + (l > t * 2 ? t * .5 : 0), e * w / 2); g.stroke(); } g.restore(); }
 // onde há água, para casas, torres e navios: 0 terra, 1 mar ou lago, 2 rio
 async function molhado({ z, x, y }) { const n = 256, O = new Uint8Array(n * n), t = achar('v', z, x, y); if (!t) return O.fill(1); const V = await lerV(t), f = 1 << t.d, k = n * f / EXT, ox = -(x - t.x * f) * n, oy = -(y - t.y * f) * n, c = new OffscreenCanvas(n, n), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f00'; g.fillRect(0, 0, n, n); g.fillStyle = '#000'; g.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); g.fillStyle = '#0f0'; if (V.r1) g.fill(fitas(V.r1, k, ox, oy, .5, 1.1, -5, .8, { gx: 0, gy: 0, a: 0, t: 0 })); g.fillStyle = '#f00'; if (V.k) g.fill(caminho(V.k, k, ox, oy, true), 'evenodd'); const D = g.getImageData(0, 0, n, n).data; for (let i = 0; i < O.length; i++) O[i] = D[i * 4] > 127 ? 1 : D[i * 4 + 1] > 127 ? 2 : 0; return O; }
+
+// o que há em volta de um ponto: altitude, inclinação, mata, brejo e água num raio de uns 6 km. O bestiário e o clima perguntam isto
+async function sonda({ p: [lo, la] }) {
+  const s = Math.sin(la * Math.PI / 180), X = (lo + 180) / 360, Y = .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI), em = z => { const n = 2 ** z, x = Math.floor(X * n), y = Math.floor(Y * n); return [z, x, y, X * n - x, Y * n - y]; };
+  const [z, x, y, a, b] = em(8), eco = await ecoAmostra(z, x, y), e9 = 2 ** (9 - z), kmPx = 40075 * Math.cos(la * Math.PI / 180) / 2 ** z / L, r = 6 / kmPx; let mt = 0, br = 0, n = 0;
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { if (i * i + j * j > 10) continue; const u = a * L + i * r / 3, v = b * L + j * r / 3, e = eco(u, v); n++; if (mata(e[0], (x * L + u) * e9, (y * L + v) * e9) > 0) mt++; if (e[2] > .4) br++; }
+  const w = em(9), A = await molhado({ z: 9, x: w[1], y: w[2] }), k = 40075 * Math.cos(la * Math.PI / 180) / 512 / 256, R6 = 5.5 / k, cx = w[3] * 256, cy = w[4] * 256; let ag = 0, rio = 0, m = 0; for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) { if (i * i + j * j > 64) continue; const u = Math.round(cx + i * R6 / 8), v = Math.round(cy + j * R6 / 8); if (u < 0 || v < 0 || u > 255 || v > 255) continue; const q = A[v * 256 + u]; m++; if (q === 1) ag++; if (q === 2) rio++; }
+  const q = await relevoFino(10, em(10)[1], em(10)[2]), h = q && altDe(q), c10 = em(10), d = 1.2 / (kmPx * L / 4), al = h ? h(c10[3], c10[4]) : 0, lim = v => Math.max(0, Math.min(1, v)), inc = h ? Math.atan(Math.hypot(h(lim(c10[3] + d), c10[4]) - h(lim(c10[3] - d), c10[4]), h(c10[3], lim(c10[4] + d)) - h(c10[3], lim(c10[4] - d))) / 2400) * 180 / Math.PI : 0;
+  return { alt: Math.max(0, al), inc, mata: mt / n, brejo: br / n, agua: m ? ag / m : 1, rio: rio > 2 };
+}
 
 // quanto cada terreno refeito subiu ou desceu, numa grade larga: é o que a câmera precisa saber para passar por cima
 async function desnivel() { const O = []; for (const T of [...MUNDO.fases[0].filter(t => t.tipo !== 'mina'), ...MUNDO.fases[1].filter(t => Math.abs(t.sobe) > 30)]) { const n = 26, m = 14, [a, b, c, d] = [T.m[0] - m, T.m[1] - m, T.m[2] + m, T.m[3] + m], G = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const X = (a + (c - a) * i / (n - 1)) / 1024, Y = (b + (d - b) * j / (n - 1)) / 1024, x = Math.floor(X), y = Math.floor(Y), t = await lerAlt(10, x, y), r = await altCrua(10, x, y); if (!t || !r) continue; const o = ((Y - y) * 256 + 2 | 0) * 260 + ((X - x) * 256 + 2 | 0); G[j * n + i] = t.H[o] - r.H[o]; } O.push({ cx: [a / W11, b / W11, c / W11, d / W11], n, G }); } return O; }
@@ -597,8 +608,8 @@ const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.l
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
 function etiqueta({ modo, z, x, y, u, cam, perto }) {
   const base = modo !== 'mundo', c = (base ? DA_BASE : DO_MUNDO).map(k => +!!cam[k]).join(''), n = 2 ** z, F = { d: .4, r: .4, t: .4, l: z >= 10 ? .4 + 1.6 * 2 ** (z - 11) : .4 }, M = MUNDO.marcas || [];
-  const q = M.filter(o => (base ? o.g === 't' && cam.terras || o.g === 'l' && modo === 'chao' && o.molda : 1) && o.cx[0] * n < x + 1 + F[o.g] && o.cx[2] * n > x - F[o.g] && o.cx[1] * n < y + 1 + F[o.g] && o.cx[3] * n > y - F[o.g]).map(o => o.s).join('');
-  return { nome: `${modo}${FEITIO[modo]}${perto ? 'P' : ''}${MUNDO.subsolo && (perto || modo === 'chao') ? 'S' : ''}/${z}/${x}_${y}/${u}/${c}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && !q && c === PADRAO };
+  const e = modo === 'chao' && cam.est || '', q = M.filter(o => (base ? o.g === 't' && cam.terras || o.g === 'l' && modo === 'chao' && o.molda : 1) && o.cx[0] * n < x + 1 + F[o.g] && o.cx[2] * n > x - F[o.g] && o.cx[1] * n < y + 1 + F[o.g] && o.cx[3] * n > y - F[o.g]).map(o => o.s).join('');
+  return { nome: `${modo}${FEITIO[modo]}${perto ? 'P' : ''}${MUNDO.subsolo && (perto || modo === 'chao') ? 'S' : ''}/${z}/${x}_${y}/${u}/${c}${e}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && !q && c === PADRAO };
 }
 const semEspera = b => createImageBitmap(b, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
 const pend = []; let folga = false;
@@ -623,6 +634,7 @@ onmessage = async ({ data: m }) => {
     if (m.modo === 'plantas') { const r = await semear(m); postMessage({ id: m.id, ...r }, [r.v.buffer, ...(r.f ? [r.f.buffer] : [])]); return; }
     if (m.modo === 'planta') { const r = await erigir(m); postMessage({ id: m.id, r }, r ? [r.v.buffer, r.r.buffer, r.a.buffer] : []); return; }
     if (m.modo === 'obra') { const r = await obra(m); postMessage({ id: m.id, r }, r ? [r.v.buffer, r.r.buffer, r.a.buffer] : []); return; }
+    if (m.modo === 'sonda') { postMessage({ id: m.id, v: await sonda(m) }); return; }
     if (m.modo === 'desnivel') { postMessage({ id: m.id, v: await desnivel() }); return; }
     if (m.modo === 'folha') { const bm = await folhaDaCidade(m); postMessage({ id: m.id, bm }, bm ? [bm] : []); return; }
     if (m.modo === 'agua') { const v = await molhado(m); postMessage({ id: m.id, v }, [v.buffer]); return; }

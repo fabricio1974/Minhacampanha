@@ -1,0 +1,263 @@
+Acid Splash|Respingo Ácido|Bolha de ácido numa Esfera de 1,5 m.
+Chill Touch|Toque Gélido|Ataque de toque; o alvo não recupera PV até o fim do seu próximo turno.
+Dancing Lights|Luzes Dançantes|Quatro luzes que você move.
+Elementalism|Elementalismo|Pequenos truques com ar, terra, água e fogo.
+Fire Bolt|Raio de Fogo|Ataque à distância; inflama objetos soltos.
+Light|Luz|Um objeto brilha por 1 hora.
+Mage Hand|Mão Mágica|Mão espectral que mexe em coisas leves.
+Mending|Consertar|Une uma rachadura ou rasgo pequeno.
+Message|Mensagem|Um cochicho a distância, com resposta.
+Minor Illusion|Ilusão Menor|Um som ou uma imagem parada.
+Poison Spray|Rajada de Veneno|Ataque à distância com veneno.
+Prestidigitation|Prestidigitação|Truques pequenos: acender, limpar, dar sabor.
+Ray of Frost|Raio de Gelo|Ataque à distância; o alvo perde 3 m de Deslocamento.
+Shocking Grasp|Toque Chocante|Ataque de toque; o alvo não faz Ataques de Oportunidade.
+Sorcerous Burst|Explosão Feiticeira|Ataque à distância; você escolhe o tipo de dano.
+Starry Wisp|Centelha Estelar|Ataque à distância; o alvo brilha e não fica Invisível.
+Vicious Mockery|Zombaria Cruel|O alvo tem Desvantagem no próximo ataque.
+Guidance|Orientação|Soma 1d4 aos testes de uma perícia.
+Resistance|Resistência|Reduz em 1d4 o dano de um tipo.
+Sacred Flame|Chama Sagrada|Ignora cobertura parcial.
+Spare the Dying|Poupar os Moribundos|Estabiliza quem está com 0 PV.
+Thaumaturgy|Taumaturgia|Pequenos prodígios: voz trovejante, tremor, chamas.
+Druidcraft|Arte Druídica|Brotos, brisas e a previsão do tempo.
+Produce Flame|Criar Chama|Chama na mão, que pode ser arremessada.
+Shillelagh|Bordão Encantado|O bordão usa Sabedoria no ataque e no dano.
+Eldritch Blast|Rajada Mística|Um raio por ataque; mais raios nos níveis 5, 11 e 17.
+Burning Hands|Mãos Flamejantes|Cone de 4,5 m de fogo.
+Charm Person|Enfeitiçar Pessoa|Um Humanoide fica Enfeitiçado por 1 hora.
+Chromatic Orb|Orbe Cromático|Ataque à distância; você escolhe o tipo, e pode saltar para outro alvo.
+Detect Magic|Detectar Magia|Sente magia a até 9 m.
+Disguise Self|Disfarçar-se|Muda a sua aparência por ilusão.
+False Life|Vida Falsa|Ganha PV Temporários.
+Feather Fall|Queda Suave|Até cinco criaturas caem devagar.
+Find Familiar|Convocar Familiar|Um espírito em forma de bicho serve você.
+Fog Cloud|Névoa|Esfera de 6 m Totalmente Encoberta.
+Grease|Graxa|Chão escorregadio; quem falha fica Caído.
+Ice Knife|Faca de Gelo|Ataque à distância e estilhaços em volta.
+Identify|Identificação|Revela o que um item mágico faz.
+Mage Armor|Armadura Arcana|CA 13 + Destreza por 8 horas.
+Magic Missile|Mísseis Mágicos|Três dardos que não erram.
+Protection from Evil and Good|Proteção Contra o Bem e o Mal|Aberrações, Celestiais, Elementais, Feéricos, Ínferos e Mortos-vivos atacam com Desvantagem.
+Shield|Escudo Arcano|+5 na CA até o próximo turno.
+Sleep|Sono|Esfera de 1,5 m: Incapacitado e depois Inconsciente.
+Thunderwave|Onda Trovejante|Cubo de 4,5 m; empurra 3 m.
+Expeditious Retreat|Recuo Acelerado|Disparada como ação bônus.
+Silent Image|Imagem Silenciosa|Ilusão visual que se move.
+Bane|Perdição|Até três alvos subtraem 1d4 de ataques e salvaguardas.
+Command|Comando|Uma palavra que o alvo obedece no turno dele.
+Cure Wounds|Curar Ferimentos|Cura 2d8 mais o modificador, por toque.
+Dissonant Whispers|Sussurros Dissonantes|O alvo gasta a reação para fugir.
+Faerie Fire|Fogo das Fadas|Ataques contra os alvos têm Vantagem.
+Healing Word|Palavra Curativa|Cura 2d4 mais o modificador, a distância.
+Heroism|Heroísmo|Imune a medo, e PV Temporários a cada turno.
+Hideous Laughter|Riso Histérico|O alvo fica Caído e Incapacitado de rir.
+Speak with Animals|Falar com Animais|Conversa com bichos por 10 minutos.
+Bless|Bênção|Até três aliados somam 1d4 em ataques e salvaguardas.
+Guiding Bolt|Raio Guia|O próximo ataque contra o alvo tem Vantagem.
+Inflict Wounds|Infligir Ferimentos|Dano necrótico por toque.
+Sanctuary|Santuário|Quem quiser atacar o protegido precisa passar na salvaguarda.
+Shield of Faith|Escudo da Fé|+2 na CA de um aliado.
+Animal Friendship|Amizade Animal|Uma Fera fica Enfeitiçada.
+Entangle|Constrição de Plantas|Quadrado de 6 m; quem falha fica Impedido.
+Goodberry|Bom Fruto|Dez frutinhas que curam 1 PV cada.
+Longstrider|Passos Longos|+3 m de Deslocamento por 1 hora.
+Divine Favor|Favor Divino|+1d4 Radiante nos ataques com arma.
+Divine Smite|Destruição Divina|Depois de acertar corpo a corpo: 2d8 Radiante a mais.
+Searing Smite|Destruição Ardente|Depois de acertar: fogo que continua queimando.
+Hunter's Mark|Marca do Caçador|+1d6 de Força em cada acerto no alvo marcado.
+Ensnaring Strike|Golpe Constritor|Depois de acertar: cipós deixam o alvo Impedido.
+Hellish Rebuke|Repreensão Infernal|Fogo em quem acabou de ferir você.
+Hex|Bruxaria|+1d6 Necrótico em cada acerto; o alvo piora num atributo.
+Alter Self|Alterar-se|Garras, nado ou outra aparência.
+Blindness/Deafness|Cegueira/Surdez|O alvo fica Cego ou Surdo por 1 minuto.
+Blur|Borrão|Ataques contra você têm Desvantagem.
+Darkness|Escuridão|Esfera de 4,5 m de escuridão mágica.
+Detect Thoughts|Detectar Pensamentos|Lê pensamentos superficiais.
+Dragon's Breath|Sopro do Dragão|Uma criatura passa a soprar energia num cone.
+Enhance Ability|Aprimorar Atributo|Vantagem nos testes de um atributo.
+Enlarge/Reduce|Aumentar/Reduzir|Muda o tamanho e o dano de uma criatura.
+Flaming Sphere|Esfera Flamejante|Bola de fogo que você empurra a cada turno.
+Hold Person|Imobilizar Pessoa|Um Humanoide fica Paralisado.
+Invisibility|Invisibilidade|Uma criatura fica Invisível até atacar.
+Knock|Arrombar|Abre uma tranca, com um estrondo.
+Levitate|Levitação|Ergue uma criatura ou objeto até 6 m.
+Magic Weapon|Arma Mágica|A arma ganha +1.
+Mind Spike|Espeto Mental|Dano, e você sabe onde o alvo está.
+Mirror Image|Reflexos|Três cópias confundem quem ataca você.
+Misty Step|Passo Nebuloso|Teleporte de 9 m.
+Phantasmal Force|Força Fantasmagórica|Uma ilusão que fere um só alvo.
+Ray of Enfeeblement|Raio do Enfraquecimento|O alvo perde força e dano.
+Scorching Ray|Raio Ardente|Três raios de fogo.
+See Invisibility|Ver o Invisível|Enxerga criaturas Invisíveis.
+Shatter|Despedaçar|Esfera de 3 m; destrói objetos.
+Spider Climb|Escalada de Aranha|Anda por paredes e tetos.
+Suggestion|Sugestão|O alvo segue uma sugestão razoável.
+Web|Teia|Cubo de 6 m; quem falha fica Impedido.
+Aid|Auxílio|Três aliados ganham 5 PV no máximo e no atual.
+Calm Emotions|Acalmar Emoções|Acaba com medo e encanto, ou acalma hostis.
+Heat Metal|Esquentar Metal|Metal em brasa: dano a cada turno.
+Lesser Restoration|Restauração Menor|Cura uma condição: Cego, Surdo, Paralisado ou Envenenado.
+Silence|Silêncio|Esfera de 6 m sem som nenhum.
+Zone of Truth|Zona da Verdade|Ninguém mente de propósito ali dentro.
+Augury|Augúrio|Presságio de um ato nos próximos 30 minutos.
+Prayer of Healing|Oração Curativa|Cura até cinco criaturas em 10 minutos.
+Spiritual Weapon|Arma Espiritual|Arma flutuante que ataca como ação bônus.
+Warding Bond|Vínculo Protetor|O aliado resiste ao dano, e você sofre o mesmo tanto.
+Barkskin|Pele de Árvore|A CA do alvo não fica abaixo de 17.
+Flame Blade|Lâmina Flamejante|Espada de fogo na mão.
+Moonbeam|Raio Lunar|Cilindro de luz que você move.
+Pass without Trace|Passos sem Rastro|+10 em Furtividade para o grupo.
+Spike Growth|Crescimento de Espinhos|Chão com espinhos: dano por passo.
+Find Steed|Convocar Montaria|Uma montaria espiritual fiel.
+Shining Smite|Destruição Cintilante|Depois de acertar: o alvo brilha, e atacá-lo dá Vantagem.
+Animate Dead|Animar Mortos|Ergue um esqueleto ou zumbi.
+Bestow Curse|Rogar Maldição|Uma maldição à sua escolha.
+Blink|Piscar|Some do mundo entre um turno e outro.
+Clairvoyance|Clarividência|Vê ou ouve num lugar distante.
+Counterspell|Contramágica|Interrompe uma magia sendo conjurada.
+Dispel Magic|Dissipar Magia|Encerra magias num alvo.
+Fear|Medo|Cone de 9 m; quem falha larga tudo e foge.
+Fireball|Bola de Fogo|Esfera de 6 m.
+Fly|Voo|Voo de 18 m por 10 minutos.
+Haste|Velocidade|Dobro do Deslocamento, +2 na CA e uma ação a mais.
+Hypnotic Pattern|Padrão Hipnótico|Cubo de 9 m; quem falha fica Incapacitado.
+Lightning Bolt|Relâmpago|Linha de 30 m.
+Magic Circle|Círculo Mágico|Barra ou prende criaturas de outros planos.
+Major Image|Imagem Maior|Ilusão com som, cheiro e calor.
+Protection from Energy|Proteção Contra Energia|Resistência a um tipo de energia.
+Remove Curse|Remover Maldição|Encerra maldições numa criatura ou objeto.
+Slow|Lentidão|Até seis alvos: metade do Deslocamento e menos ações.
+Vampiric Touch|Toque Vampírico|Fere e cura você com metade do dano.
+Daylight|Luz do Dia|Esfera de 18 m de luz do dia.
+Water Breathing|Respirar na Água|Até dez criaturas, por 24 horas.
+Mass Healing Word|Palavra Curativa em Massa|Cura até seis criaturas a distância.
+Sending|Enviar Mensagem|Recado de 25 palavras a qualquer distância.
+Speak with Dead|Falar com os Mortos|Um cadáver responde cinco perguntas.
+Stinking Cloud|Névoa Fétida|Esfera de 6 m; quem falha fica Envenenado e não age.
+Beacon of Hope|Farol da Esperança|Vantagem em Sabedoria e nos testes de morte; cura no máximo.
+Revivify|Revivificar|Traz de volta quem morreu há até 1 minuto.
+Spirit Guardians|Guardiões Espirituais|Espíritos ferem os inimigos à sua volta.
+Call Lightning|Convocar Relâmpagos|Um raio por turno, vindo da tempestade.
+Conjure Animals|Conjurar Animais|Uma matilha espiritual luta com você.
+Plant Growth|Crescimento de Plantas|Mato fechado, ou colheita farta por um ano.
+Sleet Storm|Nevasca|Cilindro de gelo: escuro, escorregadio e quebra Concentração.
+Wind Wall|Muralha de Vento|Desvia flechas e gases.
+Create Food and Water|Criar Alimentos|Comida e água para quinze pessoas.
+Arcane Eye|Olho Arcano|Um olho invisível que explora por você.
+Banishment|Banimento|O alvo some para outro plano.
+Black Tentacles|Tentáculos Negros|Quadrado de 6 m; quem falha fica Impedido.
+Blight|Praga|Seca a vida de um alvo; devasta plantas.
+Charm Monster|Enfeitiçar Monstro|Qualquer criatura fica Enfeitiçada por 1 hora.
+Confusion|Confusão|Os alvos agem ao acaso.
+Dimension Door|Porta Dimensional|Teleporte de 150 m com um companheiro.
+Fire Shield|Escudo de Fogo|Resistência, e quem bate em você se queima.
+Greater Invisibility|Invisibilidade Maior|Invisível mesmo atacando.
+Ice Storm|Tempestade de Gelo|Cilindro de granizo.
+Phantasmal Killer|Assassino Fantasmagórico|O pior medo do alvo o fere a cada turno.
+Polymorph|Metamorfose|Transforma uma criatura numa Fera.
+Stoneskin|Pele de Pedra|Resistência a dano de armas.
+Vitriolic Sphere|Esfera Vitriólica|Ácido em 6 m de raio, que continua queimando.
+Wall of Fire|Muralha de Fogo|Parede de até 18 m.
+Compulsion|Compulsão|Você escolhe para onde os alvos andam.
+Freedom of Movement|Movimentação Livre|Nada prende nem atrasa o alvo.
+Aura of Life|Aura de Vida|Quem está com 0 PV por perto recupera 1.
+Death Ward|Proteção Contra a Morte|A primeira queda a 0 PV vira 1 PV.
+Divination|Adivinhação|Uma pergunta respondida por um deus.
+Guardian of Faith|Guardião da Fé|Um guardião parado fere quem chega perto.
+Conjure Woodland Beings|Conjurar Seres da Floresta|Espíritos ferem quem chega perto de você.
+Giant Insect|Inseto Gigante|Uma aranha, centopeia ou vespa enorme.
+Dominate Beast|Dominar Fera|Você controla uma Fera.
+Locate Creature|Localizar Criatura|Sente a direção de alguém conhecido.
+Hallucinatory Terrain|Terreno Alucinatório|O terreno parece outro.
+Animate Objects|Animar Objetos|Objetos lutam por você.
+Arcane Hand|Mão Arcana|Mão gigante que soca, agarra e protege.
+Cloudkill|Névoa Mortal|Esfera de 6 m de veneno que anda sozinha.
+Cone of Cold|Cone de Frio|Cone de 18 m.
+Dominate Person|Dominar Pessoa|Você controla um Humanoide.
+Hold Monster|Imobilizar Monstro|Qualquer criatura fica Paralisada.
+Legend Lore|Lendas e Histórias|O que se conta de alguém ou de algo famoso.
+Scrying|Vidência|Observa alguém a qualquer distância.
+Telekinesis|Telecinese|Move criaturas e objetos com a mente.
+Teleportation Circle|Círculo de Teleporte|Portal até um círculo conhecido.
+Wall of Force|Muralha de Energia|Parede invisível que nada atravessa.
+Wall of Stone|Muralha de Pedra|Dez painéis de pedra.
+Summon Dragon|Convocar Dragão|Um espírito dracônico luta com você.
+Insect Plague|Praga de Insetos|Esfera de 6 m de gafanhotos.
+Seeming|Aparência Falsa|Disfarça o grupo inteiro.
+Dream|Sonho|Fala com alguém dormindo, ou manda um pesadelo.
+Geas|Missão|Uma ordem que fere quem desobedece.
+Greater Restoration|Restauração Maior|Cura petrificação, maldição ou perda de atributo.
+Mass Cure Wounds|Curar Ferimentos em Massa|Cura até seis criaturas numa Esfera de 9 m.
+Mislead|Despistar|Você fica Invisível e deixa uma cópia.
+Modify Memory|Modificar Memória|Muda uma lembrança recente.
+Raise Dead|Reviver os Mortos|Traz de volta quem morreu há até 10 dias.
+Commune|Comunhão|Três perguntas de sim ou não ao seu deus.
+Dispel Evil and Good|Dissipar o Bem e o Mal|Expulsa ou protege contra seres de outros planos.
+Flame Strike|Coluna de Chamas|Cilindro de fogo e luz.
+Conjure Elemental|Conjurar Elemental|Um espírito elemental prende quem chega perto.
+Contagion|Contágio|O alvo fica Envenenado e perde num atributo.
+Tree Stride|Caminhar em Árvores|Entra numa árvore e sai por outra.
+Commune with Nature|Comunhão com a Natureza|Descobre três coisas da região.
+Contact Other Plane|Contatar Outro Plano|Cinco perguntas a uma entidade.
+Planar Binding|Vínculo Planar|Prende um ser de outro plano ao seu serviço.
+Chain Lightning|Corrente de Relâmpagos|Salta para mais três alvos.
+Circle of Death|Círculo da Morte|Esfera de 18 m de morte.
+Disintegrate|Desintegrar|Quem cai a 0 PV vira pó.
+Eyebite|Olhar Penetrante|A cada turno: sono, pânico ou enjoo.
+Flesh to Stone|Carne em Pedra|O alvo vai virando pedra.
+Globe of Invulnerability|Globo de Invulnerabilidade|Magias até o 5º nível não entram.
+Mass Suggestion|Sugestão em Massa|Até doze criaturas seguem uma sugestão.
+Sunbeam|Raio de Sol|Linha de luz que cega, a cada turno.
+True Seeing|Visão da Verdade|Enxerga tudo como é, a até 36 m.
+Irresistible Dance|Dança Irresistível|O alvo dança sem parar.
+Heroes' Feast|Banquete dos Heróis|PV a mais e imunidade a medo e veneno por um dia.
+Blade Barrier|Barreira de Lâminas|Muro de lâminas que giram.
+Harm|Doença Plena|Dano enorme, e baixa o máximo de PV.
+Heal|Cura Completa|Cura 70 PV e acaba com doenças.
+Word of Recall|Palavra de Recordação|Leva seis pessoas ao seu santuário.
+Conjure Fey|Conjurar Fada|Um espírito feérico fere e amedronta.
+Wall of Thorns|Muralha de Espinhos|Parede de espinheiro.
+Wind Walk|Caminhar no Vento|O grupo vira nuvem e voa a 90 m por turno.
+Create Undead|Criar Mortos-vivos|Ergue carniçais.
+Delayed Blast Fireball|Bola de Fogo Controlada|Cresce a cada turno antes de explodir.
+Etherealness|Forma Etérea|Passa para o Plano Etéreo.
+Finger of Death|Dedo da Morte|Quem morre se levanta como zumbi seu.
+Forcecage|Prisão de Energia|Jaula invisível, sem saída por teleporte fácil.
+Plane Shift|Viagem Planar|Leva o grupo, ou bane um inimigo, para outro plano.
+Prismatic Spray|Rajada Prismática|Cone de cores com efeitos sorteados.
+Reverse Gravity|Inverter a Gravidade|Tudo cai para cima.
+Teleport|Teleporte|O grupo vai a qualquer lugar conhecido.
+Fire Storm|Tempestade de Fogo|Dez cubos de fogo.
+Mirage Arcane|Miragem Arcana|Muda a aparência de 1,6 km de terreno, com toque e som.
+Regenerate|Regeneração|Cura, e faz membros crescerem de novo.
+Resurrection|Ressurreição|Traz de volta quem morreu há até um século.
+Divine Word|Palavra Divina|Cega, atordoa ou mata conforme os PV.
+Conjure Celestial|Conjurar Celestial|Coluna de luz que cura ou fere.
+Antimagic Field|Campo Antimagia|Nenhuma magia funciona a até 3 m de você.
+Dominate Monster|Dominar Monstro|Você controla qualquer criatura.
+Maze|Labirinto|O alvo se perde num labirinto.
+Mind Blank|Mente em Branco|Imune a dano psíquico e a leitura da mente.
+Power Word Stun|Palavra de Poder: Atordoar|Quem tem até 150 PV fica Atordoado.
+Sunburst|Explosão Solar|Esfera de 18 m que cega.
+Earthquake|Terremoto|O chão se abre em 30 m de raio.
+Incendiary Cloud|Nuvem Incendiária|Esfera de 6 m de brasas que anda.
+Glibness|Loquacidade|Testes de Carisma nunca abaixo de 15.
+Befuddlement|Confusão Mental|Destrói o raciocínio do alvo.
+Holy Aura|Aura Sagrada|Aliados com Vantagem nas salvaguardas; inimigos com Desvantagem.
+Control Weather|Controlar o Clima|Muda o tempo em 8 km.
+Animal Shapes|Formas Animais|Transforma o grupo em Feras.
+Tsunami|Tsunami|Parede de água que arrasa a costa.
+Demiplane|Semiplano|Uma porta para um quarto fora do mundo.
+Foresight|Previsão|Vantagem em tudo por 8 horas; ninguém surpreende o alvo.
+Gate|Portal|Abre passagem para outro plano.
+Meteor Swarm|Chuva de Meteoros|Quatro esferas de 12 m.
+Power Word Kill|Palavra de Poder: Matar|Quem tem até 100 PV morre.
+Power Word Heal|Palavra de Poder: Curar|Cura todos os PV e levanta o aliado.
+Shapechange|Mudar de Forma|Vira outra criatura, com os poderes dela.
+Time Stop|Parar o Tempo|De 2 a 5 turnos seguidos só seus.
+Wish|Desejo|Repete qualquer magia até o 8º nível, ou muda a realidade.
+Mass Heal|Cura Completa em Massa|Divide 700 PV de cura entre os aliados.
+True Resurrection|Ressurreição Verdadeira|Traz de volta quem morreu há até 200 anos.
+Storm of Vengeance|Tempestade da Vingança|Trovão, ácido, raios e granizo.
+True Polymorph|Metamorfose Verdadeira|Transforma de vez uma criatura ou objeto.

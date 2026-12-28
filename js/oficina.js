@@ -23,7 +23,7 @@ function girar() { const dar = (w, j) => { w.n++; espera.set(j.id, j); w.postMes
   clearTimeout(tF); if (fila.length || leves.length || andando) folgar(false); else if (!emFolga) tF = setTimeout(() => folgar(true), 500); }
 export function mover(v) { andando = v; if (v) { ralas.length = 0; clearTimeout(tF); folgar(false); } else girar(); }
 export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
-const RAPIDAS = new Set(['plantas', 'agua', 'altura', 'planta', 'obra', 'desnivel']);
+const RAPIDAS = new Set(['plantas', 'agua', 'altura', 'planta', 'obra', 'desnivel', 'sonda']);
 export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) || t.modo === 'mapa' && t.z <= 7 ? leves : fila).push(j); girar(); });
 export const adiantar = L => { ralas.length = 0; for (const t of L) ralas.push({ id: ++seq, t: { ...t, seco: true }, ok() {}, erro() {} }); girar(); };
 export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length });
@@ -46,6 +46,9 @@ const ler = (H, a, b) => { const X = a * 256 + 1.5, Y = b * 256 + 1.5, i = Math.
 export async function altitudeEm({ lng, lat }) { const [X, Y] = merc([lng, lat]); for (const z of D && desnivel(X, Y) != null ? [12, 10, 9, 8] : [10, 9, 8]) { const n = 2 ** z, x = Math.floor(X * n), y = Math.floor(Y * n), h = await ladrilho(z, x, y); if (h) return ler(h, X * n - x, Y * n - y); } return 0; }
 // a melhor altitude que já está na memória, sem esperar
 export function altJa(X, Y) { for (let z = 12; z >= 8; z--) { const n = 2 ** z, x = Math.floor(X * n), y = Math.floor(Y * n), h = prontos.get(`${z}/${x}_${y}`); if (h) return ler(h, X * n - x, Y * n - y); } return alto(X, Y); }
+
+// até que nível o terreno de um ponto já chegou: a cidade só se ergue quando há chão para ela
+export const altAte = (X, Y) => { for (let z = 12; z >= 8; z--) { const n = 2 ** z; if (prontos.has(`${z}/${Math.floor(X * n)}_${Math.floor(Y * n)}`)) return z; } return 0; };
 
 // terreno do perfil bem suavizado, sempre na memória: é ele que a câmera acompanha
 let G = null; const GX = P.alto[0] / 64, GY = P.alto[1] / 64, GN = 1 / 64 / 256 * 2;

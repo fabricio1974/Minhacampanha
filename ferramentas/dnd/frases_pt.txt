@@ -1,0 +1,505 @@
+16|Se o alvo amaldiçoado cair a <n> Pontos de Vida, vira um monstro igual a este, sob controle do Mestre, com <n> Pontos de Vida.
+18|O efeito dura até o fim do próximo turno dele.
+37|Se o monstro morrer, quem foi engolido deixa de estar <c> e sai do corpo gastando <m> de movimento, <c>.
+38|Sempre que receberia dano <t>, o monstro recupera Pontos de Vida iguais ao dano <t> causado.
+39|A até <m> de duas outras bruxas aliadas, a bruxa pode lançar uma das magias abaixo, sem componentes materiais, no tempo normal, usando <at> (CD <n>):
+62|Enquanto estiver <c>, o alvo fica <c> e a Cauda do monstro não pode mirar nele.
+68|Enquanto tiver nível de <c>, o alvo parece <d> anos mais velho.
+69|CD <n>, uma criatura a até <m> que aceite ou que esteja <c>, <c> ou <c>.
+74|Com o monstro <z> ou <z> e com <n> Pontos de Vida ou mais, ele fica Sangrando ou recebe dano <t> ou <t>.
+80|O monstro tem <n>% de chance de conhecer a magia Desejo.
+81|Se conhecer, só a lança em nome de alguém que não seja gênio e que faça o pedido de um jeito que ele entenda.
+82|Se lançar a magia por outra criatura, não sofre o desgaste dela.
+83|Depois de lançá-la três vezes, não pode fazer isso de novo por <n> dias.
+85|Se o monstro sofrer dano <t> ou <t>, este traço não funciona no próximo turno dele.
+86|O monstro ganha as memórias do alvo se ele for Humanoide e cair a <n> Pontos de Vida por esta ação.
+87|O alvo fica <c> até o monstro morrer ou os dois ficarem em planos de existência diferentes.
+88|Enquanto estiver <c>, o alvo age como aliado do monstro e fica sob controle dele a até <m>.
+89|Além disso, o monstro e o alvo conversam por telepatia a qualquer distância.
+90|O alvo repete a salvaguarda sempre que sofrer dano e a cada <n> horas que passar a pelo menos <n> milha do monstro, livrando-se com um sucesso.
+93|Se o monstro tiver ao menos uma criatura <c> ou <c>, usa Devorar Memórias e recupera <d> Pontos de Vida.
+102|Se o alvo for uma criatura <z> ou menor, o tapete pode deixá-lo <c> (CD <n> para escapar) em vez de causar dano.
+103|Até se soltar, o alvo fica <c> e <c>, está sufocando e sofre <d> de dano <t> no começo de cada turno dele.
+104|O tapete só sufoca uma criatura por vez.
+105|Enquanto agarra o alvo, o tapete não pode usar esta ação, sofre só metade do dano (arredondado para baixo), e o alvo sofre a outra metade.
+115|Se o alvo for uma criatura e ainda não tiver uma ferida infernal, sofre o efeito a seguir.
+116|O alvo recebe uma ferida infernal.
+121|O monstro gasta <m> de movimento para saltar a um espaço a até <m> onde haja uma ou mais criaturas <z> ou menores.
+122|CD <n>, cada criatura no espaço onde o monstro cai.
+125|O monstro conjura uma corrente em chamas para prender uma criatura.
+126|<d> de dano <t>, e o alvo fica <c> até o fim do próximo turno do monstro, quando o monstro some.
+127|Se o alvo for <z> ou menor, o monstro o puxa até <m> para perto.
+131|Pode trocar o ataque de Garra por Sopro de Fogo, se puder.
+133|O monstro faz dois ataques de Pancada, ou três se usou Acelerar neste turno.
+135|Se o alvo for uma criatura <z> ou menor, o monstro gruda nele.
+136|Enquanto o monstro estiver grudado, o alvo fica <c>, e o monstro não pode grudar em outros.
+145|Se o alvo for uma criatura <z> ou menor e o monstro teve Vantagem no ataque, ele cobre o alvo, que fica <c> e sufocando enquanto o monstro estiver grudado assim.
+146|Grudado num alvo, o monstro só pode atacar esse alvo, mas com Vantagem.
+147|O Deslocamento dele vira <n>, nada o aumenta, e ele se move junto com o alvo.
+148|Alguém pode usar uma ação para arrancar o monstro de si, com um teste de <at> (Atletismo) CD <n>.
+149|No turno dele, o monstro se solta gastando <m> de movimento.
+150|O efeito dura enquanto o monstro mantiver Concentração, até <n> minutos.
+151|Visão no Escuro não atravessa esta área, e nenhuma luz a ilumina.
+152|Enquanto estiver <c>, o máximo de Pontos de Vida do alvo não volta ao normal com um Descanso Longo, e ele repete a salvaguarda a cada <n> horas, livrando-se com um sucesso.
+153|O máximo de Pontos de Vida do alvo <c> cai <d>.
+156|O monstro conjura um redemoinho num ponto a até <m> que possa ver.
+157|O redemoinho enche um Cilindro de <m> de raio e <m> de altura centrado ali.
+158|O redemoinho dura enquanto o monstro mantiver Concentração.
+159|O monstro pode mover o redemoinho até <m> no começo de cada turno dele.
+160|Sempre que o redemoinho entra no espaço de alguém, ou alguém entra nele, essa criatura sofre o efeito a seguir.
+161|CD <n> (uma vez por turno; o monstro não é afetado).
+162|Dentro do redemoinho, o alvo fica <c> e se move com ele.
+163|No começo de cada turno dele, o alvo <c> sofre <d> de dano <t>.
+167|<b> (com Vantagem na primeira rodada de cada combate), alcance <m>. <d> de dano <t>.
+168|CD <n>, cada criatura numa Emanação de <m> em volta do monstro que possa vê-lo.
+170|Enquanto estiver <c>, a criatura usa uma ação ou uma Ação Bônus no turno dela, não as duas, e não pode usar Reação.
+174|O monstro conjura Sono, sem componentes, usando <at> (CD <n>).
+177|<d> de dano <t>, e o alvo fica <c> até a corda ser destruída, o monstro usar uma Ação Bônus para soltá-lo ou usar a Corda que Enreda de novo.
+179|O alvo fica <c> até a teia ser destruída (CA <n>; PV <n>; Vulnerável a dano <t>; Imune a dano <t>, <t> e <t>).
+180|<b>, alcance <m>. <d> de dano <t>, e o alvo tem Desvantagem no próximo ataque que fizer antes do fim do próximo turno dele.
+182|Se o alvo for uma criatura ou um objeto inflamável, pega fogo.
+184|<b>, distância <mm>. <d> de dano <t> mais <d> de dano <t>, e o alvo é empurrado até <m> para longe do monstro e tem Desvantagem no próximo ataque que fizer antes do fim do próximo turno dele.
+186|<b>, distância <mm>. <d> de dano <t> mais <d> de dano <t>, e o Deslocamento do alvo cai <m> até o fim do próximo turno dele.
+188|O monstro passa pelo espaço de criaturas <z> ou menores se couberem dentro dele (veja Cubo de Gosma).
+189|CD <n>, cada criatura em cujo espaço o monstro entrar pela primeira vez neste movimento.
+190|<d> de dano <t>, e o alvo é engolfado.
+191|Quem está engolfado sufoca, não lança magias com componente verbal, fica <c> e sofre <d> de dano <t> no começo de cada turno do monstro.
+192|Quando o monstro se move, o engolfado vai junto.
+193|O engolfado pode usar uma ação para tentar escapar, com um teste de <at> (Atletismo) CD <n>.
+194|Se passar, sai para o espaço livre mais próximo.
+195|metade do dano, e o alvo vai para um espaço livre a até <m> do monstro.
+196|Se não houver espaço livre, o alvo falha.
+197|Se o alvo for uma criatura que não seja Morto-vivo, sofre o efeito a seguir.
+198|O monstro conjura Forma Etérea, sem componentes, usando <at>.
+199|O monstro é visível no Plano Material enquanto está na Fronteira Etérea e vice-versa, mas não afeta nem é afetado por nada do outro plano.
+200|CD <n>, cada criatura num Cone de <m> que possa ver o monstro e não seja Morto-vivo.
+201|O alvo fica imune ao Rosto Horrendo deste monstro por <n> horas.
+203|CD <n>, um Humanoide a até <m> que o monstro possa ver.
+204|O alvo é possuído: o monstro some, e o alvo fica <c> e perde o controle do corpo.
+205|O monstro controla o corpo, mas o alvo continua consciente.
+206|O monstro não pode ser alvo de ataques, magias nem outros efeitos, a não ser os que miram Mortos-vivos.
+207|As estatísticas do monstro não mudam, mas ele usa o Deslocamento do possuído e os modificadores de <at>, <at> e <at> dele.
+208|A possessão dura até o corpo cair a <n> Pontos de Vida ou o monstro sair com uma Ação Bônus.
+209|Quando ela acaba, o monstro aparece num espaço livre a até <m> do alvo, que fica imune à Possessão deste monstro por <n> horas.
+210|O alvo fica imune à Possessão deste monstro por <n> horas.
+211|Se o alvo for uma criatura que não seja Morto-vivo nem elfo, sofre o efeito a seguir.
+212|O macaco arremessa uma rocha num ponto a até <m> que possa ver.
+213|CD <n>, cada criatura numa Esfera de <m> de raio centrada naquele ponto.
+214|O macaco faz dois ataques de Punho.
+215|Se o alvo for uma criatura <z> ou menor e o alce andou <m> ou mais em linha reta até ele logo antes de acertar, o alvo sofre <d> de dano <t> a mais e fica <c>.
+216|Enquanto engole o alvo, o monstro não pode usar Mordida; se o monstro morrer, o engolido deixa de estar <c> e sai do corpo gastando <m> de movimento, <c>.
+217|No fim do próximo turno do monstro, o engolido sofre <d> de dano <t>.
+218|Se isso não o matar, o monstro o vomita, e ele sai <c>.
+219|A coruja conjura uma das magias abaixo, sem componentes, usando <at>:
+221|<b>, alcance <m>. <d> de dano <t>, ou <d> de dano <t> se o monstro andou <m> em linha reta até o alvo logo antes de acertar.
+222|O alvo fica <c> até a teia ser destruída (CA <n>; PV <n>; Vulnerável a dano <t>; Imune a dano <t> e <t>).
+223|Além disso, o alvo sofre <d> de dano <t> no fim de cada turno do monstro.
+224|O monstro só engole um alvo por vez e não usa Mordida enquanto tiver alguém engolido.
+225|Se o monstro morrer, o engolido deixa de estar <c> e sai do corpo gastando <m> de movimento, <c>.
+227|O alvo morre se cair a <n> Pontos de Vida por este ataque.
+228|O corpo é absorvido pelo monstro, e só sobra o equipamento.
+229|CD <n>, cada criatura numa Esfera de <m> de raio centrada num ponto a até <m>.
+230|O monstro faz dois ataques de Pinça e usa Surrar ou Conjuração.
+232|CD <n>, uma criatura a até <m> que o monstro possa ver.
+233|<b>, alcance <m>. <n> de dano <t>, ou <d> de dano <t> se o monstro andou <m> em linha reta até o alvo logo antes de acertar.
+237|Se o alvo for uma criatura <z> ou menor, fica <c> (CD <n> para escapar) pelas duas garras da frente.
+239|<b>, alcance <m>. <d> de dano <t> mais <d> de dano do tipo escolhido na Origem Dracônica.
+240|<d> de dano do tipo escolhido na Origem Dracônica.
+241|O monstro canta uma melodia mágica, que dura enquanto mantiver Concentração.
+242|CD <n>, cada Humanoide e Gigante numa Emanação de <m> em volta do monstro quando a canção começa.
+243|O alvo fica <c> até a canção acabar e repete a salvaguarda no fim de cada turno dele.
+244|Enquanto estiver <c>, o alvo fica <c> e ignora a Canção de outras harpias.
+245|Se estiver a mais de <m> do monstro, o alvo anda no turno dele pelo caminho mais direto, tentando chegar a até <m>.
+246|Ele não evita Ataques de Oportunidade, mas repete a salvaguarda antes de entrar em terreno perigoso (lava, um buraco) e sempre que sofrer dano de outra fonte.
+247|O alvo fica imune à Canção deste monstro por <n> horas.
+251|<b>, alcance <m>. <n> de dano <t>, e o alvo sofre o efeito a seguir.
+252|Enquanto estiver <c>, o alvo fica <c>, e isso acaba se ele sofrer qualquer dano.
+253|<d> de dano <t>, e o alvo recebe uma ferida infernal, se ainda não tiver.
+255|O monstro faz um ataque de Mordida para cada cabeça.
+256|Até o fim do próximo turno dele, o alvo não usa Ação Bônus nem Reação, o Deslocamento dele cai <m>, e ele anda ou usa uma ação, não os dois.
+257|O monstro conjura Muralha de Gelo (no nível <n>), sem componentes, usando <at> (CD <n>).
+259|O monstro toma a forma de um rato (Deslocamento <m>), de um corvo (<m>, voo <m>) ou de uma aranha (<m>, escalada <m>), ou volta à forma verdadeira.
+260|As estatísticas são as mesmas em cada forma, menos o Deslocamento.
+262|<b>, alcance <m>. <d> de dano <t>, e o alvo fica amaldiçoado por <n> horas ou até o monstro morrer.
+263|Enquanto a maldição durar, o alvo não ganha nada com Descansos Curtos.
+265|Até se soltar, o alvo não lança magias com componente verbal e sofre <d> de dano <t> no começo de cada turno do monstro.
+268|O monstro arremessa uma criatura <z> ou menor que esteja <c> por ele a um espaço a até <m> que possa ver e que não fique no ar.
+269|CD <n>, a criatura arremessada e cada criatura no espaço onde ela cai.
+270|O monstro faz dois ataques de Tentáculo e usa Arremessar, Raio ou Engolir.
+271|CD <n>, uma criatura <c> pelo monstro (ele pode ter até quatro engolidas ao mesmo tempo).
+272|Se o alvo for <z> ou menor, é engolido e deixa de estar <c>.
+273|Quem é engolido fica <c>, tem Cobertura Total contra o que vem de fora e sofre <d> de dano <t> no começo de cada turno.
+274|Se o monstro sofrer <n> de dano ou mais num único turno de alguém que está dentro dele, precisa passar numa salvaguarda de <at> CD <n> no fim daquele turno ou vomita todos os engolidos, que caem a até <m>, <c>.
+275|O alvo fica <c> (CD <n> para escapar) por um dos dez tentáculos e fica <c> até se soltar.
+276|CD <n>, cada criatura numa Emanação de <m> em volta do monstro, debaixo d'água.
+277|<d> de dano <t>, e o alvo fica amaldiçoado por <n> hora.
+278|Enquanto a maldição durar, o alvo fica <c> e <c>.
+279|O monstro se teleporta até <m> para um espaço livre que possa ver, e cada criatura a até <m> do espaço que ele deixou sofre <d> de dano <t>.
+280|CD <n>, cada criatura que não seja Morto-vivo numa Emanação de <m> em volta do monstro.
+285|Se o alvo for uma criatura ou um objeto inflamável que ninguém veste ou carrega, pega fogo.
+287|O monstro faz seis ataques de Lâmina do Pacto e usa Constrição.
+289|Se o alvo for uma criatura, o Deslocamento dele cai <m> até o fim do próximo turno dele.
+291|<b> (com Vantagem se o alvo estiver <c> pelo monstro), alcance <m>. <d> de dano <t>, ou <d> de dano <t> se o alvo estiver <c> pelo monstro, mais <d> de dano <t>.
+292|O monstro faz um ataque de Punho Podre ou Canalizar Energia Negativa e usa Olhar Terrível.
+293|O monstro faz um ataque de Punho Podre ou Canalizar Energia Negativa.
+294|Enquanto amaldiçoado, o alvo não recupera Pontos de Vida, não ganha nada com Descanso Longo, e o máximo de Pontos de Vida dele cai <d> a cada <n> horas.
+295|O alvo fica imune ao Olhar Terrível deste monstro por <n> horas.
+296|O monstro faz dois ataques de Punho Podre e usa Olhar Terrível.
+297|Enquanto amaldiçoado, o alvo não recupera Pontos de Vida, o máximo deles não volta ao normal com Descanso Longo e cai <d> a cada <n> horas.
+298|No Plano Etéreo, a bruxa conjura Sonho, com o mesmo atributo de Conjuração.
+299|Só a bruxa pode ser a mensageira, e o alvo precisa ser alguém que ela veja no Plano Material.
+300|A magia falha se o alvo estiver sob Proteção Contra o Bem e o Mal ou dentro de um Círculo Mágico.
+301|Se o alvo sofrer dano do Sonho, o máximo de Pontos de Vida dele cai no mesmo valor.
+302|Se a magia matar o alvo, a alma dele fica presa na sacola da bruxa, e ele não pode voltar à vida até ela ser solta.
+305|O monstro e até três criaturas que aceitem, a até <m>, vão do Plano Material ao Etéreo ou voltam.
+308|O monstro vira um Humanoide <z> ou <z> ou um Gigante <z>, ou volta à forma verdadeira.
+310|Sempre que o alvo <c> terminar um Descanso Longo, sofre o efeito a seguir.
+311|O máximo de Pontos de Vida do alvo cai <d> e só volta ao normal quando ele deixar de estar <c>.
+312|A condição <c> acaba.
+314|Se o alvo for uma criatura <z> ou menor, fica <c> (CD <n> para escapar) por um dos dois tentáculos.
+315|CD <n>, cada criatura <c> pelo monstro.
+316|Se este dano reduzir o alvo a <n> Pontos de Vida, ele fica Estável e <c> por <n> hora.
+318|<b>, alcance <m>. <d> de dano <t>, e o monstro tem Vantagem no próximo ataque que fizer antes do fim deste turno.
+320|Se o alvo for uma criatura, faz a salvaguarda a seguir.
+321|Enquanto estiver <c>, o alvo não recupera Pontos de Vida, sofre <d> de dano <t> no começo de cada turno dele e repete a salvaguarda no fim de cada turno, livrando-se com um sucesso.
+322|Pode trocar uma Bola de Fogo por Imobilizar Monstro (no nível <n>) ou Muralha de Fogo.
+324|O monstro faz três ataques de Espada Radiante ou usa Explosão Sagrada duas vezes.
+325|O monstro conjura uma das magias abaixo, sem componentes materiais, usando <at> (CD <n>):
+327|O monstro conjura uma das magias abaixo, usando <at>:
+330|Enquanto estiver <c>, o alvo também fica <c>, e isso acaba se ele sofrer dano ou se alguém a até <m> usar uma ação para acordá-lo.
+332|O monstro toma a forma de um morcego (Deslocamento <m>, voo <m>), de uma centopeia (<m>, escalada <m>) ou de um sapo (<m>, natação <m>), ou volta à forma verdadeira.
+333|As estatísticas são as mesmas em cada forma, menos o Deslocamento.
+335|Enquanto amaldiçoado, o alvo não ganha nada com Descanso Curto nem Longo.
+337|Se o alvo for uma criatura <z> ou menor e o monstro andou <m> ou mais em linha reta até ele logo antes de acertar, o alvo sofre <d> de dano <t> a mais e fica <c>.
+340|O monstro faz dois ataques de Tentáculo, usa Recolher e faz dois ataques de Mordida.
+341|O monstro puxa cada criatura <c> por ele até <m> para perto.
+342|<b>, alcance <m>. O alvo fica <c> (CD <n> para escapar) por um dos seis tentáculos e fica <c> até se soltar.
+343|O tentáculo pode ser atacado, e solta quem estiver <c> quando é destruído (CA <n>, PV <n>, Imune a dano <t> e <t>).
+344|Ferir o tentáculo não fere o monstro, e um tentáculo destruído nasce de novo no começo do próximo turno dele.
+345|O monstro mira um objeto de metal não mágico, armadura ou arma, que alguém a até <m> vista ou carregue.
+346|CD <n>, quem está com o objeto.
+347|O objeto sofre -<n> na CA que oferece (armadura) ou nos ataques (arma).
+348|A armadura se desfaz se a CA dela chegar a <n>, e a arma, se a perda chegar a -<n>.
+349|A magia Consertar na armadura ou na arma desfaz a perda.
+350|O monstro toca um objeto de metal não mágico a até <m> que ninguém veste ou carrega.
+351|O toque destrói um Cubo de <m> do objeto.
+352|O monstro faz um ataque de Mordida e usa Antenas duas vezes.
+355|CD <n>, uma criatura <c> a até <m> que a bruxa possa ver.
+356|Se o alvo tiver <n> Pontos de Vida ou menos, cai a <n> Pontos de Vida.
+357|A bruxa conjura Disfarçar-se, usando <at> (CD <n>).
+358|A magia dura <n> horas.
+359|<b>, alcance <m>. <d> de dano <t>, e o valor de <at> do alvo cai <d>.
+360|O alvo morre se esse valor chegar a <n>.
+361|Se um Humanoide morrer por este ataque, um monstro igual a este se levanta do corpo <d> horas depois.
+362|O alvo é puxado para dentro do espaço do monstro e fica <c> (CD <n> para escapar).
+363|Até se soltar, o alvo fica <c> e <c> e sofre <d> de dano <t> no começo de cada turno dele.
+364|Quando o monstro se move, o alvo <c> vai junto, sem custar movimento a mais.
+365|O monstro só mantém uma criatura <c> por esta ação de cada vez.
+367|A espada volta sozinha à mão do monstro, ou paira a até <m> dele, logo depois de um ataque à distância.
+369|CD <n>, cada criatura numa Emanação de <m> em volta do monstro no lugar aonde ele chega.
+370|Se a criatura tiver <n> Pontos de Vida ou menos, morre.
+374|O monstro solta um rugido mágico.
+375|Cada rugido tem um efeito diferente, conforme abaixo (a sequência recomeça depois de um Descanso Longo): - Primeiro rugido:
+379|CD <n>, uma criatura a até <m> que o monstro possa ver (Celestiais, Ínferos e Mortos-vivos falham sempre).
+380|O monstro sabe as emoções e a tendência do alvo.
+381|<d> de dano <t>, e o Deslocamento do alvo cai <m> até o fim do próximo turno do monstro.
+382|Enquanto estiver grudado, o monstro não ataca com a Probóscide, e o alvo sofre <d> de dano <t> no começo de cada turno do monstro.
+383|O monstro se solta gastando <m> de movimento.
+384|O alvo ou alguém a até <m> dele pode arrancar o monstro com uma ação.
+387|CD <n>, cada criatura num Cilindro de <m> de raio e <m> de altura a partir de um ponto a até <m> que o monstro possa ver.
+390|O máximo de Pontos de Vida do alvo cai no valor do dano sofrido.
+391|O monstro faz um ataque de Toque Ínfero e usa Encantar ou Beijo que Drena.
+393|CD <n>, uma criatura no espaço do monstro.
+394|Enquanto estiver <c>, o alvo também tem Desvantagem em testes de atributo e ataques.
+395|<b>, alcance <m>. <d> de dano <t>, ou <d> de dano <t> se o monstro estiver Sangrando, mais <d> de dano <t>.
+397|Até se soltar, o alvo fica <c> e não pode se teleportar.
+398|O monstro faz um ataque de Mordida e outros três, misturando Garra e Cauda como quiser.
+400|CD <n>, cada criatura e cada objeto que ninguém veste ou carrega num Cone de <m>.
+402|No fim deste movimento, o monstro cria uma onda de choque numa Emanação de <m> em volta de si.
+403|As criaturas na área perdem a Concentração e, se forem <z> ou menores, ficam <c>.
+405|O monstro dá vida a até duas árvores a até <m> que possa ver.
+406|Cada árvore usa a ficha dele, mas tem <at> e <at> <n>, não fala e não tem esta ação.
+407|A árvore age logo depois do monstro, na mesma Iniciativa, e obedece a ele.
+408|A árvore fica viva por <n> dia, até morrer, até o monstro morrer ou até ficar a mais de <m> dele.
+409|Depois cria raiz, se puder.
+410|Se o alvo for <z> ou menor e o monstro andou <m> ou mais em linha reta até ele logo antes de acertar, o alvo sofre <d> de dano <t> a mais e fica <c>.
+413|O monstro escolhe a si mesmo ou uma criatura a até <m> que possa ver.
+414|O alvo ganha <d> Pontos de Vida Temporários, e a CA dele sobe <n> até o fim do próximo turno do monstro.
+418|Se o alvo cair a <n> Pontos de Vida por este ataque, fica Estável, mas <c> por <n> hora.
+419|Enquanto estiver <c>, o alvo fica <c>.
+421|Um Humanoide que cair a <n> Pontos de Vida por este dano e for enterrado se levanta no pôr do sol seguinte como Cria Vampírica, sob controle do monstro.
+423|Se o alvo for uma criatura <z> ou menor, fica <c> (CD <n> para escapar) por uma das duas mãos.
+427|Esvaziar um frasco de Água Benta sobre o alvo acaba com o efeito.
+428|Se o alvo for uma criatura <z> ou menor e o cavalo andou <m> ou mais em linha reta até ele logo antes de acertar, o alvo sofre <d> de dano <t> a mais e fica <c>.
+430|CD <n>, cada criatura no espaço do monstro.
+431|Até se soltar, o alvo fica <c>, sufoca se não respirar na água e sofre <d> de dano <t> no começo de cada turno do monstro.
+432|O monstro agarra uma criatura <z> ou até duas criaturas <z> ou menores ao mesmo tempo com Submergir.
+433|Alguém a até <m> do monstro pode usar uma ação para tirar uma criatura de dentro dele, com um teste de <at> (Atletismo) CD <n>.
+434|<b>, alcance 1,5 m ou distância <mm>. <d> de dano <t>.
+439|<d> de dano <t>, e o máximo de Pontos de Vida do alvo cai no valor do dano sofrido.
+440|Um Humanoide morto por este ataque se levanta <n> horas depois como Zumbi sob controle do monstro, a não ser que volte à vida ou que o corpo seja destruído.
+441|O monstro controla no máximo doze zumbis ao mesmo tempo.
+443|<b>, alcance <m>. <d> de dano <t>, e o próximo ataque contra o alvo antes do começo do próximo turno do monstro tem Vantagem.
+444|O monstro mira o corpo de um Humanoide a até <m>, morto há no máximo <n> minuto.
+445|O espírito se levanta como Espectro no espaço do corpo ou no espaço livre mais próximo.
+446|O espectro fica sob controle do monstro.
+447|O monstro controla no máximo sete espectros ao mesmo tempo.
+450|Pode trocar dois ataques por Sopro do Sono.
+451|O mago conjura Passo Nebuloso, com o mesmo atributo de Conjuração.
+452|O monstro teleporta a si mesmo ou um demônio que aceite, a até <m>, por até <m> para um espaço livre que possa ver.
+453|Se o monstro vir o próprio reflexo dentro do Cone, faz esta salvaguarda.
+454|CD <n>, uma criatura <z> ou menor <c> pelo monstro (ele só tem uma engolida por vez).
+455|O monstro engole o alvo, que deixa de estar <c>.
+456|Engolida, a criatura fica <c> e <c>, tem Cobertura Total contra o que vem de fora e sofre <d> de dano <t> no começo de cada turno do monstro.
+457|Se o monstro sofrer <n> de dano ou mais da criatura engolida num único turno, precisa passar numa salvaguarda de <at> CD <n> no fim daquele turno ou a vomita, e ela cai a até <m>, <c>.
+458|Se o monstro morrer, o engolido deixa de estar <c> e sai do corpo gastando <m> de movimento, <c>.
+459|O cão se teleporta até <m> para um espaço livre que possa ver.
+460|O monstro anda até o seu Deslocamento sem provocar Ataques de Oportunidade e passa pelo espaço de criaturas <z> ou menores.
+461|Cada criatura em cujo espaço ele entrar sofre uma vez o efeito a seguir.
+462|O monstro usa as ações Correr e Desengajar.
+463|O alvo fica imune ao Gemido deste monstro pelas próximas <n> horas.
+464|O monstro conjura Reflexos, sem componentes, usando <at>.
+465|A magia acaba se o monstro começar ou terminar o turno na Luz Plena.
+466|O monstro conjura Passo Nebuloso, com o mesmo atributo de Conjuração.
+467|O monstro conjura Bênção, Restauração Menor ou Santuário, sem componentes, com o mesmo atributo de Conjuração.
+468|O monstro conjura Arma Espiritual, com o mesmo atributo de Conjuração.
+469|O monstro conjura Curar Ferimentos, Restauração Menor ou Remover Maldição, com o mesmo atributo de Conjuração.
+470|O monstro vira um Humanoide <z> ou <z>, ou volta à forma verdadeira.
+471|O monstro conjura Escuridão, Fogo Feérico ou Teia, sem componentes materiais, usando <at> (CD <n>).
+472|A até <m> de uma árvore <z> ou maior, o monstro se teleporta a um espaço livre a até <m> de outra árvore <z> ou maior que esteja a até <m> da primeira.
+473|O monstro puxa até <m> para perto uma criatura a até <m> que esteja <c> pelo Fio de Teia.
+474|O monstro ou uma criatura que ele escolha e que possa vê-lo ou ouvi-lo ganha <d> Pontos de Vida Temporários e tem Vantagem nos ataques até o começo do próximo turno do monstro.
+475|Logo depois de ferir uma criatura que já estava Sangrando, o monstro anda até metade do Deslocamento e faz um ataque de Dilacerar.
+476|Se o alvo tiver <n> Pontos de Vida ou menos, fica <c> por <n> hora, até sofrer dano ou até alguém a até <m> usar uma ação para acordá-lo.
+477|O monstro se incendeia ou apaga as próprias chamas.
+478|Se o monstro vir o próprio reflexo no Cone, faz esta salvaguarda.
+479|O monstro toma a aparência de um objeto <z> ou <z>, com as mesmas estatísticas, ou volta à forma verdadeira de massa.
+480|<d> de dano <t>, e o alvo fica <c> por <n> minuto, até sofrer dano ou até terminar o turno sem ver o monstro.
+481|O alvo fica imune à Aura de Horror deste monstro por <n> horas.
+482|A bruxa vira um Humanoide <z> ou <z>, ou volta à forma verdadeira.
+483|O monstro conjura Invisibilidade em si mesmo, sem componentes, com o mesmo atributo de Conjuração.
+484|O monstro se teleporta do Plano Material ao Etéreo ou volta.
+485|O monstro conjura Curar Ferimentos, Invisibilidade, Restauração Menor ou Remover Maldição, com o mesmo atributo de Conjuração.
+486|O monstro conjura Bênção, Palavra Curativa ou Santuário, com o mesmo atributo de Conjuração.
+487|O monstro conjura Bênção, Dissipar Magia, Palavra Curativa ou Restauração Menor, com o mesmo atributo de Conjuração.
+488|CD <n>, uma criatura <z> ou menor <c> pelo monstro (ele pode ter até três engolidas ao mesmo tempo).
+489|Quem é engolido fica <c> e <c>, tem Cobertura Total contra o que vem de fora e sofre <d> de dano <t> no começo de cada turno do monstro.
+490|CD <n>, uma criatura <z> ou menor <c> pelo monstro (ele pode ter até duas engolidas ao mesmo tempo).
+491|Quem é engolido fica <c> e <c>, tem Cobertura Total contra o que vem de fora e sofre <d> de dano <t> mais <d> de dano <t> no começo de cada turno do monstro.
+492|Se o monstro morrer, quem foi engolido deixa de estar <c> e sai do corpo gastando <m> de movimento, <c>.
+493|Se tiver uma criatura <c>, o monstro voa até metade do Deslocamento de voo sem provocar Ataques de Oportunidade e a solta.
+494|O monstro nada até o seu Deslocamento de natação direto para um inimigo que possa ver.
+495|Na Penumbra ou na escuridão, o monstro usa a ação Esconder.
+496|O monstro conjura Curar Ferimentos (no nível <n>), Restauração Menor ou Remover Maldição, com o mesmo atributo de Conjuração.
+497|O monstro conjura Lentidão, sem componentes, usando <at> (CD <n>).
+498|O monstro toma a forma de um Humanoide <z> ou <z>, ou volta à forma verdadeira.
+499|As estatísticas são as mesmas em cada forma, mas só voa na forma verdadeira.
+500|CD <n>, uma criatura <z> ou menor <c> pelo monstro (ele pode ter até seis engolidas ao mesmo tempo).
+501|O alvo é engolido, e a condição <c> acaba.
+502|Quem é engolido fica <c> e <c>, não pode se teleportar, tem Cobertura Total contra o que vem de fora e sofre <d> de dano <t> no começo de cada turno do monstro.
+503|O monstro anda até metade do Deslocamento direto para um inimigo que possa ver.
+504|O monstro toca outra criatura com o chifre e conjura Curar Ferimentos ou Restauração Menor nela, com o mesmo atributo de Conjuração.
+505|Fora da luz do sol e da água corrente, o monstro vira um morcego <z> (Deslocamento <m>, voo <m>) ou uma névoa <z> (Deslocamento <m>, voo <m>, paira), ou volta à forma de vampiro.
+506|O que ele veste muda junto.
+507|Na forma de morcego, o monstro não fala.
+508|As outras estatísticas, fora tamanho e Deslocamento, não mudam.
+509|Na forma de névoa, o monstro não age, não fala e não mexe em objetos.
+510|Não tem peso e pode entrar no espaço de um inimigo e parar ali.
+511|Passa por onde o ar passa, mas não atravessa líquido.
+512|Tem Resistência a todo dano, menos o da luz do sol.
+513|O monstro conjura Enfeitiçar Pessoa, sem componentes, usando <at> (CD <n>), com duração de <n> horas.
+514|O alvo <c> aceita a Mordida do monstro, e o dano dela não acaba com a magia.
+515|Quando a magia acaba, o alvo não sabe que esteve <c> pelo monstro.
+516|O monstro vira um híbrido de urso e humanoide <z> ou um urso <z>, ou volta à forma humanoide.
+517|O monstro vira um híbrido de javali e humanoide <z> ou um javali <z>, ou volta à forma humanoide.
+518|O monstro vira um híbrido de rato e humanoide <z> ou um rato <z>, ou volta à forma humanoide.
+519|No fim deste movimento, o monstro pode usar a ação Esconder.
+520|O monstro vira um híbrido de tigre e humanoide <z> ou um tigre <z>, ou volta à forma humanoide.
+521|O monstro vira um híbrido de lobo e humanoide <z> ou um lobo <z>, ou volta à forma humanoide.
+522|CD <n>, uma criatura viva a até <m> que o monstro possa ver e que tenha <n> Pontos de Vida.
+523|O alvo morre, e o monstro recupera <d> Pontos de Vida.
+524|O monstro e a luz dele ficam <c> enquanto ele mantiver Concentração. Isso acaba logo depois de ele atacar ou usar Consumir Vida.
+525|O monstro anda ou escava até o seu Deslocamento direto para um inimigo que possa perceber.
+526|O macaco salta até <m> gastando <m> de movimento.
+527|Logo depois de ferir uma criatura que já estava Sangrando, o monstro pode andar até metade do Deslocamento e fazer um ataque de Mordida.
+528|Debaixo d'água, o monstro nada até metade do Deslocamento de natação sem provocar Ataques de Oportunidade.
+529|O monstro soma <n> à CA contra um ataque corpo a corpo que o acertaria.
+530|Para isso, precisa ver o atacante e estar com uma arma corpo a corpo na mão.
+531|Cada pudim novo é um tamanho menor do que o original e age na Iniciativa dele.
+532|Os Pontos de Vida do original se dividem por igual entre os novos (arredonde para baixo).
+533|Uma criatura que o monstro possa ver, e que possa vê-lo, começa o turno a até <m> dele. Resposta, salvaguarda de <at>: CD <n>, a criatura do gatilho.
+534|O alvo fica <c> até o fim do turno dele.
+535|O alvo fica imune ao Olhar Inquietante deste monstro por <n> horas.
+536|Uma criatura ou uma fonte de Luz Plena chega a até <m> do monstro.
+537|O monstro solta um grito que se ouve a até <m>, por <n> minuto ou até ele morrer.
+538|Uma criatura que o monstro possa ver faz um ataque contra ele.
+539|O monstro escolhe um aliado <z> ou <z> a até <m>.
+540|Os dois trocam de lugar, e o aliado vira o alvo do ataque.
+541|O monstro é acertado por um ataque.
+542|O monstro soma <n> à CA contra o ataque, que pode errar por isso, e se teleporta até <m> para um espaço livre que possa ver.
+543|Cada criatura à escolha dele, que ele veja a até <m> do lugar aonde chega, fica <c> até o fim do próximo turno do monstro.
+544|Outra criatura que o monstro possa ver termina o movimento a até <m> dele.
+545|O monstro usa Teleporte, mas precisa chegar a até <m> da criatura do gatilho.
+546|Cada geleia nova é um tamanho menor do que a original e age na Iniciativa dela.
+547|Os Pontos de Vida da original se dividem por igual entre as novas (arredonde para baixo).
+548|Se errar, o monstro faz um ataque de Rapieira contra a criatura do gatilho, se ela estiver ao alcance.
+549|Um ataque acerta o monstro.
+550|Um ataque acerta quem usa o amuleto do monstro, a até <m> dele.
+551|Quem usa o amuleto ganha <b> na CA, valendo para o ataque do gatilho, que pode errar por isso, até o começo do próximo turno do monstro.
+552|O monstro ou outra criatura a até <m> faz um teste de atributo ou uma salvaguarda.
+553|O monstro soma <n> à rolagem.
+554|O monstro é acertado por um ataque à distância e sofre dano <t>, <t> ou <t>.
+555|O monstro reduz o dano em <d>; se ele cair a <n>, pode devolver parte da força do ataque.
+556|O monstro sofre dano debaixo d'água.
+557|Uma criatura termina o turno a até <m> do monstro debaixo d'água.
+558|Se for destruído, o monstro ganha um corpo novo em <d> dias, com todos os Pontos de Vida, no Reino Distante ou onde o Mestre escolher.
+559|Debaixo d'água, o monstro fica envolto em muco.
+560|CD <n>, cada criatura numa Emanação de <m> em volta do monstro no fim do turno dele.
+561|Enquanto a maldição durar, a pele do alvo fica gosmenta, ele respira no ar e na água e só recupera Pontos de Vida debaixo d'água.
+562|Fora da água, a criatura amaldiçoada sofre <d> de dano <t> a cada <n> minutos, a não ser que molhem a pele dela antes.
+563|Se uma criatura que ele possa ver usar telepatia com o monstro, ele descobre os maiores desejos dela.
+564|O monstro pode entrar no espaço de uma criatura e parar ali.
+565|Se um efeito permite uma salvaguarda de <at> para sofrer só metade do dano, o monstro não sofre nada se passar e sofre metade se falhar.
+566|Não pode usar este traço se estiver <c>.
+567|No fim de cada turno do monstro, cada criatura à escolha dele numa Emanação de <m> sofre <d> de dano <t>, a não ser que ele esteja <c>.
+568|Se o monstro morrer fora do Abismo, volta na hora, com todos os Pontos de Vida, em algum lugar do Abismo.
+569|No começo de cada turno dele, o monstro causa <d> de dano <t> a quem estiver agarrando ou a quem o agarrar.
+570|Sangrando, o monstro tem Vantagem em ataques e salvaguardas.
+571|Quem acerta o monstro com um ataque corpo a corpo sofre <d> de dano <t>.
+572|Em <n> minuto, o monstro come <m> de madeira ou metal não mágicos.
+573|Sangrando, o monstro tem Vantagem nos ataques.
+574|O salto do monstro usa <at> em vez de <at>.
+575|Fora isso, este traço funciona como a magia Detectar Magia, mas não é mágico.
+576|Sempre que receberia dano <t>, o monstro não sofre nada e recupera Pontos de Vida iguais ao dano <t> causado.
+577|Descontrolado, continua assim até ser destruído ou deixar de estar Sangrando.
+578|Na Luz Plena, o monstro tem Desvantagem nos ataques.
+579|O monstro tem proficiência numa perícia à escolha do Mestre e Vantagem nos testes com ela.
+580|Ninguém lê os pensamentos do monstro, e só fala com ele por telepatia quem ele deixar.
+581|O monstro não provoca Ataque de Oportunidade ao sair do alcance de um inimigo.
+582|Se o monstro morrer fora do Plano Elemental do Ar, o corpo vira névoa e ele ganha outro em <d> dias, com todos os Pontos de Vida, em algum lugar daquele plano.
+583|O monstro conversa com Feras e Plantas como se falassem a mesma língua.
+584|Se o monstro morrer fora do Plano Elemental dele, o corpo vira cinza e ele ganha outro em <d> dias, com todos os Pontos de Vida, em algum lugar daquele plano.
+585|O monstro tem uma corda mágica.
+586|Com ela, pode usar a Corda que Enreda.
+587|A corda tem CA <n>, PV <n> e é Imune a dano <t> e <t>.
+588|A corda vira pó se cair a <n> Pontos de Vida, se ficar a <m> do monstro por <n> hora ou mais ou se ele morrer.
+589|Se for danificada ou destruída, o monstro a refaz ao terminar um Descanso Curto ou Longo.
+590|Criaturas e objetos inflamáveis na Emanação pegam fogo.
+591|O monstro passa por uma fresta de 2,5 cm sem gastar movimento a mais e pode entrar no espaço de uma criatura e parar ali.
+592|Na primeira vez no turno que entrar no espaço de uma criatura, ela sofre <d> de dano <t>.
+593|O monstro sofre <d> de dano <t> a cada <m> que andar na água ou a cada balde de água jogado nele.
+594|Se sofrer dano <t>, o monstro tem Desvantagem em ataques e testes de atributo até o fim do próximo turno dele.
+595|Descontrolado, continua assim até ser destruído ou deixar de estar Sangrando.
+596|O criador do monstro, a até <m>, pode usar uma ação para acalmá-lo com um teste de <at> (Persuasão) CD <n>; o monstro precisa ouvi-lo.
+597|Se passar, o monstro se acalma até o começo do próximo turno dele e então volta a rolar para Descontrole se ainda estiver Sangrando.
+598|O monstro enche todo o seu espaço e é transparente.
+599|Outras criaturas podem entrar nesse espaço, mas sofrem Engolfar e têm Desvantagem na salvaguarda.
+600|Quem está dentro dele tem Cobertura Total, e cabem ali uma criatura <z> ou até quatro <z> ou <z>.
+601|Alguém a até <m> pode usar uma ação para tirar uma criatura ou um objeto de dentro dele, com um teste de <at> (Atletismo) CD <n>, e sofre <d> de dano <t>.
+602|Mesmo à vista, só percebe o monstro quem passar num teste de <at> (Percepção) CD <n>, se ainda não o viu se mexer.
+603|O alvo fica imune ao Fedor deste monstro por <n> horas.
+604|Do Plano Material, o monstro enxerga <m> dentro do Plano Etéreo.
+605|Sangrando, o monstro tem Vantagem nos ataques corpo a corpo.
+606|Prende a respiração por <n> hora fora da água.
+607|A coruja não provoca Ataque de Oportunidade ao sair voando do alcance de um inimigo.
+608|O rato tem Vantagem no ataque contra uma criatura se ao menos um aliado dele estiver a até <m> dela e não estiver <c>.
+609|O monstro anda em teias sem se prender e sabe onde está qualquer criatura que toque a mesma teia.
+610|O chão numa Emanação de <m> em volta do monstro é Terreno Difícil.
+611|O monstro balbucia sem parar enquanto não estiver <c>.
+612|CD <n>, qualquer criatura que comece o turno a até <m> do monstro enquanto ele balbucia.
+613|O alvo rola <d> para saber o que faz neste turno:
+614|O alvo não age e gasta todo o movimento numa direção sorteada.
+615|O alvo ataca corpo a corpo uma criatura sorteada ao alcance, ou não faz nada se não puder.
+616|O monstro come metal ou madeira não mágicos de <n> polegada de espessura em <n> rodada.
+617|A bruxa imita sons de animais e vozes de gente.
+618|Quem ouve só percebe a imitação com um teste de <at> (Intuição) CD <n>.
+619|Se o monstro morrer, volta à vida em <d> dias com todos os Pontos de Vida, a não ser que lancem Dissipar o Bem e o Mal nos restos dele.
+620|O monstro é aparentado a um dragão ligado a um destes tipos de dano (o Mestre escolhe):
+621|<t>, <t>, <t>, <t> ou Venenoso.
+622|A escolha muda outras partes da ficha.
+623|Numa Emanação de <m> em volta do monstro, ele e os aliados têm Vantagem em ataques e salvaguardas, desde que ele não esteja <c>.
+624|No mesmo plano de existência, o monstro e o mestre dele conversam por telepatia.
+625|O monstro tem cinco cabeças.
+626|Sempre que ele sofrer <n> de dano ou mais num único turno, uma cabeça morre.
+627|O monstro morre quando todas as cabeças morrerem.
+628|No fim de cada turno em que tiver ao menos uma cabeça viva, nascem duas para cada uma que morreu desde o último turno, a não ser que ele tenha sofrido dano <t> nesse tempo.
+629|O monstro recupera <n> Pontos de Vida quando nascem cabeças.
+630|Para cada cabeça além da primeira, ele tem uma Reação a mais, só para Ataques de Oportunidade.
+631|Ao terminar um Descanso Longo, o monstro pode virar Súcubo e usar aquela ficha.
+632|O monstro está sempre <c>.
+633|Se o monstro morrer nos Nove Infernos, volta com todos os Pontos de Vida em <d> dias, a não ser que o mate alguém sob a magia Bênção ou que joguem Água Benta nos restos.
+634|Se for destruído, o monstro se refaz em <d> dias, com todos os Pontos de Vida, se tiver um jarro de espírito.
+635|O monstro tem uma Reação em cada turno do combate.
+636|O monstro gruda em tudo o que toca nele.
+637|Uma criatura <z> ou menor grudada no monstro fica <c> (CD <n> para escapar).
+638|O monstro conta como um tamanho maior para saber quanto carrega.
+639|Se for destruído, o monstro ganha um corpo novo em <n> horas, com todos os Pontos de Vida, se o coração estiver inteiro.
+640|O coração é um objeto <z> com CA <n>, PV <n> e Imune a todo dano, menos Ígneo.
+641|A bruxa tem Vantagem nas salvaguardas contra magias e outros efeitos mágicos.
+642|A bruxa tem uma sacola de almas.
+643|Com a sacola, ela pode usar Assombrar Pesadelos.
+644|A sacola tem CA <n>, PV <n> e Resistência a todo dano.
+645|A sacola vira pó se cair a <n> Pontos de Vida.
+646|Se for destruída, as almas dentro dela se soltam.
+647|A bruxa pode fazer outra sacola depois de <n> dias.
+648|O monstro pode dar Resistência a dano <t> a quem o monta.
+649|O monstro não provoca Ataques de Oportunidade ao sair voando do alcance de um inimigo.
+650|Do Plano Material, o monstro enxerga <m> dentro do Etéreo, e vice-versa.
+651|O monstro solta uma aura numa Emanação de <m> enquanto não estiver <c>.
+652|CD <n>, qualquer inimigo que comece o turno na aura.
+653|O alvo fica imune à aura deste monstro por <n> horas.
+654|Se o monstro morrer fora dos Nove Infernos, o corpo vira icor e ele volta na hora, com todos os Pontos de Vida, em algum lugar dos Nove Infernos.
+655|O monstro sempre passa nas salvaguardas contra magias e efeitos mágicos, e ataques de magia sempre erram.
+656|Sem permissão dele, nenhuma magia o observa à distância nem descobre os pensamentos, o tipo ou a tendência dele.
+657|O monstro não provoca Ataques de Oportunidade ao sair do alcance de um inimigo.
+658|O monstro imita sons simples que já ouviu, como um sussurro ou um estalo.
+659|Quem ouve percebe a imitação com um teste de <at> (Intuição) CD <n>.
+660|O monstro sente onde há ferro a até <m>.
+661|O monstro tem Vantagem nos ataques contra quem não estiver com todos os Pontos de Vida.
+662|O monstro respira no ar e na água, mas precisa mergulhar ao menos uma vez a cada <n> horas para não sufocar.
+663|O monstro controla tubarões a até <m> por telepatia.
+664|No fim de cada turno do monstro, cada criatura à escolha dele numa Emanação de <m> sofre <d> de dano <t>.
+665|CD <n>, qualquer Fera ou Humanoide que comece o turno a até <m> da bruxa e possa ver a forma verdadeira dela.
+666|O alvo fica imune à Aparência Repugnante desta bruxa por <n> horas.
+667|Na luz do sol, o monstro tem Desvantagem nos testes de d20.
+668|O monstro está preso por magia a um amuleto.
+669|No mesmo plano de existência, quem usa o amuleto pode chamar o monstro por telepatia, e ele sabe a distância e a direção.
+670|Se o monstro estiver a até <m> de quem usa o amuleto, metade do dano que essa pessoa sofrer (arredonde para cima) passa para ele.
+671|Um conjurador com o amuleto pode guardar no monstro uma magia de nível <n> ou menor.
+672|Para isso, lança a magia no monstro a até <m> dele.
+673|A magia não faz efeito, mas fica guardada.
+674|Guardar outra apaga a anterior.
+675|O monstro pode lançar a magia guardada como quem a guardou definiu, sem componentes e com o atributo de conjuração dessa pessoa.
+676|Depois ela se perde.
+677|Se morrer, o monstro volta à vida em <d> dias com todos os Pontos de Vida.
+678|Só a magia Desejo impede isso.
+679|Os ataques contra o monstro têm Desvantagem, a não ser que ele esteja <c>.
+680|Ao terminar um Descanso Longo, o monstro pode virar Íncubo e usar aquela ficha.
+681|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba um morcego <z>.
+682|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba uma criatura <z>.
+683|Se tiver Deslocamento de escalada, o enxame escala superfícies difíceis, até o teto, sem teste de atributo.
+684|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba um inseto <z>.
+685|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba uma piranha <z>.
+686|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba um rato <z>.
+687|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba um corvo <z>.
+688|O enxame ocupa o espaço de outra criatura e vice-versa, e passa por qualquer abertura onde caiba uma cobra <z>.
+689|Se o monstro for alvo de Mísseis Mágicos ou de uma magia com ataque à distância, role <d>.
+690|Com <n> a <n>, ele não é afetado.
+691|Com <n>, ele não é afetado e devolve a magia, que passa a mirar quem a lançou.
+692|O pedaço tem, de algum jeito, os mesmos sentidos do troll inteiro.
+693|Se não for destruído em <n> horas, role <d>.
+694|Com <n>, ele vira um troll.
+695|Se o monstro terminar qualquer turno Sangrando e tiver sofrido <n> ou mais de dano <t> naquele turno, um membro é cortado, cai no espaço dele e vira um Membro de Troll.
+696|O membro age logo depois do monstro.
+697|O monstro ganha <n> nível de <c> para cada membro perdido, e eles nascem de novo na próxima vez que recuperar Pontos de Vida.
+698|No mesmo plano de existência, o monstro e o vampiro que o criou conversam por telepatia, e o vampiro percebe o mundo pelos sentidos dele.
+699|O monstro é destruído se cravarem no coração dele, enquanto estiver <c>, uma arma que cause dano <t>.
+700|Se cair a <n> Pontos de Vida fora do lugar de descanso, o monstro vira névoa (sem gastar ação).
+701|Se não puder, é destruído.
+702|Com <n> Pontos de Vida na forma de névoa, não volta à forma de vampiro e precisa chegar ao lugar de descanso em <n> horas ou é destruído.
+703|Lá, volta à forma de vampiro e fica <c> até recuperar algum Ponto de Vida; recupera <n> Ponto de Vida depois de <n> hora ali.
+704|Se cravarem uma arma que cause dano <t> no coração do monstro enquanto ele estiver <c> no lugar de descanso, ele fica <c> até a arma ser tirada.
+705|Se sofrer dano <t>, o Deslocamento do monstro cai <m> até o fim do próximo turno dele.
+706|O monstro não veste nem carrega nada.
+707|O monstro tem Vantagem no ataque contra uma criatura se ao menos um aliado dele estiver a até <m> dela e não estiver <c>.
+708|O monstro sente onde há metais e pedras preciosas a até <m>.

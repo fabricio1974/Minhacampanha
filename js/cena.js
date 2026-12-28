@@ -1,5 +1,5 @@
 // Cena 3D: árvores, casas, castelos e fumaça sempre de pé e virados para a câmera, desenhados direto na placa de vídeo.
-import { base, cam, tarefa, altJa, merc } from './oficina.js';
+import { base, cam, tarefa, altJa, altAte, merc } from './oficina.js';
 import { exagero, nascer } from './camera.js';
 import { arte, P as PERFIL } from './perfil.js';
 import { estiloDe } from './plantas.js';
@@ -14,7 +14,7 @@ export const vista = { pronta: false };                    // última câmera de
 const VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec2 q; layout(location=1) in vec3 p; layout(location=2) in vec4 s;
-uniform mat4 M; uniform vec4 Z; uniform vec4 L; uniform vec2 V; uniform vec2 F; uniform vec3 G;
+uniform mat4 M; uniform vec4 Z; uniform vec4 L; uniform vec2 V; uniform vec2 F; uniform vec3 G; uniform vec2 Q; uniform sampler2D R;   // Q: linha da neve em metros e a estação; R: que figura entra no lugar de qual
 out vec2 uv; out float nev; out float ton; out float som;
 void main(){
   vec4 c = M*vec4(p,1.); float r = c.w/L.z, k = pow(max(r,.05),-G.z), t = L.y*s.y*k, f = L.x > 0. ? smoothstep(.35,.47, L.x/(r*L.y*k)) : 1.;
@@ -22,16 +22,16 @@ void main(){
   float a = 0.; vec2 des = vec2(0.); if (s.w >= 10.) { float i = floor(s.w)-10.; des = vec2(.018*i, 0.)*i*t; a = i; }   // fumaça deriva com o vento
   t *= f; vec4 e = c + Z*(t*.55*r); vec2 d = vec2(q.x*t, (q.y-.065)*t + s.z*L.y*k*f*3.) + des;
   gl_Position = vec4(c.xy + d*V*c.w, clamp(e.z/e.w,-1.,1.)*c.w, c.w);
-  float n = s.x, col = mod(n,G.x), lin = floor(n/G.x); float vira = s.w < 1. && fract(s.w*7.) > .5 ? -1. : 1.; uv = (vec2(col + q.x*vira + .5, lin + 1. - q.y))/G.xy; nev = smoothstep(1.35,F.y,r)*.62 ; ton = .93 + .13*fract(s.w); som = s.w >= 10. ? (.92 - a*.135) : 1.;
+  float n = s.x; if (Q.y >= 0.) { vec4 m = texelFetch(R, ivec2(int(n+.5), int(Q.y+.5)), 0)*255.; n = floor((p.z + (fract(s.w*13.)-.5)*160. > Q.x ? m.g : m.r) + .5); } float col = mod(n,G.x), lin = floor(n/G.x); float vira = s.w < 1. && fract(s.w*7.) > .5 ? -1. : 1.; uv = (vec2(col + q.x*vira + .5, lin + 1. - q.y))/G.xy; nev = smoothstep(1.35,F.y,r)*.62 ; ton = .93 + .13*fract(s.w); som = s.w >= 10. ? (.92 - a*.135) : 1.;
 }`, FS = `#version 300 es
 precision mediump float;
-in vec2 uv; in float nev; in float ton; in float som; uniform sampler2D T; uniform vec3 C; uniform vec3 P; out vec4 o;
-void main(){ vec4 t = texture(T, uv, -.65); if (t.a < P.x || t.a >= P.y) discard; vec3 c = P.z > 0. ? mix(t.rgb, vec3(.968,.945,.880), .62) : t.rgb*ton; o = vec4(mix(c, C, clamp(nev,0.,1.)), P.x > .4 ? 1. : t.a*som); }`;
+in vec2 uv; in float nev; in float ton; in float som; uniform sampler2D T; uniform vec3 C; uniform vec3 P; uniform vec3 N; out vec4 o;
+void main(){ vec4 t = texture(T, uv, -.65); if (t.a < P.x || t.a >= P.y) discard; vec3 c = P.z > 0. ? mix(t.rgb, vec3(.968,.945,.880), .62) : t.rgb*ton; c *= N; o = vec4(mix(c, C, clamp(nev,0.,1.)), P.x > .4 ? 1. : t.a*som); }`;
 
 // máscara de água por ladrilho de z10, pedida quando falta
 const AG = new Map(); function agua(X, Y) { const x = Math.floor(X * 1024), y = Math.floor(Y * 1024), k = `${x}_${y}`, m = AG.get(k); if (m === undefined) { AG.set(k, null); tarefa({ modo: 'agua', z: 10, x, y }).then(r => { AG.set(k, r.v); vista.mapa?.triggerRepaint(); }).catch(() => AG.delete(k)); if (AG.size > 90) AG.delete(AG.keys().next().value); } return m ? m[((Y * 1024 - y) * 256 | 0) * 256 + ((X * 1024 - x) * 256 | 0)] : 0; }
 export function criarCena(mundo) {
-  let predios = null; const cidades = new Map(); let LONGE = 3.3, corte = .35, mata = .4, gl, mapa, prog, U, canto, atlas, FIG, G = [8, 8], pedindo = 0, din, dinVAO, nDin = 0, ultimo = 0; const T = new Map(); let geracao = 0;
+  let predios = null; const cidades = new Map(); let LONGE = 3.3, corte = .35, mata = .4, gl, mapa, prog, U, canto, atlas, FIG, G = [8, 8], pedindo = 0, din, dinVAO, nDin = 0, ultimo = 0; const T = new Map(); let geracao = 0, trocas = null, C = { estacao: -1, neve: 1e9, tom: [1, 1, 1], nevoa: [.855, .765, .585], noite: 0 };
   const mat = new Float32Array(16);
   function compor(M, X, Y, ex, ey, ez) { for (let i = 0; i < 4; i++) { mat[i] = M[i] * ex; mat[4 + i] = M[4 + i] * ey; mat[8 + i] = M[8 + i] * ez; mat[12 + i] = M[i] * X + M[4 + i] * Y + M[12 + i]; } return mat; }
   function vao(buf) { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, canto); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(1, 1); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 28, 12); gl.vertexAttribDivisor(2, 1); gl.bindVertexArray(null); return v; }
@@ -76,16 +76,16 @@ export function criarCena(mundo) {
   return {
     id: 'cena', type: 'custom', renderingMode: '3d',
     async onAdd(m, g) { mapa = vista.mapa = m; gl = g;
-      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }; prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog)); U = Object.fromEntries(['M', 'Z', 'L', 'V', 'F', 'G', 'T', 'C', 'P'].map(n => [n, gl.getUniformLocation(prog, n)]));
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }; prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog)); U = Object.fromEntries(['M', 'Z', 'L', 'V', 'F', 'G', 'T', 'C', 'P', 'Q', 'R', 'N'].map(n => [n, gl.getUniformLocation(prog, n)]));
       predios = montarPredios(gl); canto = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, canto); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, 0, .5, 0, -.5, 1, .5, 1]), gl.STATIC_DRAW); din = gl.createBuffer(); dinVAO = vao(din); 
       const [bm, j] = await Promise.all([fetch(base + arte('arvores.webp')).then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })), fetch(base + arte('arvores.json')).then(r => r.json())]);
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      mapa.painter.context.setDirty(); FIG = j.q; G = [j.n, j.linhas]; atlas = t; mapa.triggerRepaint(); },
+      mapa.painter.context.setDirty(); FIG = j.q; G = [j.n, j.linhas]; atlas = t; if (FIG.nevf) trocas = tabelaDeTrocas(gl, FIG, j.n * j.linhas); mapa.triggerRepaint(); },
     render(_, args) {
       const M = args.defaultProjectionData.mainMatrix, t = mapa.transform, z = t.zoom, c = t.center, k = 1 / (CIRC * Math.cos(c.lat * Math.PI / 180)), ex = mapa.terrain ? exagero(z) : 0, o = merc([c.lng, c.lat]), ez = t.elevation * k;
       const wc = M[3] * o[0] + M[7] * o[1] + M[11] * ez + M[15]; Object.assign(vista, { M, W: t.width, H: t.height, k, ex, wc, o, z, pronta: true });
       const nasce = nascer(z); if (!atlas || nasce <= .02) return; const agora = performance.now(), S = porte(z), w = 512 * 2 ** z; let anima = false;
-      gl.useProgram(prog); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(U.T, 0); gl.uniform2f(U.V, 2 / t.width, 2 / t.height); gl.uniform2f(U.F, LONGE * .8, LONGE); gl.uniform3f(U.G, G[0], G[1], BETA); gl.uniform3f(U.C, .855, .765, .585); gl.uniform4f(U.Z, M[8] / w, M[9] / w, M[10] / w, M[11] / w);
+      gl.useProgram(prog); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(U.T, 0); gl.uniform2f(U.V, 2 / t.width, 2 / t.height); gl.uniform2f(U.F, LONGE * .8, LONGE); gl.uniform3f(U.G, G[0], G[1], BETA); gl.uniform3f(U.C, ...C.nevoa); gl.uniform3f(U.N, ...C.tom); gl.uniform2f(U.Q, C.neve, trocas ? C.estacao : -1); if (trocas) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, trocas); gl.activeTexture(gl.TEXTURE0); } gl.uniform1i(U.R, 1); gl.uniform4f(U.Z, M[8] / w, M[9] / w, M[10] / w, M[11] / w);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST); gl.colorMask(true, true, true, true); const passe = n => { if (n === 0) { gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform3f(U.P, .5, 2, 0); } else { gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform3f(U.P, .02, n === 1 ? .5 : 2, n === 2 ? 1 : 0); } }, fila = [], fumo = [];
       /* lugares */
       povoar(z, S, Math.max(.2, nasce)); if (nDin) fila.push([[o[0], o[1], 1], 0, nasce, dinVAO, nDin]);
@@ -96,7 +96,7 @@ export function criarCena(mundo) {
         if (n >= N0) { const key = `${n}/${x}_${y}`; let e = T.get(key); if (!e || e.g !== geracao && e.estado === 'pronto') falta.push([r + n * .15, key, n, x, y]); if (e) { e.uso = agora; const d = e.estado === 'pronto' ? e : e.velho; if (d?.n) { const nv = d.nasce ? Math.min(1, (agora - d.nasce) / 420) : 1; if (nv < 1) anima = true; const m = d.baixas + Math.round((d.n - d.baixas) * mata); if (m) fila.push([[x * f, y * f, f], n === N0 ? 0 : CEL * 2 ** (z - n), nasce * nv * (2 - nv), d.vao, m]); total += m; if (d.nf) fumo.push([[x * f, y * f, f], 0, nasce * nv, d.vaof, d.nf]); } } }
         if (n < N1 && CEL * 2 ** (z - n - 1) / (r * S * r ** -BETA) > corte) for (let i = 0; i < 4; i++) visita(n + 1, 2 * x + (i & 1), 2 * y + (i >> 1)); };
       if (cam.florestas || cam.campos || cam.vulcoes) { const cx = Math.floor(o[0] * 256), cy = Math.floor(o[1] * 256); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) visita(8, cx + i, cy + j); }
-      const cids = cidadesNaVista(z, w), sobe = liso(10.35, 11.5, z); if (cids.length && sobe > .03) { predios.comecar(LONGE * .8, LONGE); const nl = Math.hypot(M[3], M[7], M[11]) || 1, olho = [M[3] / nl, M[7] / nl, M[11] / nl]; for (const c of cids) { const nv = Math.min(1, (agora - c.nasce) / 600); if (nv < 1) anima = true; predios.desenhar(c.p, compor(M, c.q[0], c.q[1], c.e, c.e, k), ex, c.F * sobe * nv * (2 - nv), wc, olho); } gl.useProgram(prog); for (const c of cids) if (c.a?.n && z > 11) fila.push([[c.q[0], c.q[1], 1], 0, nasce * liso(11, 11.8, z), c.a.vao, c.a.n, 11.5 * c.F * k * w]); }
+      const cids = cidadesNaVista(z, w), sobe = liso(10.35, 11.5, z); if (cids.length && sobe > .03) { predios.comecar(LONGE * .8, LONGE); const nl = Math.hypot(M[3], M[7], M[11]) || 1, olho = [M[3] / nl, M[7] / nl, M[11] / nl]; for (const c of cids) { predios.ambiente?.(altJa(c.q[0], c.q[1]) > C.neve && !mundo.subsolo ? .9 : 0, C.tom, C.nevoa, C.noite); if (!c.visto) { if (altAte(c.q[0], c.q[1]) >= Math.min(11, Math.floor(z)) || agora - (c.espera ||= agora) > 7000) c.visto = agora; else { clearTimeout(c.t); c.t = setTimeout(() => mapa.triggerRepaint(), 1200); continue; } } const nv = Math.min(1, (agora - c.visto) / 600); if (nv < 1) anima = true; predios.desenhar(c.p, compor(M, c.q[0], c.q[1], c.e, c.e, k), ex, c.F * sobe * nv * (2 - nv), wc, olho); } gl.useProgram(prog); for (const c of cids) if (c.visto && c.a?.n && z > 11) fila.push([[c.q[0], c.q[1], 1], 0, nasce * liso(11, 11.8, z), c.a.vao, c.a.n, 11.5 * c.F * k * w]); }
       const desenhar = l => { for (const [[X, Y, f], esp, nv, va, n, real] of l) { gl.uniform3f(U.G, G[0], G[1], real ? 1 : BETA); gl.uniformMatrix4fv(U.M, false, compor(M, X, Y, f, f, ex * k)); gl.uniform4f(U.L, esp, real || S, wc, nv); gl.bindVertexArray(va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } };
       passe(0); desenhar(fila); passe(1); desenhar(fila); if (fumo.length) { passe(2); desenhar(fumo); } gl.depthMask(true);
       gl.bindVertexArray(null); vista.total = total; vista.falta = falta.length + pedindo;
@@ -104,11 +104,21 @@ export function criarCena(mundo) {
       if (T.size > 260 && agora - ultimo > 3000) { ultimo = agora; [...T].filter(([, e]) => e.estado === 'pronto').sort((a, b) => a[1].uso - b[1].uso).slice(0, T.size - 200).forEach(([key, e]) => { soltar(e); T.delete(key); }); }
       if (anima) mapa.triggerRepaint();
     },
+    // a estação (0 primavera, 1 verão, 2 outono, 3 inverno, -1 sem estações), a linha da neve e a luz da hora
+    ambiente(x) { Object.assign(C, x); mapa?.triggerRepaint(); },
     aliviar(n) { LONGE = n > 1 ? 2.3 : 3.3; corte = n > 1 ? .52 : .35; mapa?.triggerRepaint(); },
     rarear(v) { mata = Math.max(0, Math.min(1, v)); mapa?.triggerRepaint(); },
     replantar() { geracao++; mapa?.triggerRepaint(); },
     cidade: id => cidades.get(id),
   };
+}
+// qual figura cada árvore veste em cada estação; o segundo canal vale acima da linha da neve
+function tabelaDeTrocas(gl, F, n) {
+  const D = new Uint8Array(n * 4 * 4), poe = (e, a, b, c) => { const o = (e * n + a) * 4; if (b != null) D[o] = b; if (c != null) D[o + 1] = c; }; for (let e = 0; e < 4; e++) for (let i = 0; i < n; i++) poe(e, i, i, i);
+  const f = F.f, seca = F.morta, neve = (e) => { [...f, ...F.o].forEach((i, k) => poe(e, i, null, F.nevf[k % 2])); [...F.c, ...F.m].forEach((i, k) => poe(e, i, null, F.nevc[k % 2])); };
+  const [flor, cereja, ouro] = [F.bro[0], F.y[1], F.ama[0]]; poe(0, F.o[0], cereja); poe(0, F.o[1], flor); for (const k of [2, 6]) poe(0, f[k], flor); poe(0, f[1], cereja); poe(1, F.o[0], f[2]); poe(1, F.o[1], f[6]);
+  [F.o[0], ouro, ouro, F.o[1], F.o[0], f[2], ouro, f[3]].forEach((v, k) => poe(2, f[k], v)); [seca[0], f[2], seca[1], f[1], seca[0], f[6], seca[1], f[5]].forEach((v, k) => poe(3, f[k], v)); poe(2, F.y[1], F.y[0]); poe(3, F.y[1], seca[0], F.nevf[1]); poe(3, F.y[0], seca[1], F.nevf[0]); poe(3, F.o[0], seca[1]); poe(3, F.o[1], seca[0]); neve(3); neve(0); neve(2);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); return t;
 }
 // posição na tela de um ponto do mapa: [x, y, distância relativa (1 = centro)]
 export function naTela(X, Y, h) { const { M, W, H, k, ex, wc } = vista, z = h * ex * k, w = M[3] * X + M[7] * Y + M[11] * z + M[15]; if (w <= 0) return null; return [(M[0] * X + M[4] * Y + M[8] * z + M[12]) / w * W / 2 + W / 2, H / 2 - (M[1] * X + M[5] * Y + M[9] * z + M[13]) / w * H / 2, w / wc]; }

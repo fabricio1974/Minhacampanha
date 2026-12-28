@@ -30,10 +30,10 @@ void main(){
   else uv=vec4(q.z<2.5?v.y:0., q.z<2.5?0.:1., q.z<2.5?.5*p+be:0., length(vec2(.5*w-rx,ht+cai)));
   tipo = ivec3(telha ? int(c.y+.5) : int(c.z+.5), fo, telha?1:0); ac=c.w; alto=v.z; nev = smoothstep(1.35,F.y,gl_Position.w/E.w)*.62;
 }`, FS = CAB + `
-in vec4 uv; in float nev; in float luz; flat in ivec3 tipo; flat in float ac; in float alto; uniform vec3 C; uniform vec4 A; out vec4 o;` + CORES + `
+in vec4 uv; in float nev; in float luz; flat in ivec3 tipo; flat in float ac; in float alto; uniform vec3 C; uniform vec4 A; uniform float N; out vec4 o;` + CORES + `
 float r1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h(vec2(i,ac)),h(vec2(i+1.,ac)),f); }
 void main(){
-  float px = max(length(vec2(dFdx(uv.x),dFdy(uv.x))), length(vec2(dFdx(uv.y),dFdy(uv.y)))*(tipo.z==1?uv.w:1.)), lon = clamp(1.6-px*.55,0.,1.); vec3 c; float t=0.; int fo=tipo.y;
+  float px = max(length(vec2(dFdx(uv.x),dFdy(uv.x))), length(vec2(dFdx(uv.y),dFdy(uv.y)))*(tipo.z==1?uv.w:1.)), lon = clamp(1.6-px*.55,0.,1.); vec3 c; float t=0., ace=0.; int fo=tipo.y;
   bool chato = fo==1||fo==3||fo==4||fo==7||fo==8||fo==9||fo==11;
   if (tipo.z==1) {
     c = T[clamp(tipo.x,0,23)]*(.93+.16*ac); if (fo==1) c=vec3(.50,.485,.44)*(.86+.2*h(floor(uv.xy*vec2(.4,9.)))); if (fo==3||fo==7||fo==11) c=vec3(.70,.655,.56); if (fo==3||fo==11) c=mix(c,T[clamp(tipo.x,0,23)],.55); if (fo==4) c=vec3(.52,.36,.23);
@@ -53,15 +53,15 @@ void main(){
       t=max(t,.62*m*(1.-smoothstep(.10,.10+px*.7,r*.5))*clamp(1.5-px*.8,0.,1.)); c=mix(c,vec3(.42,.47,.26),smoothstep(.55,.85,r1(u*.3+uv.y*.13+5.)+.25*(1.-smoothstep(0.,H*.35,uv.y)))*.7); }
     else if (fo==4) { t=.55*traco(abs(fract(u/1.2)-.5)*1.2,.10,px); c=vec3(.56,.39,.25); }
     else if (pedra) { float e=fo==7||fo==11||tipo.x==13?2.1:1.; vec2 g=vec2(u/(2.4*e)+.5*mod(floor(uv.y/(1.3*e)),2.),uv.y/(1.3*e)); c*=.90+.16*h(floor(g)); t=.30*traco(min(abs(fract(g.x)-.0)*2.4*e,abs(fract(g.y))*1.3*e),.06,px)*clamp(1.4-px*2./e,0.,1.);
-      if (fo==0&&H>2.2) { float k=fract(u/3.2), n=floor(u/3.2); c=mix(c,vec3(.24,.17,.12),step(.36,k)*step(k,.62)*step(1.4,uv.y)*step(uv.y,min(H-.6,2.9))*step(.35,h(vec2(n,ac*17.)))*.85*clamp(1.6-px,0.,1.)); } if (fo==9) { t=max(t,.8*traco(abs(uv.y-(H-.9)),.12,px)*clamp(1.5-px,0.,1.)); c=mix(c,vec3(.83,.65,.27),step(H-.9,uv.y)*.85); float k=fract(u/4.); c=mix(c,vec3(.20,.15,.11),step(.40,k)*step(k,.60)*step(1.2,uv.y)*step(uv.y,2.8)*.8*clamp(1.6-px,0.,1.)); } if (fo==7) c*=.92+.10*smoothstep(H-1.6,H-1.4,uv.y); }
+      if (fo==0&&H>2.2) { float k=fract(u/3.2), n=floor(u/3.2); if (N>0.) ace=step(.38,k)*step(k,.60)*step(1.5,uv.y)*step(uv.y,min(H-.6,2.8))*step(.45,h(vec2(n,ac*17.)))*clamp(2.2-px,0.,1.); c=mix(c,vec3(.24,.17,.12),step(.36,k)*step(k,.62)*step(1.4,uv.y)*step(uv.y,min(H-.6,2.9))*step(.35,h(vec2(n,ac*17.)))*.85*clamp(1.6-px,0.,1.)); } if (fo==9) { t=max(t,.8*traco(abs(uv.y-(H-.9)),.12,px)*clamp(1.5-px,0.,1.)); c=mix(c,vec3(.83,.65,.27),step(H-.9,uv.y)*.85); float k=fract(u/4.); c=mix(c,vec3(.20,.15,.11),step(.40,k)*step(k,.60)*step(1.2,uv.y)*step(uv.y,2.8)*.8*clamp(1.6-px,0.,1.)); } if (fo==7) c*=.92+.10*smoothstep(H-1.6,H-1.4,uv.y); }
     else if (tipo.x==9) { vec2 g=vec2(u/2.8+.5*mod(floor(uv.y/1.7),2.),uv.y/1.7); c*=.95+.08*h(floor(g)); t=.22*traco(min(abs(fract(g.x))*2.8,abs(fract(g.y))*1.7),.05,px)*clamp(1.4-px*2.,0.,1.); }
     else if (tipo.x==5) { float k=abs(fract(u/2.1)-.5)*2.1; t=.42*traco(abs(k-.55),.07,px)*step(.8,uv.y)*step(uv.y,H-.8)*clamp(1.4-px*1.8,0.,1.); c=mix(c,vec3(.55,.48,.42),step(k,.42)*step(.8,uv.y)*step(uv.y,H-.8)*.5*clamp(1.6-px,0.,1.)); t=max(t,.4*traco(min(abs(uv.y-.8),abs(uv.y-H+.8)),.07,px)*clamp(1.5-px,0.,1.)); }
     else if (tipo.x==11) { t=.40*traco(abs(fract(uv.y/.95)-.5)*.95,.06,px)*clamp(1.4-px*2.,0.,1.); float k=fract(u/3.4); c=mix(c,vec3(.22,.15,.10),step(.38,k)*step(k,.62)*step(uv.y,2.2)*step(.55,h(vec2(floor(u/3.4),ac*17.)))*.9*clamp(1.6-px,0.,1.)); }
     else { float k=fract(u/2.5), n=floor(u/2.5), v=uv.y; if (tipo.x==0||tipo.x==4) t=.62*max(traco(min(k,1.-k)*2.5,.10,px),traco(min(abs(v-1.0),abs(v-(H-.3))),.10,px))*clamp(1.5-px*2.,0.,1.); else if (tipo.x<4) t=.30*traco(abs(fract(v/.9)-.5)*.9,.04,px)*clamp(1.4-px*2.4,0.,1.);
-      float z=h(vec2(n,ac*17.)), jan=step(.28,k)*step(k,.72)*step(1.35,v)*step(v,min(H-.7,2.75)); if (z>.42) c=mix(c,vec3(.24,.17,.12),jan*.85*clamp(1.6-px,.0,1.)); if (z<.16) c=mix(c,vec3(.33,.21,.13),step(.18,k)*step(k,.82)*step(v,2.6)*clamp(1.6-px,0.,1.)); if (alto<.0) c*=.8; }
+      float z=h(vec2(n,ac*17.)), jan=step(.28,k)*step(k,.72)*step(1.35,v)*step(v,min(H-.7,2.75)); if (z>.42) c=mix(c,vec3(.24,.17,.12),jan*.85*clamp(1.6-px,.0,1.)); if (z>.42 && N>0.) ace=jan*step(.40,h(vec2(n*3.1+2.,ac*7.)))*clamp(2.2-px,0.,1.); if (z<.16) c=mix(c,vec3(.33,.21,.13),step(.18,k)*step(k,.82)*step(v,2.6)*clamp(1.6-px,0.,1.)); if (alto<.0) c*=.8; }
     t=max(t,.85*traco(min(min(u,L-u),max(0.,H-uv.y)),.10,max(px,.05))*lon); c*=.86+.14*smoothstep(0.,2.4,uv.y);
   }
-  c=mix(c*luz,vec3(.17,.10,.05),t*.9); c*=A.yzw; o=vec4(mix(c,C,clamp(nev,0.,1.)),1.);
+  c=mix(c*luz,vec3(.17,.10,.05),t*.9); c*=A.yzw; if (N>0. && tipo.z==0 && fo!=1 && fo!=3 && fo!=7 && fo!=11) ace=max(ace, clamp((px-.9)/1.6,0.,1.)*step(.42,fract(ac*13.7))*.62*smoothstep(uv.w*.05,uv.w*.4,uv.y)); c=mix(c,vec3(1.,.80,.42),ace*N); o=vec4(mix(c,C,clamp(nev,0.,1.)),1.);
 }`;
 /* torno: q = (cosseno, seno, anel 0 a 5, volta 0 a 12). Cada perfil diz raio e altura dos seis anéis */
 const VT = CAB + `
@@ -101,14 +101,14 @@ const caixa = () => { const O = [], quad = (a, b, c, d, f) => { for (const v of 
 const torno = () => { const O = [], N = 12, p = (i, a) => [Math.cos(a / N * 6.2831853), Math.sin(a / N * 6.2831853), i, a]; for (let i = 0; i < 5; i++) for (let a = 0; a < N; a++) for (const v of [p(i, a), p(i, a + 1), p(i + 1, a + 1), p(i, a), p(i + 1, a + 1), p(i + 1, a)]) O.push(...v); return new Float32Array(O); };
 export function montarPredios(gl) {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, ligar = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
-  const molde = dados => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return { b, n: dados.length / 4 }; }, tipos = [[VS, FS, caixa()], [VT, FT, torno()]].map(([v, f, d]) => { const p = ligar(v, f); return { p, m: molde(d), U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'O'].map(n => [n, gl.getUniformLocation(p, n)])) }; }); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585];
+  const molde = dados => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return { b, n: dados.length / 4 }; }, tipos = [[VS, FS, caixa()], [VT, FT, torno()]].map(([v, f, d]) => { const p = ligar(v, f); return { p, m: molde(d), U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'O', 'N'].map(n => [n, gl.getUniformLocation(p, n)])) }; }); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585], escuro = 0;
   const parte = (t, dados) => { if (!dados?.length) return null; const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tipos[t].m.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); for (const [i, n, o] of [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, buf, n: dados.length / 14, t }; };
   return {
     novo(v, r) { const L = [parte(0, v), parte(1, r)].filter(Boolean); return { L, n: L.reduce((s, p) => s + p.n, 0) }; },
     soltar(o) { for (const p of o?.L || []) { gl.deleteBuffer(p.buf); gl.deleteVertexArray(p.vao); } },
     // neve: quanta neve há nos telhados; tom: a cor da luz da hora e da estação
-    ambiente(neve, tom, nev) { clima = [neve, ...tom]; nevoa = nev; },
+    ambiente(neve, tom, nev, noite = 0) { clima = [neve, ...tom]; nevoa = nev; escuro = noite; },
     comecar(perto, longe) { F = [perto, longe]; gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); },
-    desenhar(o, M, exagero, metro, wc, olho) { for (const p of o.L) { const { p: prog, U, m } = tipos[p.t]; gl.useProgram(prog); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); if (U.O) gl.uniform3f(U.O, ...olho); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(p.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, p.n); } gl.bindVertexArray(null); },
+    desenhar(o, M, exagero, metro, wc, olho) { for (const p of o.L) { const { p: prog, U, m } = tipos[p.t]; gl.useProgram(prog); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); if (U.N) gl.uniform1f(U.N, escuro); if (U.O) gl.uniform3f(U.O, ...olho); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(p.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, p.n); } gl.bindVertexArray(null); },
   };
 }

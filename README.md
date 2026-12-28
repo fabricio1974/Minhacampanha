@@ -1,13 +1,20 @@
 # Minha Campanha
 
-Mapa interativo para planejar a campanha: o Japão real, três mil anos depois do fim, desenhado a nanquim sobre pergaminho.
+Mapa interativo para planejar e mestrar uma campanha de D&D 5.5: um mundo inteiro desenhado a nanquim sobre pergaminho, que se ergue em 3D quando você chega perto.
 
 ## Usar
 
 - **Role para perto** e a câmera desce sozinha: de longe o mapa é plano, perto do chão o relevo se ergue. Arraste com o botão direito para girar e inclinar. A rosa dos ventos volta o norte para cima. Em **Camadas** dá para desligar a descida.
 - **Clique no mapa** para criar um lugar. O caderno abre com Notas, NPCs, Locais, Ganchos, Trilha e Segredos.
 - **Domínio** desenha um reino, um território de monstro ou uma zona de perigo. **Rota** desenha estradas, trilhas e rotas de navio. **Medir** dá quilômetros e dias de viagem.
-- **Cidade** desenha os limites de uma cidade, vila, porto, fortaleza ou ruína, e o site constrói lá dentro: ruas, casas, praças, muralha, castelo, docas e campos, seguindo o rio, a costa, a encosta e as estradas que já existem ali. Na aba **Planta** dá para gerar outra, mudar tamanho, casas, muralha e distritos (nome, uso e posição), ver a planta de cima e guardá-la como imagem. Cada distrito pode ter página própria.
+- **Cidade** desenha os limites de uma cidade, vila, porto, fortaleza, cidade subterrânea ou campo de monólitos, e o site constrói lá dentro, em onze arquiteturas e com traçado orgânico, em roda, em estrela ou em quadras: ruas, casas, praças, muralha, castelo, docas e campos, seguindo o rio, a costa, a encosta e as estradas que já existem ali. Na aba **Planta** dá para gerar outra, mudar tamanho, casas, muralha e distritos (nome, uso e posição), ver a planta de cima e guardá-la como imagem. Cada distrito pode ter página própria.
+- **Bioma** marca uma região tomada pela magia (gelo, fogo, gigantes, ilhas no ar, cristal, cogumelos e outras): mudam o chão, a mata e o relevo. **Muralha** ergue um muro comprido entre reinos, com portão onde cruza uma estrada.
+- **Bestiário** (o botão do dragão): 331 monstros do D&D 5.5 em português, com busca por nome, tipo, desafio e **onde** no mapa. "Fixar num lugar" diz que um monstro vive ali. "Copiar e mudar" ou "Criar monstro" fazem os seus. Todo dado sublinhado rola com um clique.
+- **Encontros**, na mesma tela: escolha o lugar e a dificuldade, e o sorteio usa quem vive ali e o orçamento de XP do 5.5 para o seu grupo. Também faz uma tabela de 1d8 da região.
+- **Fichas de NPC**: a aba Ficha de cada NPC já traz uma sugestão pela classe, pela importância e pela força da organização dele, nos níveis 3, 6, 9, 13, 15 ou 18. Mude o que quiser, ou use um bloco do bestiário. As doze classes prontas ficam em Bestiário → Fichas prontas.
+- **Luta**: junte o grupo, monstros, NPCs e figurantes; role a iniciativa, marque vida e condições, passe os turnos. Sair deixa a luta guardada.
+- **O grupo** (o botão da bandeira): as fichas dos jogadores, onde eles estão no mapa, o que há **por perto** para usar (ganchos, gente, lugares, monstros) e a **jornada**. "Viajar" desenha o caminho, passa o tempo, muda o clima e pode trazer encontros.
+- **Tempo** (a plaquinha embaixo do título): calendário próprio, clima de cada lugar, lua, compromissos. As estações mudam o mapa de perto: flores na primavera, copas vermelhas no outono, neve no inverno do norte e das serras. À noite escurece e as janelas acendem.
 - **Terra** desenha o uso da terra: arrozal, plantação, chá, pomar, pasto, mata plantada, mata derrubada, terra queimada, mina e salina. A mata some ali, o chão muda no mapa e de perto, e os arrozais viram terraços na encosta. Nos ajustes de uma cidade dá para escolher quanta lavoura existe em volta dela.
 - **Ligações**: em qualquer texto, digite `[[` e escolha com o que ligar: lugar, NPC, personagem, música, nota, rota, tudo. A aba **Ligações** mostra o que cita e quem é citado, acha nomes escritos sem ligação e cria laços com nome ("deve uma fortuna"). Mudar um nome muda as ligações. `Ctrl+K` vai para qualquer coisa.
 - **Quadros** são telas infinitas: dois cliques criam uma carta, as bolinhas das bordas puxam setas, a roda anda, `Ctrl`+roda aproxima. Arraste coisas da campanha da lista "Da campanha".
@@ -24,7 +31,7 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 
 ## Outra campanha no mesmo site
 
-A fita **Campanhas**, embaixo do título, troca de perfil. Cada um tem o seu mapa, os seus dados e a sua gaveta no navegador: mexer num não toca no outro. Sem nada no endereço, abre a do Japão. O do Ícaro abre em `?perfil=icaro`.
+A fita **Campanhas**, embaixo do título, troca de perfil. Cada um tem o seu mapa, os seus dados e a sua gaveta no navegador: mexer num não toca no outro. Sem nada no endereço, abre a campanha do Mestre. O do Ícaro abre em `?perfil=icaro`.
 
 O perfil do **Ícaro** é o caderno de quem joga: da Mani, na Grécia, até a costa do Egito, só com o que o personagem viu ou ouviu. O que ele só ouviu falar aparece mais apagado. Ele fica no navegador e na cópia baixada em **Arquivo**; não vai para o banco. Quando `mundos/icaro/mundo.json` muda no site e o `v` dele aumenta, o caderno recebe o que é novo sem desfazer o que foi escrito à mão.
 
@@ -66,6 +73,13 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/quadro.js` | Os quadros (telas infinitas) |
 | `js/teia.js` | A teia, inteira e em miniatura |
 | `js/orgs.js` | Organizações, figurantes e a tela da luta |
+| `js/dnd.js` | O bestiário, o que ronda em cada ponto do mapa e o sorteio de encontros |
+| `js/classes.js` | As doze classes, nível a nível |
+| `js/fichas.js` | Desenho das fichas, dados e a aba Ficha |
+| `js/bestas.js` | A tela do bestiário |
+| `js/luta.js` | A luta: iniciativa, vida, condições |
+| `js/grupo.js` | O grupo, por perto e a jornada |
+| `js/tempo.js`, `js/ceu.js` | Calendário, clima e o que cai do céu |
 | `js/arvores.js` | A conta de onde cai cada cartão nas árvores de comando e de família |
 | `jogadores.html` | A janela que os jogadores veem |
 | `js/util.js` | Peças pequenas usadas por todos |
@@ -78,6 +92,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/tipos.js` | Tipos de lugar, domínio, rota e uso da terra: mude aqui para criar novos |
 | `js/nomes.js` | Nomes naturais |
 | `data/` | Costa, rios, montanhas, relevo e vegetação, por nível de zoom |
+| `data/dnd/` | Monstros e magias do SRD 5.2, em português |
 | `data/exemplo.json` | O mundo de exemplo |
 | `assets/` | Papel, símbolos, letras e as figuras do 3D (`arvores.webp`) |
 | `data/tinta/` | O mapa de longe já pintado (feito por `ferramentas/assar.js`), para abrir depressa |
@@ -100,3 +115,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 - Mapa: [MapLibre GL JS](https://maplibre.org), BSD.
 
 Rios e lagos foram calculados a partir do relevo. As florestas e brejos são uma estimativa da vegetação natural pelo clima e pela altitude, não um levantamento.
+
+## Regras
+
+Este trabalho inclui material do System Reference Document 5.2 ("SRD 5.2") da Wizards of the Coast LLC, disponível em https://www.dndbeyond.com/srd. O SRD 5.2 está sob a licença Creative Commons Attribution 4.0 International, disponível em https://creativecommons.org/licenses/by/4.0/legalcode. O texto foi traduzido e resumido, e as medidas viraram metros.

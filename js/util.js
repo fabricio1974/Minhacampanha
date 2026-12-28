@@ -1,7 +1,7 @@
 // Peças pequenas usadas por todo o site.
 import { arte } from './perfil.js';
 export const $ = s => document.querySelector(s);
-export const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'classe') e.className = v; else if (k === 'valor') e.value = v; else if (k === 'marcado') e.checked = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...f.flat().filter(x => x != null && x !== false)); return e; };
+export const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'classe') e.className = v; else if (k === 'valor') e.value = v; else if (k === 'marcado') e.checked = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...f.flat(5).filter(x => x != null && x !== false)); return e; };
 export const icone = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + n); s.append(u); return s; };
 export const simbolo = t => arte(`marcos/${t}.webp`);
 export const semAcento = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -17,3 +17,6 @@ export function menu(x, y, itens) { $('#menuzinho')?.remove(); const m = el('div
 
 // quantas colunas deixam n figuras em pé do maior tamanho possível num espaço de w por h
 export const colunas = (n, w, h, g = 16) => { let m = 1, mh = 0; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), a = Math.min((h - g * (r - 1)) / r, ((w - g * (c - 1)) / c) / .7); if (a > mh + 1) { mh = a; m = c; } } return m; };
+
+// troca o conteúdo de um elemento, deixando de fora o que for nulo
+export const encher = (cx, ...f) => { cx.replaceChildren(...f.flat(3).filter(x => x != null && x !== false)); return cx; };

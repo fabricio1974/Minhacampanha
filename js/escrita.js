@@ -23,7 +23,7 @@ export function escrita(o, k, { rot, linha, grande, ph, muda, salvar, de, max } 
 }
 
 /* ---------- lista que aparece ao digitar [[ ---------- */
-let P = null; const aceita = t => t.matches?.('textarea,input[type=text]') && !t.matches('[data-sem-elo]') && t.closest('#painel,#mesa,#p-indice');
+let P = null; const aceita = t => t.matches?.('textarea,input[type=text]') && !t.matches('[data-sem-elo]') && t.closest('#painel,#mesa,#p-indice,#p-grupo');
 const fechar = () => { P?.cx.remove(); P = null; };
 function ondeCursor(t) { const c = getComputedStyle(t), d = el('div'), m = el('span', {}, '\u200b'), r = t.getBoundingClientRect(); for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'padding', 'border', 'boxSizing', 'textTransform', 'textAlign']) d.style[k] = c[k]; Object.assign(d.style, { position: 'fixed', visibility: 'hidden', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', whiteSpace: t.tagName === 'INPUT' ? 'pre' : 'pre-wrap', overflowWrap: 'break-word' }); d.append(t.value.slice(0, t.selectionStart), m); document.body.append(d); const q = m.getBoundingClientRect(), k = r.width / (t.offsetWidth || r.width), y = (q.top - r.top) * k + r.top - t.scrollTop * k, x = (q.left - r.left) * k + r.left - t.scrollLeft * k; d.remove(); return [Math.min(r.right, x), y, q.height * k]; }
 // uma imagem do caderno; `foco` diz que altura do quadro mostrar quando ela aparece cortada (sem ele, imagem em pé mostra a parte de cima, onde costuma estar o rosto)
