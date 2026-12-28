@@ -30,14 +30,12 @@ for m,x0 in((1,18),(-1,942)):
     for y in(20,322):
         sg=-1 if y<100 else 1;K_=[(X(26),y),(X(24),y+sg*9),(X(34),y+sg*17),(X(50),y+sg*17),(X(58),y+sg*9),(X(56),y)];poly(K_);c.set_source_rgba(*rgb((150,98,50),1));c.fill();traco(c,K_,3.6,3.6)
         for i in range(6): traco(c,[(X(30+i*4.6),y+sg*2),(X(31+i*4.4),y+sg*14)],1.6,1.2,.8)
-# sol nascente no alto
-sx=480;sy=float(np.interp(480,top[:,0],top[:,1]))+1
-for i in range(25):
-    a=math.pi+math.pi*i/24;r1=36;r2=(52 if i%2 else 46);traco(c,[(sx+r1*math.cos(a),sy+r1*math.sin(a)),(sx+r2*math.cos(a),sy+r2*math.sin(a))],2.8,1.5)
-c.arc(sx,sy,30,math.pi,2*math.pi);c.close_path();c.set_source_rgba(*rgb((178,72,36),1));c.fill()
-q=[(sx+30*math.cos(a),sy+30*math.sin(a)) for a in np.linspace(math.pi,2*math.pi,20)];traco(c,q,3.4,3.4)
-for i in range(9): x=sx+4+i*3;y=-math.sqrt(max(0,900-(x-sx)**2));traco(c,[(x,sy+y+3),(x,sy-3)],1.5,1.0,.7)
-traco(c,top[(top[:,0]>420)&(top[:,0]<540)],4.2,4.2)
-folha(150,292,34,-2.3);folha(182,302,24,-1.2);folha(812,293,34,-.85);folha(780,303,24,-1.95)
+# estrela dos ventos no alto
+sx=480;sy=float(np.interp(480,top[:,0],top[:,1]))-1;n=8
+for q in (0,1):
+    for i in range(4):
+        a=i*math.pi/2+(math.pi/4 if q==0 else 0);R=(27 if q==0 else 44);r=11;P1=[(sx,sy),(sx+r*math.cos(a-math.pi/4),sy+r*math.sin(a-math.pi/4)),(sx+R*math.cos(a),sy+R*math.sin(a))];P2=[(sx,sy),(sx+r*math.cos(a+math.pi/4),sy+r*math.sin(a+math.pi/4)),(sx+R*math.cos(a),sy+R*math.sin(a))]
+        for P,co in ((P1,(240,218,170)),(P2,(178,72,36) if q else (120,78,44))): poly(P);c.set_source_rgba(*rgb(co,1));c.fill();traco(c,P+P[:1],2.2,2.2)
+c.arc(sx,sy,5,0,7);c.set_source_rgba(*rgb((240,218,170),1));c.fill();traco(c,[(sx+5*math.cos(a),sy+5*math.sin(a)) for a in np.linspace(0,6.3,18)],2,2)
 A=arr(s);al=A[...,3:]/255;tex=np.array(Image.open('/home/claude/minhacampanha/assets/papel-terra.webp').convert('RGB')).astype(np.float32)[300:300+H,400:400+W];m=tex/np.array([241,215,163.]);rg=np.where(al>.003,A[...,:3]/np.maximum(al,1e-3),0)*np.clip(m,.72,1.12)
 o=np.dstack([np.clip(rg,0,255),A[...,3]]).astype(np.uint8);im=Image.fromarray(o,'RGBA');im.save('/home/claude/minhacampanha/assets/cartela.webp',quality=88);b=Image.new('RGBA',(W,H),(150,120,80,255));b.alpha_composite(im);b.save('cart.png')

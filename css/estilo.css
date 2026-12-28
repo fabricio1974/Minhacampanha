@@ -597,3 +597,8 @@ body.jogadores{position:static;margin:0;height:100vh;overflow:hidden;padding:18p
 .setas .auto.forte .fio{stroke-dasharray:none;opacity:.85;stroke-width:2.2}.setas .auto.par .fio{stroke:#f2b9a6}
 .rodape-dir,.rodape-esq{pointer-events:none}.rodape-dir :is(button,a,input,.bussola,svg,canvas,img){pointer-events:auto}
 .com-pinos .painel{display:none}
+/* arquitetura das cidades e a vista por baixo da terra */
+.usos.estilos{grid-template-columns:repeat(4,minmax(0,1fr))}.usos.estilos img{object-fit:contain;aspect-ratio:1;border:0;background:none;width:78%}
+#bt-subsolo{position:absolute;right:calc(100% + 12px);top:0;white-space:nowrap;pointer-events:auto;box-shadow:var(--sombra)}
+#bt-subsolo[hidden]{display:none}
+.subsolo #mapa{background:#2a211a}

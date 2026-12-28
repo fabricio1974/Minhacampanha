@@ -1,7 +1,7 @@
 # símbolos do mapa de longe: as mesmas construções da cena 3D, passadas para tinta sépia. Uma família só.
 import re,sys,numpy as np,cv2
 from PIL import Image
-src=open('/home/claude/work/arvores3d.py').read();exec(src[:src.index("L=[(k,i,im) for k,l in G.items()")])
+import os;src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'arvores3d.py')).read();exec(src[:src.index("L=[(k,i,im) for k,l in G.items()")])
 S=256
 def rgba(im): a=im[...,3:]/255;return np.dstack([np.where(a>.02,im[...,:3]/np.maximum(a,.02),0),im[...,3]])
 def cola(tela,im,x,y,t):
@@ -41,7 +41,9 @@ def cratera():
     return arr(s)
 h=G['h'];M={'capital':[(G['K'][0],180,270,1.05)],'cidade':[(h[0],110,262,.78),(h[2],248,262,.8),(G['P'][0],180,258,1.0),(h[3],140,282,.76),(h[1],224,284,.74)],'vila':[(h[2],184,236,.92),(h[0],128,266,.98),(h[1],228,274,1.02)],'porto':[(G['N'][0],180,270,1.1)],'fortaleza':[(G['F'][0],180,270,1.05)],'mansao':[(h[3],106,262,.74),(h[3],254,262,.74),(h[2],180,272,1.12)],'templo':[(G['T'][0],180,270,1.1)],'santuario':[(G['I'][0],180,270,1.05)],'torre':[(G['W'][0],180,270,1.05)],'ponte':[(G['B'][0],180,250,1.15)],
  'acampamento':[(jinmaku(),180,270,1.05)],'arvore':[(G['S'][0],180,270,1.1)],'ruina':[(G['R'][1],98,266,.72),(G['R'][0],182,268,1.02),(G['R'][1],262,274,.66),(G['a'][0],134,284,.4),(G['a'][1],228,286,.38)],'masmorra':[(G['M'][0],180,270,1.1)],'covil':[(G['O'][0],180,270,1.1)],'cratera':[(cratera(),180,250,1.1)],'batalha':[(engrossa(G['E'][0]),180,270,1.1)],'cemiterio':[(G['G'][0],180,270,1.1)],'marco':[(G['L'][0],180,270,1.05)]}
-W=7;o=Image.new('RGB',(W*170,3*190),(228,205,155))
+for e in('pedra','marmore','areia','rocha','feerica','gigante','tendas','gelo','fungos','madeira'): M[e+'-g']=[(G['cid_'+e][0],180,270,1.05)];M[e+'-p']=[(G['cid_'+e][1],180,270,1.12)]
+M['subterranea']=[(G['M'][0],180,270,1.12),(G['cogu'][1],92,282,.5),(G['cogu'][0],270,284,.46)]
+W=9;o=Image.new('RGB',(W*170,6*190),(228,205,155))
 for i,(k,v) in enumerate(sorted(M.items())):
     r=salva(k,cena(v));q=r.copy();q.thumbnail((150,150));o.paste(q,(i%W*170+10,i//W*190+5),q);q=r.copy();q.thumbnail((44,44),Image.LANCZOS);o.paste(q,(i%W*170+120,i//W*190+140),q)
 o.save('marcos.png')

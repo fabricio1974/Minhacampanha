@@ -3,7 +3,7 @@ export const LUGARES = {
   capital: ['Capital', 64, 3, true], cidade: ['Cidade', 46, 5.6, true], vila: ['Vila', 46, 6.5, true], porto: ['Porto', 48, 6.2, true],
   fortaleza: ['Fortaleza', 48, 6.2, true], mansao: ['Casa de clã', 42, 7, true], templo: ['Templo', 46, 6.4, true], santuario: ['Santuário', 34, 6.5, false],
   torre: ['Torre', 32, 7, false], ponte: ['Ponte', 42, 8, false], acampamento: ['Acampamento', 34, 7, false], arvore: ['Árvore sagrada', 38, 7, false],
-  ruina: ['Ruína antiga', 52, 6, false], masmorra: ['Masmorra', 38, 6, false], covil: ['Covil', 34, 6, false], cratera: ['Cratera', 46, 6, false],
+  ruina: ['Monólitos', 52, 6, false], masmorra: ['Masmorra', 38, 6, false], covil: ['Covil', 34, 6, false], cratera: ['Cratera', 46, 6, false],
   batalha: ['Batalha', 34, 7, false], cemiterio: ['Cemitério', 38, 7.5, false], marco: ['Marco', 32, 6.2, false], texto: ['Só o nome', 0, 4, false],
 };
 export const DOMINIOS = {
@@ -17,7 +17,18 @@ export const TERRAS = {
   corte: ['Mata derrubada', 'Matas derrubadas', '#94764a', 'Terra nua, tocos e toras.'], queimada: ['Terra queimada', 'Terras queimadas', '#4f433a', 'Cinza e troncos pretos.'],
   mina: ['Mina a céu aberto', 'Minas a céu aberto', '#a07a50', 'Um buraco em degraus.'], salina: ['Salina', 'Salinas', '#c9b8a6', 'Tanques rasos de água do mar secando.'],
 };
-export const ROTAS = { estrada: 'Estrada', trilha: 'Trilha', maritima: 'Rota marítima' };
+// biomas mágicos: moram na mesma lista da terra, porque também mudam o chão, a mata e o relevo
+export const BIOMAS = {
+  feerico: ['Bosque feérico', 'Bosques feéricos', '#a884b4', 'Flores do tamanho de gente, árvores claras e cogumelos altos.'], gigantes: ['Terra de gigantes', 'Terras de gigantes', '#a39a62', 'Degraus de pedra que ninguém subiria, árvores enormes e ossos.'],
+  fogo: ['Terra em chamas', 'Terras em chamas', '#b04a26', 'Rocha preta rachada, com lava viva nas fendas.'], gelo: ['Inverno eterno', 'Invernos eternos', '#a9c4d0', 'Neve o ano todo, pinheiros brancos e pontas de gelo.'],
+  flutuante: ['Pedras flutuantes', 'Pedras flutuantes', '#7f9a88', 'Ilhas soltas no ar, por cima dos buracos de onde saíram.'], pico: ['Montanha imensa', 'Montanhas imensas', '#8a7a68', 'Um pico muito mais alto do que a terra em volta permite.'],
+  cristal: ['Campo de cristal', 'Campos de cristal', '#9a7fb8', 'Pontas de cristal furando o chão.'], sombra: ['Terra morta', 'Terras mortas', '#5f5262', 'Árvores secas, cinza e ossos. Nada cresce.'],
+  areia: ['Deserto', 'Desertos', '#d0a860', 'Dunas, cactos e uma ou outra palmeira.'], fungos: ['Floresta de cogumelos', 'Florestas de cogumelos', '#9a6a5e', 'Cogumelos da altura de casas.'],
+};
+export const OBRAS = { plataforma: ['Platô', 'Platôs', '#b09a6c', 'O terreno fica plano, seguro por um muro de pedra em volta.'] };
+Object.assign(TERRAS, BIOMAS, OBRAS);
+export const grupoDaTerra = k => k in BIOMAS ? BIOMAS : k in OBRAS ? OBRAS : Object.fromEntries(Object.entries(TERRAS).filter(([q]) => !(q in BIOMAS) && !(q in OBRAS)));
+export const ROTAS = { estrada: 'Estrada', trilha: 'Trilha', maritima: 'Rota marítima', muralha: 'Grande muralha', tunel: 'Túnel' };
 export const CORES = ['#9c3b2e', '#b5742a', '#a8912f', '#5f7038', '#3f6f64', '#3c5f86', '#5a4a86', '#8a4668', '#6a4a35', '#4a4640'];
 export const ATITUDES = ['Desconhecida', 'Aliado', 'Amigável', 'Neutro', 'Desconfiado', 'Hostil'];
 

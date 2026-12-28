@@ -1,4 +1,4 @@
-// Nomes naturais do Japão real (sem cidades). Cada um pode ser renomeado ou ocultado no próprio mapa.
+// Nomes naturais do Japão real (sem cidades). No mapa aparecem os de nomes_mundo.js; estes, só com a camada “Nomes do mundo antigo”.
 // [id, nome, tipo, longitude, latitude, rotação, tamanho, zoom mínimo, zoom máximo, curvatura]
 export const NOMES = [
   ["mar-do-japao-0", "Mar do Japão", "mar", 134.6, 39.6, -30, 34, 3, 7.6, 18],
