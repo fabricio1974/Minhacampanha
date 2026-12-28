@@ -53,7 +53,9 @@ function talhao(t, wx, wy, cw, ch, M, giro) {
   tU = a - ca + k / 2; tV = b - j * ch; tW = k; tH = ch; tMB = (Math.sqrt(d2) - Math.sqrt(d1)) * .5; tB = Math.min(tU, k - tU, tV, ch - tV, tMB);
   if (i !== uC) { uC = i; const cb = (j + .5) * ch; tId = h2(i + si * 131, j + sj * 177, 56); tX = SX[r] + ca * c - cb * s; tY = SY[r] + ca * s + cb * c; tK = ((si * 4099 + sj) * 4099 + i + 200) * 4099 + j + 200; tM = SR[r]; }
 }
-async function lavrar(g, z, x, y, u, S, campo) {
+// de muito perto o desenho não ganha detalhe novo: pinta-se menor e amplia-se (é o que mais pesa no ladrilho)
+async function lavrar(g, z, x, y, u0, S0, campo) {
+  const S = Math.round(S0 * (z < 12 ? 1 : [.7, .5, .34, .25][Math.min(3, z - 12)])), u = S / L;
   const uso = usoDaTerra(z, x, y, 24, 8, campo); if (!uso) return; const q = await relevoFino(z, x, y), t = achar('v', z, x, y); if (!q || !t) return;
   const alt = altDe(q), V = await lerV(t), e = uso.e, pp = e / u, f = 1 << t.d;
   // água, rio e mar ficam de fora
@@ -88,7 +90,7 @@ async function lavrar(g, z, x, y, u, S, campo) {
     if (a < .02) continue; if (tipo !== 'mina' && T.tipo !== 'salina') luz(Math.max(.62, Math.min(1.22, 1 + (gx * .6 + gy * .8) / 25 * 1.25)));
     const w = (py * S + px) * 4; D[w] = r; D[w + 1] = gg; D[w + 2] = b; D[w + 3] = a * sm * 255;
   }
-  k2.putImageData(im, 0, 0); g.drawImage(c, 0, 0);
+  k2.putImageData(im, 0, 0); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, S, S, 0, 0, S0, S0); g.restore();
 }
 
 /* ---------- de longe: o mesmo uso, a pena, com sinais do tamanho da tela ---------- */

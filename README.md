@@ -7,6 +7,7 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 - **Role para perto** e a câmera desce sozinha: de longe o mapa é plano, perto do chão o relevo se ergue. Arraste com o botão direito para girar e inclinar. A rosa dos ventos volta o norte para cima. Em **Camadas** dá para desligar a descida.
 - **Clique no mapa** para criar um lugar. O caderno abre com Notas, NPCs, Locais, Ganchos, Trilha e Segredos.
 - **Domínio** desenha um reino, um território de monstro ou uma zona de perigo. **Rota** desenha estradas, trilhas e rotas de navio. **Medir** dá quilômetros e dias de viagem.
+- **Cidade** desenha os limites de uma cidade, vila, porto, fortaleza ou ruína, e o site constrói lá dentro: ruas, casas, praças, muralha, castelo, docas e campos, seguindo o rio, a costa, a encosta e as estradas que já existem ali. Na aba **Planta** dá para gerar outra, mudar tamanho, casas, muralha e distritos (nome, uso e posição), ver a planta de cima e guardá-la como imagem. Cada distrito pode ter página própria.
 - **Terra** desenha o uso da terra: arrozal, plantação, chá, pomar, pasto, mata plantada, mata derrubada, terra queimada, mina e salina. A mata some ali, o chão muda no mapa e de perto, e os arrozais viram terraços na encosta. Nos ajustes de uma cidade dá para escolher quanta lavoura existe em volta dela.
 - **Ligações**: em qualquer texto, digite `[[` e escolha com o que ligar: lugar, NPC, personagem, música, nota, rota, tudo. A aba **Ligações** mostra o que cita e quem é citado, acha nomes escritos sem ligação e cria laços com nome ("deve uma fortuna"). Mudar um nome muda as ligações. `Ctrl+K` vai para qualquer coisa.
 - **Quadros** são telas infinitas: dois cliques criam uma carta, as bolinhas das bordas puxam setas, a roda anda, `Ctrl`+roda aproxima. Arraste coisas da campanha da lista "Da campanha".
@@ -14,6 +15,7 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 - **Árvores demais?** Em Camadas, "Perto do chão", há o controle da quantidade.
 - **Clique num nome natural** (rio, serra, mar) para renomear ou ocultar.
 - **Imagens**: arraste para o caderno, cole com Ctrl+V ou use o botão. Vale para lugares, domínios, rotas, locais e NPCs. "Fotografar no mapa" usa a vista 3D como imagem do lugar.
+- **YouTube Premium**: o player usa a conta aberta no navegador. Se o navegador bloquear cookies de terceiros, permita `youtube.com` ou use **Abrir no YouTube**.
 - **Trilha**: cada lugar e domínio tem faixas de calma e de combate, vindas do catálogo do Music RPG, do YouTube ou de um arquivo seu. Com "Seguir o mapa", a música muda conforme o lugar para onde você olha.
 - **Caderno do mundo** (no Índice) guarda notas, NPCs e trilha que valem para a campanha inteira.
 - Os reinos e cidades que já vêm no mapa são exemplos. Saem juntos em **Arquivo → Tirar os exemplos**.
@@ -42,7 +44,10 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 |---|---|
 | `js/app.js` | Mapa, ferramentas, caderno, busca, imagens, trilha |
 | `js/camera.js` | A descida: inclinação e relevo conforme o zoom |
-| `js/cena.js` | Árvores, casas e castelos em pé, em WebGL. A disposição de cada cidade está em `plano` |
+| `js/cena.js` | Árvores, bichos e símbolos em pé, em WebGL |
+| `js/cidade.js` | Gerador de cidades, vilas e ruínas: distritos, quadras, casas, muralha, e o desenho visto de cima |
+| `js/predios.js` | As casas em 3D, presas ao terreno |
+| `js/plantas.js` | O que cada tipo de lugar gera por padrão, e os usos dos distritos |
 | `js/terra.js` | Uso da terra: talhões, terraços, pastos, minas, de longe e de perto |
 | `js/elos.js` | Quem se liga a quem, calculado a partir de tudo o que foi escrito |
 | `js/escrita.js` | Campos de texto com `[[ligações]]`, autocompletar e formatação |
@@ -60,6 +65,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `data/` | Costa, rios, montanhas, relevo e vegetação, por nível de zoom |
 | `data/exemplo.json` | O mundo de exemplo |
 | `assets/` | Papel, símbolos, letras e as figuras do 3D (`arvores.webp`) |
+| `data/tinta/` | O mapa de longe já pintado (feito por `ferramentas/assar.js`), para abrir depressa |
 | `ferramentas/` | Programas em Python e C que geraram `data/` e `assets/` |
 | `docs/pesquisa.md` | A pesquisa que guiou o site |
 | `docs/imagens.md` | De onde veio cada imagem do mundo de exemplo e o que ainda falta |

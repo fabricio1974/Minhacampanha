@@ -104,7 +104,7 @@ function fitas(rios, k, ox, oy, u, fw, folga, min, onda) {
 }
 
 // sombra desfocada e contínua de uma forma (sem degraus). A forma fica bem longe do quadro: em z12 ela chega a medir 5 ladrilhos
-function penumbra(g, forma, S, desfoque, cor) { g.save(); g.shadowColor = cor; g.shadowBlur = desfoque; g.shadowOffsetX = S * 16; g.translate(-S * 16, 0); g.fillStyle = '#000'; g.fill(forma, 'evenodd'); g.restore(); }
+function penumbra(g, forma, S, desfoque, cor) { g.save(); g.shadowColor = cor; g.shadowBlur = desfoque; g.shadowOffsetX = S * 90; g.translate(-S * 90, 0); g.fillStyle = '#000'; g.fill(forma, 'evenodd'); g.restore(); }
 const avesso = (forma, S) => { const p = new Path2D(); p.rect(-6 * S, -6 * S, 13 * S, 13 * S); p.addPath(forma); return p; };
 
 async function ecoAmostra(z, x, y) {      // devolve função (fx,fy em px css do ladrilho) -> [floresta, tipo, brejo]
@@ -151,13 +151,13 @@ const LIMIAR = { 3: .88, 4: .84, 5: .78, 6: .71, 7: .66, 8: .62, 9: .58, 10: .55
 
 // ---------- domínios e rotas criados na campanha
 let MUNDO = { dominios: [], rotas: [], lugares: [], terras: [] };
-importScripts('./terra.js');
+importScripts('./terra.js', './cidade.js');
 const merc = ([lo, la]) => { const r = la * Math.PI / 180; return [(lo + 180) / 360, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2]; };
 function suave(p, fechado, n = 3) { if (fechado) return catmull(p); for (let k = 0; k < n; k++) { const q = [], m = p.length; if (!fechado) q.push(p[0]);
     for (let i = 0; i < (fechado ? m : m - 1); i++) { const a = p[i], b = p[(i + 1) % m]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } if (!fechado) q.push(p[m - 1]); p = q; } return p; }
 function prepararMundo(m) {
   const cx = (pts) => pts.reduce((c, p) => [Math.min(c[0], p[0]), Math.min(c[1], p[1]), Math.max(c[2], p[0]), Math.max(c[3], p[1])], [9, 9, -9, -9]);
-  MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) }; MUNDO.minas = semente(MUNDO.terras.filter(T => T.tipo === 'mina').map(T => T.q.join()).join('|'));
+  MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p), pl: l.cid && regiao(l) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) }; MUNDO.minas = semente(MUNDO.terras.filter(T => T.tipo === 'mina').map(T => T.q.join()).join('|'));
   const marca = (g, o, pts) => ({ g, cx: cx(pts), s: cifra(JSON.stringify([g, o])) });
   MUNDO.marcas = [...m.dominios.map(d => marca('d', [d.tipo, d.cor, d.mar, d.pts], d.pts.map(merc))), ...m.rotas.map(r => marca('r', [r.tipo, r.pts], r.pts.map(merc))), ...(m.terras || []).map(t => marca('t', [t.tipo, t.pts], t.pts.map(merc))), ...(m.lugares || []).map(l => marca('l', l, [merc(l.p)]))];
 }
@@ -177,7 +177,7 @@ function aguada(g, d, z, x, y, u, S, perto) {
 function fronteira(g, d, z, x, y, u, S, perto) { const p = tracoMundo(d, z, x, y, S, true); g.save(); if (perto) { u *= 1.35 + .12 * (z - 9); } g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = .55; g.strokeStyle = '#f1dfae'; g.lineWidth = 4.6 * u; g.stroke(p);
   g.globalAlpha = .95; g.strokeStyle = d.cor; g.lineWidth = 2.3 * u; g.setLineDash(d.tipo === 'reino' ? [10 * u, 6 * u] : d.tipo === 'monstro' ? [1 * u, 6.5 * u] : [9 * u, 6 * u, .5 * u, 6 * u]); if (d.tipo === 'monstro') g.lineWidth = 3.4 * u; g.stroke(p); g.restore(); }
 function rota(g, r, z, x, y, u, S, cam) {
-  const n = 2 ** z, perto = cam.lugares ? MUNDO.lugares.filter(l => z >= l.z - .5).map(l => [(l.q[0] * n - x) * S, (l.q[1] * n - y) * S, l.lado]).filter(l => l[0] > -S / 3 && l[1] > -S / 3 && l[0] < S * 1.4 && l[1] < S * 1.4) : [], tapa = (X, Y) => perto.some(([a, b, h]) => (Math.abs(X - a) < (h / 2 + 5) * u && Y - b > -(h * .62 + 4) * u && Y - b < (h * .38 + 2) * u)), mm = cam.perto3 ? Math.max(.5, noMundo(z) * 1.3) : 1, esp = (r.tipo === 'maritima' ? 11 * mm : r.tipo === 'trilha' ? 9 : 7.2) * u, R = (r.tipo === 'trilha' ? 1.35 : 1.9) * u, q = r.q; let falta = 0; const A = [];
+  const n = 2 ** z, perto = cam.lugares ? MUNDO.lugares.filter(l => z >= l.z - .5).map(l => [(l.q[0] * n - x) * S, (l.q[1] * n - y) * S, l.lado]).filter(l => l[0] > -S / 3 && l[1] > -S / 3 && l[0] < S * 1.4 && l[1] < S * 1.4) : [], tapa = (X, Y) => perto.some(([a, b, h]) => (Math.abs(X - a) < (h / 2 + 5) * u && Y - b > -(h * .62 + 4) * u && Y - b < (h * .38 + 2) * u)), mm = cam.perto3 ? Math.min(3.4, Math.max(.5, noMundo(z) * 1.3)) : 1, esp = (r.tipo === 'maritima' ? 11 * mm : r.tipo === 'trilha' ? 9 : 7.2) * u, R = (r.tipo === 'trilha' ? 1.35 : 1.9) * u, q = r.q; let falta = 0; const A = [];
   for (let i = 1; i < q.length; i++) { let ax = (q[i - 1][0] * n - x) * S, ay = (q[i - 1][1] * n - y) * S; const bx = (q[i][0] * n - x) * S, by = (q[i][1] * n - y) * S, l = Math.hypot(bx - ax, by - ay); let t = falta;
     for (; t < l; t += esp) { const X = ax + (bx - ax) * t / l, Y = ay + (by - ay) * t / l; if (X > -9 * u && Y > -9 * u && X < S + 9 * u && Y < S + 9 * u && !tapa(X, Y)) A.push([X, Y, (bx - ax) / l, (by - ay) / l]); } falta = t - l; }
   g.save(); g.lineCap = 'round'; const passe = (c, k) => { g.fillStyle = g.strokeStyle = c; g.beginPath(); if (r.tipo === 'maritima') { g.lineWidth = 1.7 * u * Math.sqrt(mm) + k; for (const [X, Y, dx, dy] of A) { g.moveTo(X - dx * 2.6 * mm * u, Y - dy * 2.6 * mm * u); g.lineTo(X + dx * 2.6 * mm * u, Y + dy * 2.6 * mm * u); } g.stroke(); } else { for (const [X, Y] of A) { g.moveTo(X + R + k / 2, Y); g.arc(X, Y, R + k / 2, 0, 7); } g.fill(); } };
@@ -234,7 +234,8 @@ async function pintar({ z, x, y, u, cam }) {      // devolve a tela pintada; que
 async function pintarMundo({ z, x, y, u, cam, perto }) {
   const D = MUNDO.dominios.filter(d => cam[LIGA[d.tipo]] && naVista(d, z, x, y)), Rt = cam.rotas ? MUNDO.rotas.filter(r => naVista(r, z, x, y)) : [];
   const campo = perto && z >= 10 && cam.lugares && cam.campos, lavra = cam.terras && z >= 5 && usoDaTerra(z, x, y, 24, 8, campo);
-  if (!D.length && !Rt.length && !lavra) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v; }
+  const cid = z >= 9 && cam.lugares && MUNDO.lugares.some(l => l.pl && l.pl.cx[0] * 2 ** z < x + 1 && l.pl.cx[2] * 2 ** z > x && l.pl.cx[1] * 2 ** z < y + 1 && l.pl.cx[3] * 2 ** z > y);
+  if (!D.length && !Rt.length && !lavra && !cid) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v; }
   const { S, c, g } = tela(u);
   g.lineJoin = g.lineCap = 'round'; const p3 = perto && z >= 9; if (lavra) { if (p3) await lavrar(g, z, x, y, u, S, campo); else { const t = achar('v', z, x, y); if (t) { const V = await lerV(t), f = 1 << t.d; g.save(); g.clip(caminho(V.f, S * f / EXT, -(x - t.x * f) * S, -(y - t.y * f) * S, true), 'evenodd'); lavrarPena(g, z, x, y, u); g.restore(); } } }
   for (const d of D) if (d.mar) aguada(g, d, z, x, y, u, S, p3);
@@ -242,7 +243,8 @@ async function pintarMundo({ z, x, y, u, cam, perto }) {
   if (t && T.length) { const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S; g.save(); g.clip(caminho(V.f, k, ox, oy, true), 'evenodd'); for (const d of T) aguada(g, d, z, x, y, u, S, p3); for (const d of T) fronteira(g, d, z, x, y, u, S, p3); g.restore(); }
   for (const d of D) if (d.mar) fronteira(g, d, z, x, y, u, S, p3);
   const perto10 = p3 && z >= 10 && t, V1 = perto10 && await lerV(t), f1 = t && 1 << t.d, lago = perto10 && V1.k && caminho(V1.k, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), terra1 = perto10 && caminho(V1.f, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), agua = perto10 && ((X, Y) => (lago && g.isPointInPath(lago, X, Y, 'evenodd')) || (X > 0 && Y > 0 && X < S && Y < S && !g.isPointInPath(terra1, X, Y, 'evenodd')));
-  for (const r of Rt) if (perto10 && r.tipo !== 'maritima') { estrada(g, r, z, x, y, u, S, agua); if (cam.rios && V1.r1) { const fw = [.66, 1.2, 2.3][Math.min(2, z - 10)]; for (const c of cruzamentos(V1.r1, r, z, x, y, L * f1 / EXT, -(x - t.x * f1) * L, -(y - t.y * f1) * L, fw)) if (!agua(c[0] * u, c[1] * u)) ponte(g, c, z, u, r.tipo === 'trilha'); } } else rota(g, r, z, x, y, u, S, p3 ? { ...cam, lugares: z >= 10 ? 0 : cam.lugares, perto3: 1 } : cam);
+  for (const r of Rt) if (perto10 && r.tipo !== 'maritima') { estrada(g, r, z, x, y, u, S, agua); if (cam.rios && V1.r1) { const fw = larguraDoRio(z); for (const c of cruzamentos(V1.r1, r, z, x, y, L * f1 / EXT, -(x - t.x * f1) * L, -(y - t.y * f1) * L, fw)) if (!agua(c[0] * u, c[1] * u)) ponte(g, c, z, u, r.tipo === 'trilha'); } } else rota(g, r, z, x, y, u, S, p3 ? { ...cam, lugares: z >= 10 ? 0 : cam.lugares, perto3: 1 } : cam);
+  if (z >= 9 && cam.lugares) await assentar(g, z, x, y, u, S, perto, cam);
   return c;
 }
 // estrada vista de perto: leito de terra batida, irregular, com dois sulcos de roda. As larguras são do mundo, para casar entre ladrilhos de níveis diferentes
@@ -253,8 +255,9 @@ function estrada(g, r, z, x, y, u, S, agua) {
   g.save(); g.lineJoin = g.lineCap = 'round'; g.setLineDash([6 * m * u + 2 * u, 7 * m * u + 3 * u]); for (const [c, w, al] of [['#f1dfae', 3.4, .5], ['#4b2411', 1.5, .9]]) { g.strokeStyle = c; g.lineWidth = w * u * Math.sqrt(m); g.globalAlpha = al; for (const l of barca) { g.beginPath(); l.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); } } g.setLineDash([]);
   for (const l of T) { if (l.length < 2) continue; const N = l.map((p, i) => { const q = l[Math.max(0, i - 1)], w = l[Math.min(l.length - 1, i + 1)], d = Math.hypot(w[0] - q[0], w[1] - q[1]) || 1, X = (gx + p[0] / u) / m, Y = (gy + p[1] / u) / m; return [-(w[1] - q[1]) / d, (w[0] - q[0]) / d, .84 + .34 * vn(X / 16, Y / 16, 81), (vn(X / 24, Y / 24, 82) - .5) * 2.2 * m * u]; }), eixo = l.map((p, i) => [p[0] + N[i][0] * N[i][3], p[1] + N[i][1] * N[i][3]]);
     const linha = (e, w, cor, al) => { g.beginPath(); eixo.forEach((p, i) => { const X = p[0] + N[i][0] * e, Y = p[1] + N[i][1] * e; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.lineWidth = w; g.strokeStyle = cor; g.globalAlpha = al; g.stroke(); };
+    if (tri && z >= 13) { linha(0, 1.75 * m * u * (z > 13 ? .72 : 1), '#6a4120', .38); linha(0, 1.3 * m * u * (z > 13 ? .72 : 1), '#d9c596', .95); continue; }
     if (tri) { g.setLineDash([4.4 * m * u + 2 * u, 4.2 * m * u + 3 * u]); linha(0, (2.1 * m + 1.6) * u, '#f0dca8', .55); linha(0, (1.3 * m + .7) * u, '#6b3b19', .85); g.setLineDash([]); continue; }
-    const w = 5 * m * u, fita = (k, cor, al) => { g.beginPath(); eixo.forEach((p, i) => { const h = w * N[i][2] / 2 + k; i ? g.lineTo(p[0] + N[i][0] * h, p[1] + N[i][1] * h) : g.moveTo(p[0] + N[i][0] * h, p[1] + N[i][1] * h); }); for (let i = eixo.length - 1; i >= 0; i--) { const p = eixo[i], h = w * N[i][2] / 2 + k; g.lineTo(p[0] - N[i][0] * h, p[1] - N[i][1] * h); } g.closePath(); g.fillStyle = cor; g.globalAlpha = al; g.fill(); };
+    const w = 5 * m * u * (z < 13 ? 1 : [.8, .62, .5][Math.min(2, z - 13)]), fita = (k, cor, al) => { g.beginPath(); eixo.forEach((p, i) => { const h = w * N[i][2] / 2 + k; i ? g.lineTo(p[0] + N[i][0] * h, p[1] + N[i][1] * h) : g.moveTo(p[0] + N[i][0] * h, p[1] + N[i][1] * h); }); for (let i = eixo.length - 1; i >= 0; i--) { const p = eixo[i], h = w * N[i][2] / 2 + k; g.lineTo(p[0] - N[i][0] * h, p[1] - N[i][1] * h); } g.closePath(); g.fillStyle = cor; g.globalAlpha = al; g.fill(); };
     fita(2.4 * m * u, '#6b3f1c', .16); fita(.75 * u, '#6a4120', .72); fita(0, '#e3c78e', 1); if (z >= 11) for (const e of [-1, 1]) linha(e * w * .19, .9 * m * u, '#b58a52', .55); }
   g.restore(); }
 
@@ -303,13 +306,15 @@ function redondo(listas, k, ox, oy, fechar) { const p = new Path2D(); for (const
 function ondinhas(g, rios, k, ox, oy, u, fw, gx, gy, S) { const A = new Path2D(), B = new Path2D(); for (const a of rios) { let x = 0, y = 0, px = 0, py = 0, falta = 0; for (let i = 0; i < a.length; i += 3) { x += a[i]; y += a[i + 1]; const w = a[i + 2] / 10 * fw * u, X = x * k + ox, Y = y * k + oy, l = Math.hypot(X - px, Y - py); if (i && l > .01 && w > 4.4 * u) { const dx = (X - px) / l, dy = (Y - py) / l; let t = falta; for (; t < l; ) { const cx = px + dx * t, cy = py + dy * t; if (cx > -20 && cy > -20 && cx < S + 20 && cy < S + 20) { const q = Math.round(gx + cx / u), r = Math.round(gy + cy / u), e = (h2(q, r, 95) - .5) * w * .62, c = (2.2 + 4.2 * h2(q, r, 96)) * u, P = h2(q, r, 97) < .6 ? A : B, mx = cx - dy * e, my = cy + dx * e; P.moveTo(mx - dx * c, my - dy * c); P.quadraticCurveTo(mx - dy * .9 * u, my + dx * .9 * u, mx + dx * c, my + dy * c); } t += (7 + 15 * h2(Math.round(t * 7), i, 98)) * u; } falta = t - l; } px = X; py = Y; } } g.lineCap = 'round'; g.lineWidth = .95 * u; g.strokeStyle = '#eef0dc'; g.globalAlpha = .72; g.stroke(A); g.strokeStyle = '#4f6a68'; g.globalAlpha = .55; g.stroke(B); g.globalAlpha = 1; }
 const AGUA = '#869c98';
 async function pintarChao({ z, x, y, u, cam }) {
-  const wm = noMundo(z), { S, c, g } = tela(u), papel = papelaria(g, x, y, u, S, Math.max(.5, wm)), tinge = () => { g.fillStyle = 'rgba(96,126,126,.50)'; g.fillRect(0, 0, S, S); };
+  const wm = Math.min(2.6, noMundo(z)), { S, c, g } = tela(u), papel = papelaria(g, x, y, u, S, Math.max(.5, wm)), tinge = () => { g.fillStyle = 'rgba(96,126,126,.50)'; g.fillRect(0, 0, S, S); };
   papel(R.mar); tinge(); const t = achar('v', z, x, y); if (!t) { granular(g, x, y, u); return c; }
   const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S, nervo = { a: Math.max(0, z - 9) * .9, gx: x * L, gy: y * L, S }, terra = litoral(V.f, k, ox, oy, true, u, nervo), costa = litoral(V.c || [], k, ox, oy, false, u, nervo);
   g.lineJoin = g.lineCap = 'round';
   // mar: raso claro junto à praia e linhas de onda
-  penumbra(g, terra, S, 90 * wm * u, 'rgba(196,212,196,.50)'); penumbra(g, terra, S, 20 * wm * u, 'rgba(236,232,204,.60)');
-  g.save(); g.clip(avesso(terra, S), 'evenodd'); for (const [d0, a] of [[9, .42], [17, .27], [26, .16]]) { const d = d0 * wm; g.strokeStyle = `rgba(66,48,32,${a})`; g.lineWidth = 2 * d * u + 1.1 * u; const o = new OffscreenCanvas(S, S), q = o.getContext('2d', { willReadFrequently: true }); q.lineJoin = 'round'; q.strokeStyle = '#42301f'; q.lineWidth = 2 * d * u + 2 * u; q.stroke(costa); q.globalCompositeOperation = 'destination-out'; q.lineWidth = 2 * d * u; q.stroke(costa); g.globalAlpha = a; g.drawImage(o, 0, 0); } g.globalAlpha = 1; g.restore();
+  // (a largura é do mundo, para casar entre ladrilhos de níveis vizinhos; de muito perto pinta-se menor e amplia-se)
+  const wr = noMundo(z); if (wr <= 2) { penumbra(g, terra, S, 90 * wr * u, 'rgba(196,212,196,.50)'); penumbra(g, terra, S, 20 * wr * u, 'rgba(236,232,204,.60)'); }
+  else { const e = 1.5 / wr, s = Math.round(S * e), o = new OffscreenCanvas(s, s), q = o.getContext('2d'), m = new Path2D(); m.addPath(caminho(V.f, k * e, ox * e, oy * e, true)); penumbra(q, m, s, 135 * u, 'rgba(196,212,196,.50)'); penumbra(q, m, s, 30 * u, 'rgba(236,232,204,.60)'); g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, S, S); }
+  g.save(); g.clip(avesso(terra, S), 'evenodd'); for (const [d0, a] of [[9, .42], [17, .27], [26, .16]]) { const d = d0 * wr; g.strokeStyle = `rgba(66,48,32,${a})`; g.lineWidth = 2 * d * u + 1.1 * u; const o = new OffscreenCanvas(S, S), q = o.getContext('2d', { willReadFrequently: true }); q.lineJoin = 'round'; q.strokeStyle = '#42301f'; q.lineWidth = 2 * d * u + 2 * u; q.stroke(costa); q.globalCompositeOperation = 'destination-out'; q.lineWidth = 2 * d * u; q.stroke(costa); g.globalAlpha = a; g.drawImage(o, 0, 0); } g.globalAlpha = 1; g.restore();
   g.save(); g.clip(terra, 'evenodd'); papel(R.terra);
   const [mul, luz] = await sombreado(z, x, y, cam) || [];
   if (mul) { g.globalCompositeOperation = 'multiply'; g.drawImage(mul, 0, 0, S, S); g.globalCompositeOperation = 'source-over'; }
@@ -322,7 +327,7 @@ async function pintarChao({ z, x, y, u, cam }) {
     if (!v[3]) { g.save(); g.translate(X, Y); g.lineCap = 'round'; const e = Math.max(2.6 * u, r * .62), P = new Path2D(); for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.2832, q = e * (.84 + .3 * h2(i % 16, 5, 71)); i ? P.lineTo(Math.cos(a) * q, Math.sin(a) * q) : P.moveTo(Math.cos(a) * q, Math.sin(a) * q); } g.fillStyle = 'rgba(92,72,58,.75)'; g.fill(P); g.strokeStyle = '#2f1a0d'; g.lineWidth = Math.max(.9 * u, e * .13); g.stroke(P); g.lineWidth = Math.max(.7 * u, e * .07); g.globalAlpha = .75; g.beginPath(); for (let i = 0; i < 30; i++) { const a = i / 30 * 6.2832 + h2(i, 6, 71) * .16, q = e * (1.5 + 2.2 * h2(i, 7, 71)); g.moveTo(Math.cos(a) * e * 1.18, Math.sin(a) * e * 1.18); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.stroke(); g.restore(); }
     if (v[3]) { g.save(); g.translate(X, Y); const P = new Path2D(); for (let i = 0; i <= 14; i++) { const a = i / 14 * 6.2832, e = r * (.78 + .34 * h2(i % 14, v[3], 71)); i ? P.lineTo(Math.cos(a) * e, Math.sin(a) * e) : P.moveTo(Math.cos(a) * e, Math.sin(a) * e); } const b = g.createRadialGradient(0, 0, 0, 0, 0, r); b.addColorStop(0, '#f2a13c'); b.addColorStop(.45, '#cf4a14'); b.addColorStop(1, '#6e1f0a'); g.fillStyle = b; g.fill(P); g.strokeStyle = '#2f150a'; g.lineWidth = Math.max(1, r * .16); g.stroke(P); if (z >= 10) for (let i = 0; i < 4; i++) { const a = h2(i, v[3], 72) * 6.28; g.beginPath(); g.moveTo(Math.cos(a) * r * .8, Math.sin(a) * r * .8); for (let j = 1; j < 7; j++) { const e = a + (h2(i * 7 + j, v[3], 73) - .5) * .7; g.lineTo(Math.cos(e) * r * (.8 + j * .42), Math.sin(e) * r * (.8 + j * .42)); } g.strokeStyle = 'rgba(190,64,18,.75)'; g.lineWidth = Math.max(.8, r * .11); g.stroke(); } g.restore(); } }
   if (cam.rios) {
-    const onda = { gx: x * L, gy: y * L, a: 0, t: .5 }; let rios, fw; if (z >= 10 && V.r1) { rios = V.r1; fw = [.66, 1.2, 2.3][Math.min(2, z - 10)]; if (z === 10) rios = rios.filter(a => { for (let i = 2; i < a.length; i += 3) if (a[i] > 12) return true; return false; }); } else { rios = V.r || []; fw = z === 9 ? 1.05 : 1; }
+    const onda = { gx: x * L, gy: y * L, a: 0, t: .5 }; let rios, fw; if (z >= 10 && V.r1) { rios = V.r1; fw = larguraDoRio(z); if (z === 10) rios = rios.filter(a => { for (let i = 2; i < a.length; i += 3) if (a[i] > 12) return true; return false; }); } else { rios = V.r || []; fw = z === 9 ? 1.05 : 1; }
     g.strokeStyle = 'rgba(58,34,14,.20)'; g.fillStyle = 'rgba(58,34,14,.20)'; g.fill(fitas(rios, k, ox, oy, u, fw, -4.5 * u, 1.6 * u, onda));                          // margem úmida
     g.fillStyle = '#3d2412'; g.globalAlpha = .92; g.fill(fitas(rios, k, ox, oy, u, fw, 0, 0, onda)); g.globalAlpha = 1; g.fillStyle = AGUA; g.fill(fitas(rios, k, ox, oy, u, fw, 1.5 * u, 1.9 * u, onda));
     g.fillStyle = '#b4c3b8'; g.globalAlpha = .8; g.fill(fitas(rios, k, ox, oy, u, fw * .5, 1.5 * u, 2.4 * u, onda)); g.globalAlpha = 1;
@@ -341,9 +346,9 @@ async function semear({ z, x, y, cam }) {
   const [V, eco, q] = await Promise.all([lerV(t), ecoAmostra(z, x, y), relevoFino(z, x, y)]); if (!q) return { v: new Float32Array(0) }; const alt = altDe(q), n = 256, m = new OffscreenCanvas(n, n), g = m.getContext('2d', { willReadFrequently: true }), f = 1 << t.d, k = n * f / EXT, ox = -(x - t.x * f) * n, oy = -(y - t.y * f) * n, u = n / L;
   const tam = 22 * 1.22 ** (z - 9 + .3), px = v => v * u;        // tamanho da árvore em px quando este nível entra em cena
   g.fillStyle = '#fff'; g.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); g.fillStyle = g.strokeStyle = '#000'; g.lineJoin = g.lineCap = 'round'; g.lineWidth = px(tam * .5); g.stroke(caminho(V.c || [], k, ox, oy, false));
-  if (cam.rios) { const r = z >= 10 && V.r1 ? V.r1 : V.r || [], fw = z >= 10 && V.r1 ? [.66, 1.2, 2.3, 3][Math.min(3, z - 10)] : 1; g.fill(fitas(r, k, ox, oy, u, fw, -px(tam * .42), 1.6 * u, { gx: x * L, gy: y * L, a: 0, t: 0 })); if (V.k) { const l = caminho(V.k, k, ox, oy, true); g.fill(l, 'evenodd'); g.lineWidth = px(tam * .6); g.stroke(l); } }
+  if (cam.rios) { const r = z >= 10 && V.r1 ? V.r1 : V.r || [], fw = z >= 10 && V.r1 ? larguraDoRio(z) : 1; g.fill(fitas(r, k, ox, oy, u, fw, -px(tam * .42), 1.6 * u, { gx: x * L, gy: y * L, a: 0, t: 0 })); if (V.k) { const l = caminho(V.k, k, ox, oy, true); g.fill(l, 'evenodd'); g.lineWidth = px(tam * .6); g.stroke(l); } }
   if (cam.rotas) for (const r of MUNDO.rotas) if (r.tipo !== 'maritima' && naVista(r, z, x, y)) { g.lineWidth = px(tam * .62); g.stroke(tracoMundo(r, z, x, y, n, false)); }
-  if (cam.lugares) for (const l of MUNDO.lugares) { const X = (l.q[0] * 2 ** z - x) * n, Y = (l.q[1] * 2 ** z - y) * n, r = px(tam * l.raio); if (X > -r && Y > -r && X < n + r && Y < n + r) { g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); } }
+  if (cam.lugares) for (const l of MUNDO.lugares) { if (l.pl) { if (!naVista(l.pl, z, x, y)) continue; const e = l.pl.e * 2 ** z * n, a = (l.pl.q[0] * 2 ** z - x) * n, b = (l.pl.q[1] * 2 ** z - y) * n; g.beginPath(); l.pl.P.forEach((p, i) => i ? g.lineTo(a + p[0] * e, b + p[1] * e) : g.moveTo(a + p[0] * e, b + p[1] * e)); g.closePath(); g.fill(); g.lineWidth = Math.max(px(tam * .5), e * l.pl.alcance * .5); g.stroke(); continue; } const X = (l.q[0] * 2 ** z - x) * n, Y = (l.q[1] * 2 ** z - y) * n, r = px(tam * l.raio); if (X > -r && Y > -r && X < n + r && Y < n + r) { g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); } }
   for (const v of V.v || []) { g.beginPath(); g.arc((v[0] * f / EXT - (x - t.x * f)) * n, (v[1] * f / EXT - (y - t.y * f)) * n, px((v[2] === 3 ? 15 : 11) * 2 ** (z - 10)), 0, 7); g.fill(); }
   const D = g.getImageData(0, 0, n, n).data, livre = (X, Y) => D[((Y * u | 0) * n + (X * u | 0)) * 4] > 127, e9 = 2 ** (9 - z), gx = x * L, gy = y * L, som = r => l => l[Math.floor(r * l.length) % l.length], cm = 40075016.7 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z;
   const uso = cam.terras && usoDaTerra(z, x, y), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true), A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b]);
@@ -466,15 +471,61 @@ async function glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra }) {
   for (const [by, tp, n, X, w] of fila) { const q = G[tp][n % G[tp].length], W = w * u, H = W * q[3] / q[2]; g.drawImage(A, q[0], q[1], q[2], q[3], X * u - W / 2, by * u - H, W, H); }
 }
 
+// ---------- cidades: a planta nasce da água, da altitude e das estradas do lugar (o gerador está em cidade.js)
+const CIRC = 40075016.68557849;
+// a região em passos, em volta do centro, e quanto vale um passo em unidades do mapa
+function regiao(l) {
+  const c = l.cid; let P, F = 8, q = merc(l.p); const mp = Math.cos(l.p[1] * Math.PI / 180) * CIRC, max = c.tipo === 'vila' ? 420 : 640, min = 42;
+  if (c.pts?.length > 2) { const M = c.pts.map(merc), k = M.map(p => [(p[0] - q[0]) * mp, (p[1] - q[1]) * mp]), o = cidadeDe.centro(k), r = Math.sqrt(Math.abs(cidadeDe.area(k)) / Math.PI); q = [q[0] + o[0] / mp, q[1] + o[1] / mp]; F = r / 8 > max ? r / max : r / 8 < min ? r / min : 8; P = suave(k.map(p => [(p[0] - o[0]) / F, (p[1] - o[1]) / F]), true); if (P.length > 60) P = P.filter((_, i) => i % Math.ceil(P.length / 60) === 0); }
+  else P = cidadeDe.redondo(c.raio, c.semente);
+  const e = F / mp, a = Math.max(...P.map(p => Math.hypot(p[0], p[1]))); return { q, e, F, P, alcance: a, cx: [q[0] - a * 1.62 * e, q[1] - a * 1.62 * e, q[0] + a * 1.62 * e, q[1] + a * 1.62 * e], chave: cifra(JSON.stringify([c, l.p])) };
+}
+// o que o terreno tem em volta: água ponto a ponto, altitude e as estradas que chegam
+async function ambiente(l) {
+  const { q: [X0, Y0], e, F, alcance } = l.pl, H = alcance * 1.62 * e, N = 700, q = N / (2 * H), c = new OffscreenCanvas(N, N), g = c.getContext('2d', { willReadFrequently: true }), A = new Map(); g.fillStyle = '#f00'; g.fillRect(0, 0, N, N);
+  for (let x = Math.floor((X0 - H) * 1024); x <= Math.floor((X0 + H) * 1024); x++) for (let y = Math.floor((Y0 - H) * 1024); y <= Math.floor((Y0 + H) * 1024); y++) {
+    const h = await lerAlt(10, x, y); if (h) A.set(x + '_' + y, h); const t = achar('v', 10, x, y); if (!t) continue; const V = await lerV(t), k = q / 2 ** t.z / EXT, ox = (t.x / 2 ** t.z - X0 + H) * q, oy = (t.y / 2 ** t.z - Y0 + H) * q, u = q / (L * 4096);
+    g.save(); g.beginPath(); g.rect((x / 1024 - X0 + H) * q, (y / 1024 - Y0 + H) * q, q / 1024 + .5, q / 1024 + .5); g.clip(); g.fillStyle = '#000'; g.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); g.fillStyle = '#0f0'; g.fill(fitas(V.r1 || V.r || [], k, ox, oy, u, 2.3, -2.2 * u, 0, { gx: 0, gy: 0, a: 0, t: 0 })); g.fillStyle = '#f00'; if (V.k) g.fill(caminho(V.k, k, ox, oy, true), 'evenodd'); g.restore(); }
+  const D = g.getImageData(0, 0, N, N).data, onde = (x, y) => { const i = (x * e + H) * q | 0, j = (y * e + H) * q | 0; if (i < 0 || j < 0 || i >= N || j >= N) return 0; const o = (j * N + i) * 4; return D[o] > 127 ? 1 : D[o + 1] > 127 ? 2 : 0; };
+  const alt = (x, y) => { const X = (X0 + x * e) * 1024, Y = (Y0 + y * e) * 1024, t = A.get(Math.floor(X) + '_' + Math.floor(Y)); if (!t) return 0; const a = (X % 1) * 256 + 1.5, b = (Y % 1) * 256 + 1.5, i = a | 0, j = b | 0, u = a - i, v = b - j, o = j * 260 + i, h = t.H; return Math.max(0, (h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + 260] * (1 - u) + h[o + 261] * u) * v); };
+  const B = l.pl.cx, estradas = MUNDO.rotas.filter(r => r.tipo !== 'maritima' && r.cx[0] < B[2] && r.cx[2] > B[0] && r.cx[1] < B[3] && r.cx[3] > B[1]).map(r => ({ t: r.tipo, pts: r.q.map(p => [(p[0] - X0) / e, (p[1] - Y0) / e]) }));
+  return { agua: onde, alt, estradas };
+}
+const rotasPerto = l => MUNDO.rotas.filter(r => r.tipo !== 'maritima' && r.cx[0] < l.pl.cx[2] && r.cx[2] > l.pl.cx[0] && r.cx[1] < l.pl.cx[3] && r.cx[3] > l.pl.cx[1]).map(r => cifra(r.tipo + r.pts.join())).join('');
+const planta = l => lembrar(`planta/${l.pl.chave}/${rotasPerto(l)}/${MUNDO.minas}`, async () => { const env = await ambiente(l), c = l.cid, ds = c.distritos?.map(d => { const q = merc(d.p); return { ...d, x: (q[0] - l.pl.q[0]) / l.pl.e, y: (q[1] - l.pl.q[1]) / l.pl.e }; }); const S = cidadeDe.gerar({ ...c, P: l.pl.P, F: l.pl.F, distritos: ds }, env); S.alt = env.alt; return S; });
+// desenha no ladrilho as cidades que passam por ele
+async function assentar(g, z, x, y, u, S, em3d, cam) {
+  const n = 2 ** z; for (const l of MUNDO.lugares) { if (!l.pl || !(l.pl.cx[0] * n < x + 1 && l.pl.cx[2] * n > x && l.pl.cx[1] * n < y + 1 && l.pl.cx[3] * n > y)) continue; const p = await planta(l), e = l.pl.e * n * S, ox = (l.pl.q[0] * n - x) * S, oy = (l.pl.q[1] * n - y) * S, vis = [-ox / e, -oy / e, (S - ox) / e, (S - oy) / e], c = new OffscreenCanvas(S, S), k = c.getContext('2d', { willReadFrequently: true }), t = achar('v', z, x, y); if (!t) continue; const V = await lerV(t);
+    k.setTransform(e, 0, 0, e, ox, oy); cidadeDe.solo(k, p, e, vis, { molhar() { const f = 1 << t.d, kk = S * f / EXT, a = -(x - t.x * f) * S, b = -(y - t.y * f) * S; k.save(); k.resetTransform(); k.globalCompositeOperation = 'destination-out'; k.fill(avesso(caminho(V.f, kk, a, b, true), S), 'evenodd'); if (cam.rios) { k.fill(fitas(V.r1 || V.r || [], kk, a, b, u, larguraDoRio(z), 0, 0, { gx: x * L, gy: y * L, a: 0, t: .5 })); if (V.k) k.fill(caminho(V.k, kk, a, b, true), 'evenodd'); } k.restore(); } });
+    if (e > .12) { cidadeDe.sombras(k, p, e, vis, em3d ? .5 : .62); cidadeDe.telhados(k, p, e, vis); if (!em3d) cidadeDe.copas(k, p, e, vis); } g.drawImage(c, 0, 0); }
+}
+const larguraDoRio = z => z < 10 ? 1 : z < 12 ? [.66, 1.2][z - 10] : 2.3 * 2 ** (z - 12);
+// a mesma planta, para a cena 3D: construções, árvores e os distritos com os seus nomes
+async function erigir(m) {
+  const l = MUNDO.lugares.find(l => l.id === m.lugar); if (!l?.pl) return null; const p = await planta(l), e = l.pl.e, F = l.pl.F; FIG ||= (await json(R.base + 'assets/arvores.json')).q; const O = new Float32Array(p.predios.length * 14); p.predios.forEach((b, i) => { const [x, y, an, w, d] = b, c = Math.cos(an), s = Math.sin(an); let h = 1e9; for (const [q, r] of [[0, 0], [-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) h = Math.min(h, p.alt(x + q * w * c - r * d * s, y + q * w * s + r * d * c)); O.set([x, y, h, ...b.slice(2)], i * 14); });
+  const V = [], fig = [FIG.f, FIG.c, FIG.c, FIG.m]; for (const [x, y, t, k] of p.arvores) { const f = fig[k] || FIG.f, a = h2(Math.round(x * 3), Math.round(y * 3), 77); V.push(x * e, y * e, p.alt(x, y), f[Math.floor(a * f.length) % f.length], t, 0, a); } for (const [x, y, t] of p.barcos) V.push(x * e, y * e, 0, FIG.N[0], t * .62, 0, .3);
+  const geo = ([x, y]) => { const X = l.pl.q[0] + x * e, Y = l.pl.q[1] + y * e; return [X * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI]; };
+  return { v: O, a: new Float32Array(V), q: l.pl.q, e, F, alcance: l.pl.alcance, gente: p.gente, contorno: l.pl.P.map(geo), distritos: p.distritos.map(d => ({ i: d.i, id: d.id, uso: d.uso, nome: d.nome, padrao: d.padrao, p: geo([d.x, d.y]), c: geo(d.c), pts: d.pts.map(geo) })) };
+}
+// a planta inteira numa folha, vista de cima, para guardar ou mostrar na mesa
+async function folhaDaCidade(m) {
+  const l = MUNDO.lugares.find(l => l.id === m.lugar); if (!l?.pl) return null; const A = m.lado || 2000, B = Math.round(A * .75), z = 12, r = l.pl.alcance * 1.28, e = B / 2 / r, px = l.pl.e * 2 ** z * L * nitidezFolha, esc = e / px, c = new OffscreenCanvas(A, B), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const cx = l.pl.q[0] * 2 ** z, cy = l.pl.q[1] * 2 ** z, T = L * nitidezFolha * esc, zz = Math.max(10, Math.min(14, Math.round(z + Math.log2(esc)))), n = 2 ** (zz - z), t = T / n, X0 = cx * n - A / 2 / t, Y0 = cy * n - B / 2 / t;
+  for (let x = Math.floor(X0); x * t < X0 * t + A; x++) for (let y = Math.floor(Y0); y * t < Y0 * t + B; y++) { const b = await pintarChao({ z: zz, x, y, u: 1.5, cam: { ...m.cam, altitude: 0 } }); g.drawImage(b, (x - X0) * t, (y - Y0) * t, t + 1, t + 1); }
+  const p = await planta(l), vis = [-A / 2 / e, -B / 2 / e, A / 2 / e, B / 2 / e], k = new OffscreenCanvas(A, B), h = k.getContext('2d'); h.setTransform(e, 0, 0, e, A / 2, B / 2); const env = await ambiente(l); cidadeDe.solo(h, p, e, vis, { molhar() { h.save(); h.globalCompositeOperation = 'destination-out'; const s = 1.6 / e; for (let x = vis[0]; x < vis[2]; x += s) for (let y = vis[1]; y < vis[3]; y += s) if (env.agua(x, y)) h.fillRect(x, y, s * 1.15, s * 1.15); h.restore(); } }); cidadeDe.sombras(h, p, e, vis); cidadeDe.telhados(h, p, e, vis); cidadeDe.copas(h, p, e, vis); g.drawImage(k, 0, 0);
+  if (m.nomes !== false) { g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (const d of p.distritos) { const X = A / 2 + d.c[0] * e, Y = B / 2 + d.c[1] * e, s = d.nome || d.padrao; g.font = `${Math.round(A / 74)}px Georgia, serif`; g.strokeStyle = 'rgba(243,227,184,.92)'; g.lineWidth = A / 230; g.strokeText(s, X, Y); g.fillStyle = '#4a1d0b'; g.fillText(s, X, Y); } }
+  return c.transferToImageBitmap();
+}
+const nitidezFolha = 1.5;
 // ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
-const TINTA_V = 1, RASO = 7;                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
+const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 4, mundo: 4 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
 let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open('minhacampanha-tinta-' + TINTA_V); for (const k of await caches.keys()) if (k.startsWith('minhacampanha-tinta-') && k !== 'minhacampanha-tinta-' + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
 const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
 function etiqueta({ modo, z, x, y, u, cam, perto }) {
   const base = modo !== 'mundo', c = (base ? DA_BASE : DO_MUNDO).map(k => +!!cam[k]).join(''), n = 2 ** z, F = { d: .4, r: .4, t: .4, l: z >= 10 ? .4 + 1.6 * 2 ** (z - 11) : .4 }, M = MUNDO.marcas || [];
   const q = M.filter(o => (base ? o.g === 't' && cam.terras : 1) && o.cx[0] * n < x + 1 + F[o.g] && o.cx[2] * n > x - F[o.g] && o.cx[1] * n < y + 1 + F[o.g] && o.cx[3] * n > y - F[o.g]).map(o => o.s).join('');
-  return { nome: `${modo}${perto ? 'P' : ''}/${z}/${x}_${y}/${u}/${c}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && !q && c === PADRAO };
+  return { nome: `${modo}${FEITIO[modo]}${perto ? 'P' : ''}/${z}/${x}_${y}/${u}/${c}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && !q && c === PADRAO };
 }
 const semEspera = b => createImageBitmap(b, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
 const pend = []; let folga = false;
@@ -497,6 +548,8 @@ onmessage = async ({ data: m }) => {
   if (m.tipo === 'varrer') { varrer(); return; }
   try { await pronto;
     if (m.modo === 'plantas') { const r = await semear(m); postMessage({ id: m.id, ...r }, [r.v.buffer, ...(r.f ? [r.f.buffer] : [])]); return; }
+    if (m.modo === 'planta') { const r = await erigir(m); postMessage({ id: m.id, r }, r ? [r.v.buffer, r.a.buffer] : []); return; }
+    if (m.modo === 'folha') { const bm = await folhaDaCidade(m); postMessage({ id: m.id, bm }, bm ? [bm] : []); return; }
     if (m.modo === 'agua') { const v = await molhado(m); postMessage({ id: m.id, v }, [v.buffer]); return; }
     if (m.modo === 'altura') { const r = await erguer(m); postMessage({ id: m.id, ...r }, r.h ? [r.bm, r.h.buffer] : [r.bm]); return; }
     const bm = await ladrilho(m, m.seco); postMessage({ id: m.id, bm }, bm ? [bm] : []); }

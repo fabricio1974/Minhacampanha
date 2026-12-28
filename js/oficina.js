@@ -17,7 +17,7 @@ function girar() { const dar = (w, j) => { w.livre = false; espera.set(j.id, j);
 export function mover(v) { andando = v; if (v) { ralas.length = 0; clearTimeout(tF); folgar(false); } else girar(); }
 export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
 const RAPIDAS = new Set(['plantas', 'agua', 'altura', 'planta']);
-export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) ? leves : fila).push(j); girar(); });
+export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) || t.modo === 'mapa' && t.z <= 7 ? leves : fila).push(j); girar(); });
 export const adiantar = L => { ralas.length = 0; for (const t of L) ralas.push({ id: ++seq, t: { ...t, seco: true }, ok() {}, erro() {} }); girar(); };
 export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length });
 
