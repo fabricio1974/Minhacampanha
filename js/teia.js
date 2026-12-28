@@ -2,7 +2,7 @@
 import * as D from './dados.js';
 import * as E from './elos.js';
 import { $, el, icone, semAcento, miudo } from './util.js';
-const lim = (v, a, b) => Math.min(b, Math.max(a, v)), FIOS = { dentro: ['Onde fica', '#cfae7c', .42, 1], passa: ['Estradas que passam', '#d9b055', .55, 1], som: ['Trilha sonora', '#e493bd', .7, 1.1], cita: ['Citações no texto', '#ef8650', .75, 1.3], laco: ['Laços que você deu', '#84b9ec', .95, 2.1], seta: ['Setas dos quadros', '#7fd0ba', .95, 2], tem: ['Está no quadro', '#b3a89a', .35, 1] };
+const lim = (v, a, b) => Math.min(b, Math.max(a, v)), FIOS = { dentro: ['Onde fica', '#cfae7c', .42, 1], passa: ['Estradas que passam', '#d9b055', .55, 1], som: ['Trilha sonora', '#e493bd', .7, 1.1], membro: ['Quem é de qual organização', '#b9c47e', .5, 1.1], comanda: ['Quem manda em quem', '#e6c659', .8, 1.6], parente: ['Pais e filhos', '#eb9a86', .85, 1.7], par: ['Casais', '#f0b8c8', .85, 1.7], cita: ['Citações no texto', '#ef8650', .75, 1.3], laco: ['Laços que você deu', '#84b9ec', .95, 2.1], seta: ['Setas dos quadros', '#7fd0ba', .95, 2], tem: ['Está no quadro', '#b3a89a', .35, 1] };
 export { FIOS };
 export class Teia {
   constructor(cv, { aoAbrir, aoEscolher, mini, aoPassar } = {}) { Object.assign(this, { cv, g: cv.getContext('2d'), aoAbrir, aoEscolher, mini, aoPassar, P: new Map(), L: [], V: { x: 0, y: 0, k: 1 }, calor: 0, sobre: null, foco: null, achados: null }); this.ligarGestos(); this.ro = new ResizeObserver(() => { this.medir(); this.pedir(); }); this.ro.observe(cv); this.medir(); }

@@ -11,6 +11,8 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 - **Terra** desenha o uso da terra: arrozal, plantação, chá, pomar, pasto, mata plantada, mata derrubada, terra queimada, mina e salina. A mata some ali, o chão muda no mapa e de perto, e os arrozais viram terraços na encosta. Nos ajustes de uma cidade dá para escolher quanta lavoura existe em volta dela.
 - **Ligações**: em qualquer texto, digite `[[` e escolha com o que ligar: lugar, NPC, personagem, música, nota, rota, tudo. A aba **Ligações** mostra o que cita e quem é citado, acha nomes escritos sem ligação e cria laços com nome ("deve uma fortuna"). Mudar um nome muda as ligações. `Ctrl+K` vai para qualquer coisa.
 - **Quadros** são telas infinitas: dois cliques criam uma carta, as bolinhas das bordas puxam setas, a roda anda, `Ctrl`+roda aproxima. Arraste coisas da campanha da lista "Da campanha".
+- **Organizações** ficam ao lado dos quadros: guildas, guardas, assassinos, cultos, famílias. Cada uma tem duas árvores. A de **comando** mostra quem obedece a quem, com postos vagos; a de **família** é genealógica, com casais, filhos e netos. Escolha um cartão para pôr subordinado, chefe, filho, par, pai ou irmão, ou arraste um cartão sobre o outro. **Ao quadro** leva a organização, ou a árvore inteira, para um quadro.
+- **Figurantes** são grupos de imagens de gente sem nome (soldados, capangas). **Chamar para a luta** sorteia quantos você pedir, sem repetir figura, e numera cada um. Clique em quem cair. **Janela dos jogadores** abre outra janela só com as figuras e os números, para outro monitor ou para transmitir. Qualquer imagem ampliada também tem o botão **Mostrar aos jogadores**.
 - **Teia** mostra todas as ligações de uma vez, com filtros, ou só o que está em volta de uma coisa.
 - **Árvores demais?** Em Camadas, "Perto do chão", há o controle da quantidade.
 - **Clique num nome natural** (rio, serra, mar) para renomear ou ocultar.
@@ -53,6 +55,9 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/escrita.js` | Campos de texto com `[[ligações]]`, autocompletar e formatação |
 | `js/quadro.js` | Os quadros (telas infinitas) |
 | `js/teia.js` | A teia, inteira e em miniatura |
+| `js/orgs.js` | Organizações, figurantes e a tela da luta |
+| `js/arvores.js` | A conta de onde cai cada cartão nas árvores de comando e de família |
+| `jogadores.html` | A janela que os jogadores veem |
 | `js/util.js` | Peças pequenas usadas por todos |
 | `js/letras.js` | Nomes presos ao mapa |
 | `js/pintor.js` | Pinta o mapa de longe, o chão de perto, reinos e rotas, e semeia as plantas (roda em segundo plano) |

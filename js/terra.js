@@ -55,7 +55,7 @@ function talhao(t, wx, wy, cw, ch, M, giro) {
 }
 // de muito perto o desenho não ganha detalhe novo: pinta-se menor e amplia-se (é o que mais pesa no ladrilho)
 async function lavrar(g, z, x, y, u0, S0, campo) {
-  const S = Math.round(S0 * (z < 12 ? 1 : [.7, .5, .34, .25][Math.min(3, z - 12)])), u = S / L;
+  const S = Math.round(S0 * (z < 12 ? .72 : [.6, .46, .32, .23][Math.min(3, z - 12)])), u = S / L;
   const uso = usoDaTerra(z, x, y, 24, 8, campo); if (!uso) return; const q = await relevoFino(z, x, y), t = achar('v', z, x, y); if (!q || !t) return;
   const alt = altDe(q), V = await lerV(t), e = uso.e, pp = e / u, f = 1 << t.d;
   // água, rio e mar ficam de fora

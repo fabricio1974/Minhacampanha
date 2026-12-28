@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Minha Campanha</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="jogadores">
+<div class="mostra" aria-live="polite"></div>
+<script type="module">
+// o que o Mestre mostra aos jogadores: chega da outra janela do mesmo navegador
+import { el, colunas } from './js/util.js';
+const g = document.querySelector('.mostra'), canal = new BroadcastChannel('campanha-jogadores'); let L = [];
+const medir = () => g.style.setProperty('--n', colunas(L.length, innerWidth - 36, innerHeight - 36));
+canal.onmessage = e => { if (!e.data?.mostra) return; L = e.data.mostra; g.classList.toggle('uma', L.length === 1); medir(); g.replaceChildren(...L.map(x => el('figure', { classe: x.caiu ? 'caiu' : null }, el('img', { src: x.u, alt: '' }), x.n ? el('b', {}, x.n) : null))); };
+addEventListener('resize', medir); addEventListener('dblclick', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+canal.postMessage({ oi: 1 });
+</script>
+</body>
+</html>

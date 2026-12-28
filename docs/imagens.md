@@ -4,6 +4,7 @@ As imagens de personagens e de lugares vieram do acervo que o Fabrício guarda n
 
 - `g-<nome>.webp`: o rosto, recortado para o retrato. `g-<nome>-inteira.webp`: a figura inteira.
 - `l-<nome>.webp`: lugar, local ou domínio. O campo `foco` em `exemplo.json` diz que altura do quadro aparece quando a imagem é cortada.
+- `f-<grupo>-<n>.webp`: figurantes das organizações.
 - As outras, sem prefixo, são fotos do próprio mapa em 3D.
 - Em seis retratos o fundo branco ganhou cor de papel. A figura não foi mexida.
 
@@ -33,6 +34,15 @@ As imagens de personagens e de lugares vieram do acervo que o Fabrício guarda n
 | Hayate | `mnd-cot-14.jpg` |
 | Sayo Murakami | `exp-par-02.jpg` |
 | Avó Reira | `npc-anciã__opcao2.jpg` |
+| Kiyomi Arai | `exp-par-13.jpg` |
+| Goro Sasaki | `exp-npc-13.jpg` |
+| Tetsuo Caolho | `mnd-mer-16.jpg` |
+| Nao Furukawa | `mnd-cot-06.jpg` |
+| Kaname | `mnd-mer-12.jpg` |
+| Quem Costura | `exp-npc-21.jpg` |
+| Kuro Meia-Luva | `mnd-ban-30.jpg` |
+| Soldados do portão | `mnd-ban-28.jpg`, `mnd-ban-05.jpg`, `mnd-ban-35.jpg`, `mnd-exo-26.jpg`, `mnd-exo-27.jpg` |
+| Lâminas de aluguel | `mnd-ban-25.jpg`, `mnd-ban-27.jpg`, `mnd-ban-29.jpg`, `mnd-ban-32.jpg`, `mnd-ban-26.jpg` |
 | Galerias Fundas | `pin-lugar-27.jpg` |
 | Porto Cinza | `loc-farol__opcao2.jpg` |
 | Guarda do Passo | `exp-reg-18.jpg` |

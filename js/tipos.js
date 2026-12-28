@@ -20,3 +20,9 @@ export const TERRAS = {
 export const ROTAS = { estrada: 'Estrada', trilha: 'Trilha', maritima: 'Rota marítima' };
 export const CORES = ['#9c3b2e', '#b5742a', '#a8912f', '#5f7038', '#3f6f64', '#3c5f86', '#5a4a86', '#8a4668', '#6a4a35', '#4a4640'];
 export const ATITUDES = ['Desconhecida', 'Aliado', 'Amigável', 'Neutro', 'Desconfiado', 'Hostil'];
+
+// organizações: [nome, ícone, cor, como se chama quem manda]. As famílias abrem pela árvore genealógica; as outras, pela de comando
+export const ORGS = {
+  familia: ['Família', 'arvore', '#8a5a2b', 'Chefe da casa'], guarda: ['Guarda ou exército', 'escudo', '#3c5f86', 'Comandante'], assassinos: ['Assassinos', 'punhal', '#6d2434', 'Quem dá as ordens'], ladroes: ['Ladrões e contrabando', 'chave', '#4f4a5c', 'Chefe'],
+  oficio: ['Guilda de ofício', 'martelo', '#b5742a', 'Mestre da guilda'], comercio: ['Companhia de comércio', 'moeda', '#96802c', 'Sócio maior'], ordem: ['Ordem ou templo', 'portal', '#3f6f64', 'Abade'], culto: ['Culto', 'olho', '#5f4a8f', 'Voz do culto'], corte: ['Corte ou conselho', 'coroa', '#93300f', 'Quem preside'], outra: ['Outra', 'org', '#6b4a2c', 'Chefe'],
+};

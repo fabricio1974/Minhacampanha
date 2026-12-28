@@ -2,17 +2,23 @@
 export const base = new URL('../', import.meta.url).href, dpr = window.devicePixelRatio || 1;
 export const nitidez = 1.5;                                 // a mesma em toda parte, para os ladrilhos guardados servirem sempre
 export const cam = {};                                    // camadas ligadas
-const nucleos = navigator.hardwareConcurrency || 4, nTrab = nucleos <= 4 ? 2 : nucleos <= 8 ? 3 : 4, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
-const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.livre = true; w.postMessage({ tipo: 'iniciar', base });
-  w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.livre = true; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
+const nucleos = navigator.hardwareConcurrency || 4, nTrab = nucleos <= 4 ? 2 : nucleos < 8 ? 3 : nucleos < 12 ? 4 : 5, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
+const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; w.postMessage({ tipo: 'iniciar', base });
+  w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
 // poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
 const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); if (!ent) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
-function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, andando ? 1 : 3)) p.ok(m); if (prontas.length) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
+function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, andando ? 1 : 6)) p.ok(m); if (prontas.length) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
+// primeiro o que está no meio da tela e cobre mais chão; o chão antes do que vai por cima dele
+let foco = [.9, .4]; export const olhar = (X, Y) => { foco = [X, Y]; };
+const demora = ({ t }) => { const n = 2 ** t.z, fora = (c, a) => Math.max(0, Math.abs(c * n - a - .5) - .5); return Math.hypot(fora(foco[0], t.x), fora(foco[1], t.y)) + (t.modo === 'mundo' ? .6 : 0) - t.z * .001; };
+function proximo() { let m = -1, d = 1e9; for (let i = fila.length - 1; i >= 0; i--) { const j = fila[i]; if (j.cancelado) { fila.splice(i, 1); if (m > i) m--; continue; } const e = j.t.x == null ? -1 : demora(j); if (e < d) { d = e; m = i; } } return m < 0 ? null : fila.splice(m, 1)[0]; }
 // durante o movimento um trabalhador fica de fora, para sobrar processador; no descanso, guardam o que pintaram e adiantam os vizinhos
 let emFolga = false, tF = 0; const folgar = s => { if (s !== emFolga) { emFolga = s; avisarTodos({ tipo: 'folga', sim: s }); } };
-function girar() { const dar = (w, j) => { w.livre = false; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); };
-  while (leves.length) { const w = trab.find(w => w.livre); if (!w) return; const j = leves.shift(); if (!j.cancelado) dar(w, j); }      // árvores, altitude e água são rápidas e passam na frente
-  let livres = trab.filter(w => w.livre); if (andando && nTrab > 1) livres = livres.slice(0, Math.max(0, livres.length - 1)); for (const w of livres) { let j; do j = fila.pop(); while (j && j.cancelado); if (!j && !andando) { do j = ralas.shift(); while (j && j.cancelado); } if (!j) break; dar(w, j); }
+// cada trabalhador tem sempre o próximo serviço em mãos: assim não fica parado esperando a tela terminar o quadro
+const menos = (max, L = trab) => { let m = null; for (const w of L) if (w.n < max && (!m || w.n < m.n)) m = w; return m; };
+function girar() { const dar = (w, j) => { w.n++; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); };
+  while (leves.length) { const w = menos(6); if (!w) break; const j = leves.shift(); if (!j.cancelado) dar(w, j); }      // árvores, altitude e água são rápidas e passam na frente
+  const quem = andando && nTrab > 1 ? trab.slice(1) : trab, cabe = 2; for (;;) { const w = menos(cabe, quem); if (!w) break; let j = proximo(); if (!j && !andando && !w.n) { do j = ralas.shift(); while (j && j.cancelado); } if (!j) break; dar(w, j); }
   clearTimeout(tF); if (fila.length || leves.length || andando) folgar(false); else if (!emFolga) tF = setTimeout(() => folgar(true), 500); }
 export function mover(v) { andando = v; if (v) { ralas.length = 0; clearTimeout(tF); folgar(false); } else girar(); }
 export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
