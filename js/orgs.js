@@ -4,6 +4,7 @@ import * as E from './elos.js';
 import { $, el, icone, menu, miudo, colunas } from './util.js';
 import { foto as estampa, busto, corDaOrg, figura } from './escrita.js';
 import { ORGS, ATITUDES } from './tipos.js';
+import { P as PF, arte } from './perfil.js';
 import { M0, comando, familia, obedece, descende } from './arvores.js';
 const NS = 'http://www.w3.org/2000/svg', svg = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; }, lim = (v, a, b) => Math.min(b, Math.max(a, v)), { W, H } = M0;
 export const quem = m => m?.ref ? E.no(m.ref) : null;
@@ -104,10 +105,10 @@ const embaralhar = l => { const a = [...l]; for (let i = a.length - 1; i > 0; i-
 // sorteia sem repetir enquanto houver figura diferente
 export function sortear(imgs, n, usadas = []) { const L = [], fora = new Set(usadas); let monte = embaralhar(imgs.filter(m => !fora.has(m.id))); while (L.length < n && imgs.length) { if (!monte.length) monte = embaralhar(imgs); L.push(monte.pop()); } return L; }
 // a janela dos jogadores (jogadores.html): só figura e número, sem nome nem nota. Serve para outro monitor ou para transmitir
-let jan = null, naJanela = null; const canal = 'BroadcastChannel' in self ? new BroadcastChannel('campanha-jogadores') : null;
-async function pintarJanela() { if (!naJanela || !canal) return; const L = await Promise.all(naJanela.map(async x => ({ n: x.n, caiu: x.caiu, u: new URL(x.src || await D.urlDe(x.img) || 'assets/bustos/viajante.webp', location.href).href }))); canal.postMessage({ mostra: L }); }
+let jan = null, naJanela = null; const canal = 'BroadcastChannel' in self ? new BroadcastChannel(PF.canal) : null;
+async function pintarJanela() { if (!naJanela || !canal) return; const L = await Promise.all(naJanela.map(async x => ({ n: x.n, caiu: x.caiu, u: new URL(x.src || await D.urlDe(x.img) || arte('bustos/viajante.webp'), location.href).href }))); canal.postMessage({ mostra: L }); }
 if (canal) canal.onmessage = e => { if (e.data?.oi) pintarJanela(); };
-export function janela(L, avisar) { naJanela = L; if (!jan || jan.closed) { jan = window.open('jogadores.html', 'campanha-jogadores', 'popup,width=1200,height=760'); if (!jan) { avisar('O navegador bloqueou a janela. Permita pop-ups para este site.'); return false; } } jan.focus(); pintarJanela(); return true; }
+export function janela(L, avisar) { naJanela = L; if (!jan || jan.closed) { jan = window.open('jogadores.html' + (PF.id === 'japao' ? '' : '?perfil=' + PF.id), PF.canal, 'popup,width=1200,height=760'); if (!jan) { avisar('O navegador bloqueou a janela. Permita pop-ups para este site.'); return false; } } jan.focus(); pintarJanela(); return true; }
 export const janelaAberta = () => !!jan && !jan.closed;
 export function abrirLuta(app, f, o) {
   $('#luta')?.remove(); let n = Math.min(4, Math.max(1, f.imgs.length)), L = [], prox = 1; const chega = (m, nome) => L.push({ img: m.id, m, n: prox++, nome, caiu: false }), refaz = () => { L = []; prox = 1; sortear(f.imgs, n).forEach(m => chega(m, f.nome)); };

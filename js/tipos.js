@@ -1,3 +1,4 @@
+import { P } from './perfil.js';
 // tipo: [nome, tamanho do símbolo em px, zoom a partir do qual aparece, é povoado?]
 export const LUGARES = {
   capital: ['Capital', 64, 3, true], cidade: ['Cidade', 46, 5.6, true], vila: ['Vila', 46, 6.5, true], porto: ['Porto', 48, 6.2, true],
@@ -26,3 +27,17 @@ export const ORGS = {
   familia: ['Família', 'arvore', '#8a5a2b', 'Chefe da casa'], guarda: ['Guarda ou exército', 'escudo', '#3c5f86', 'Comandante'], assassinos: ['Assassinos', 'punhal', '#6d2434', 'Quem dá as ordens'], ladroes: ['Ladrões e contrabando', 'chave', '#4f4a5c', 'Chefe'],
   oficio: ['Guilda de ofício', 'martelo', '#b5742a', 'Mestre da guilda'], comercio: ['Companhia de comércio', 'moeda', '#96802c', 'Sócio maior'], ordem: ['Ordem ou templo', 'portal', '#3f6f64', 'Abade'], culto: ['Culto', 'olho', '#5f4a8f', 'Voz do culto'], corte: ['Corte ou conselho', 'coroa', '#93300f', 'Quem preside'], outra: ['Outra', 'org', '#6b4a2c', 'Chefe'],
 };
+
+/* ---------- os nomes de lá: perfis de estilo 'grego' ---------- */
+if (P.estilo === 'grego') {
+  const nomes = (O, N) => { for (const [k, n] of Object.entries(N)) Object.assign(O[k], n); };
+  nomes(LUGARES, { mansao: ['Casa-torre'], templo: ['Mosteiro ou igreja'], santuario: ['Capela'], torre: ['Torre'], arvore: ['Árvore antiga'], ruina: ['Ruína'], masmorra: ['Tumba ou subterrâneo'], marco: ['Oratório ou marco'], cemiterio: ['Cemitério'] });
+  const { texto } = LUGARES; delete LUGARES.texto; Object.assign(LUGARES, { farol: ['Farol', 42, 6.6, false], gruta: ['Gruta', 38, 6.4, false], navio: ['Navio', 46, 5.6, false], texto });
+  nomes(TERRAS, {
+    arrozal: ['Várzea irrigada', 'Várzeas irrigadas', '#8fa892', 'Tabuleiros que o rio alaga: arroz, linho, papiro.'], roca: ['Lavoura', 'Lavouras', '#c6a24c', 'Trigo, cevada e fava. Talhões de cores diferentes.'],
+    cha: ['Vinha', 'Vinhas', '#7d7f3e', 'Fileiras de parreira que seguem o morro.'], pomar: ['Olival', 'Olivais', '#8d9468', 'Oliveiras em linha, com laranjeiras no meio.'], pasto: ['Pasto de cabras', 'Pastos de cabras', '#b3ab6b', 'Mato baixo, cercas e bichos.'],
+    bosque: ['Mata', 'Matas', '#647a3a', 'Floresta fechada onde antes não havia.'], mina: ['Pedreira', 'Pedreiras', '#b39a74', 'Um buraco em degraus: mármore e pedra de construção.'], salina: ['Salina', 'Salinas', '#c9b8a6', 'Tanques rasos de água do mar secando.'],
+  });
+  ROTAS.circulo = 'Círculo de teleporte';
+  nomes(ORGS, { ordem: ['Ordem ou mosteiro'] });
+}

@@ -3,6 +3,7 @@ import { el, icone, simbolo } from './util.js';
 import * as E from './elos.js';
 import { urlDe } from './dados.js';
 import { ORGS } from './tipos.js';
+import { arte, P as PERFIL } from './perfil.js';
 export const corDaOrg = o => o.cor || ORGS[o.tipo]?.[2] || '#6b4a2c';
 let app = {}; export const ligarEscrita = a => { app = a; };
 
@@ -30,8 +31,13 @@ export const foto = (m, a = {}) => { const { id, foco } = typeof m === 'string' 
 // quem ainda não tem retrato ganha um rosto provisório, adivinhado pelo papel e pelo povo
 export const BUSTOS = { nobre: 'Nobre', dama: 'Dama', guerreiro: 'Guerreiro', artesa: 'Artesã', monge: 'Monge', idosa: 'Idosa', idoso: 'Idoso', criatura: 'Oni', fera: 'Fera', viajante: 'Viajante' };
 const PISTAS = [['criatura', /^(oni|dem[oô]nio|monstro|orc|ogro)$/], ['fera', /^(tengu|kitsune|kenku|raposa|gat[ao]|urso|lobo|kappa|draconat[ao]|tabaxi|corvo)$/], ['idosa', /^(avó|vó|velha|anciã)$/], ['idoso', /^(avô|vô|velho|ancião|abade)$/], ['dama', /^(rainha|princesa|imperatriz|senhora|conselheira|dama|sacerdotisa|barda|feiticeira|guardiã|yuki-onna)$/], ['artesa', /^(mestra|tecelã|ferreira|artesã|cozinheira|médica|escavadora|porteira|capitã|humana|anã|(meia-)?elfa)$/], ['nobre', /^(xogum|daimyo|daimio|senhor|príncipe|imperador|nobre|rei|líder|chefe|conselheiro|guilda)$/], ['guerreiro', /^(guerreiro|samurai|soldado|general|guarda|capitão|patrulheiro|lutador|comandante|bárbaro|armas|paladino)$/], ['monge', /^(monge|sacerdote|xamã|clérigo|druida|zelador)$/]];
+if (PERFIL.estilo === 'grego') {
+  Object.assign(BUSTOS, { nobre: 'Senhor', guerreiro: 'Hoplita', artesa: 'Artesã', monge: 'Papás', idosa: 'Iaiá', idoso: 'Papu', criatura: 'Kallikántzaros', fera: 'Gente-cabra', viajante: 'Pastor ou viajante' });
+  const mais = { criatura: /^(kallik[aá]ntzaros|dem[oô]nio|monstro|diabo|goblin|g[aá]rgula|morto-vivo|espectro)$/, fera: /^(s[aá]tir[oa]|fauno|minotauro|cabra|bode|gat[ao]|tabaxi|lobo|harpia|centauro|leonin[oa])$/, idosa: /^(iai[aá]|av[oó]|velha|anci[aã]|bruxa)$/, idoso: /^(pap[uú]|papp[oó]us|velho|anci[aã]o|marinheiro|barqueiro)$/, dama: /^(rainha|princesa|senhora|dama|sacerdotisa|kyria|feiticeira|barda|professora)$/, artesa: /^(ferreir[ao]|artes[aã]o?|tecel[aã]o?|oleir[ao]|cozinheir[ao]|m[eé]dic[ao]|ferradora|padeir[ao])$/, nobre: /^(kyrios|senhor|conde|rei|pr[ií]ncipe|nobre|arconte|prefeito|chefe|mercador|comerciante)$/, guerreiro: /^(hoplita|guerreir[ao]|soldad[ao]|guarda|capit[aã]o?|general|mercen[aá]ri[ao]|gladiador[a]?|ca[cç]ador[a]?)$/, monge: /^(pap[aá]s|padre|monge|abade|sacerdote|cl[eé]rigo|bispo)$/ };
+  PISTAS.unshift(...Object.entries(mais));
+}
 export const bustoDe = o => { if (BUSTOS[o.busto]) return o.busto; const P = `${o.nome || ''} ${o.papel || ''} ${o.povo || ''}`.toLowerCase().split(/[^\wà-ÿ-]+/); return PISTAS.find(([, r]) => P.some(p => r.test(p)))?.[0] || 'viajante'; };
-export const busto = o => `assets/bustos/${bustoDe(o)}.webp`;
+export const busto = o => arte(`bustos/${bustoDe(o)}.webp`);
 export const figura = n => (n.tipo === 'npc' || n.tipo === 'personagem') && n.o ? n.o.imgs?.length ? foto(n.o.imgs[0], { classe: 'fig cara' }) : el('img', { src: busto(n.o), alt: '', classe: 'fig cara' }) : (n.tipo === 'org' || n.tipo === 'bando') && n.o.imgs?.length ? foto(n.o.imgs[0], { classe: 'fig cara' }) : n.tipo === 'org' ? el('span', { classe: 'bola', style: `--c:${corDaOrg(n.o)}` }, icone(ORGS[n.o.tipo]?.[1] || 'org')) : n.tipo === 'lugar' && n.o.tipo !== 'texto' ? el('img', { src: simbolo(n.o.tipo), alt: '', classe: 'fig' }) : el('span', { classe: 'bola', style: `--c:${n.tipo === 'dominio' ? n.o.cor : E.TIPOS[n.tipo][3]}` }, icone(E.TIPOS[n.tipo][2]));
 export const linhaNo = (n, ...mais) => [figura(n), el('span', {}, n.nome, el('small', {}, E.parte(n))), ...mais];
 function tentar(t) { if (!aceita(t)) return fechar(); const antes = t.value.slice(0, t.selectionStart), m = antes.match(/\[\[([^\[\]\n|]{0,60})$/); if (!m) return fechar(); const q = m[1], de = app.chaveDe?.(t); if (!P || P.t !== t) { fechar(); P = { t, cx: el('div', { id: 'completa', classe: 'folha', role: 'listbox' }), i: 0 }; document.body.append(P.cx); }

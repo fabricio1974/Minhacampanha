@@ -22,3 +22,5 @@ Python: numpy, scipy, opencv, shapely, scikit-image, mercantile, pyogrio, cairoc
 - `orgs_ex.py`: as organizações do mundo de exemplo, com retratos e figurantes. Roda depois de `acervo.py`.
 - `acervo.py`: recorta e leva ao mundo de exemplo as imagens escolhidas do acervo (lê os originais de `drive/`, que não ficam aqui).
 - `assar.js`: grava em `data/tinta/` os ladrilhos prontos do mapa de longe (níveis 3 a 7). Rode de novo, com `TINTA_V` maior em `js/pintor.js`, sempre que o desenho do mapa mudar.
+  Para outro perfil: `MUNDO=mundos/icaro node assar.js "http://localhost:8000/?perfil=icaro"`.
+- `icaro/`: tudo do perfil do Ícaro. O terreno está em `LEIA-ME-terreno.md`; `arte-*` faz os desenhos; `saber.py` monta o que ele sabe, `juntar.py` traça estradas e rotas por cima (rode os dois, nessa ordem) e `saber_confere.py` acha ligação solta e imagem faltando. Mudou o `mundo.json` depois de publicado? Aumente o `v`.

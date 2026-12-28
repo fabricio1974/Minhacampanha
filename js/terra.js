@@ -5,6 +5,7 @@ const W11 = 2 ** 11 * 512, PENA = '#4a2a13';
 const catmull = (p, n = 6) => { const m = p.length, q = []; for (let i = 0; i < m; i++) { const a = p[(i - 1 + m) % m], b = p[i], c = p[(i + 1) % m], d = p[(i + 2) % m]; for (let k = 0; k < n; k++) { const t = k / n, u = t * t, v = u * t; q.push([0, 1].map(e => .5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * u + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * v))); } } return q; };
 const semente = s => { let h = 7; for (const c of String(s)) h = Math.imul(h, 31) + c.charCodeAt(0) | 0; return Math.abs(h) % 9973; };
 function prepararTerras(m) {
+  if (PF.estilo === 'grego') terraSeca();
   const T = (m.terras || []).filter(t => t.pts.length > 2).map(t => ({ tipo: t.tipo, s: semente(t.id), q: catmull(t.pts.map(merc).map(p => [p[0] * W11, p[1] * W11]), 4) }));
   // cidade que abriu a mata em volta: uma roda irregular de lavoura
   for (const l of m.lugares || []) if (l.lavoura !== 0 && l.raio >= 2.3) { const abre = l.lavoura === 2; const [x, y] = merc(l.p), s = semente(l.p.join()), r = abre ? 30 + 26 * l.raio : 64 * l.raio; T.unshift({ tipo: 'misto', auto: true, campo: !abre, c: [x * W11, y * W11, r], s, q: catmull(Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.2832, d = r * (.72 + .56 * h2(i, s, 5)); return [x * W11 + Math.cos(a) * d, y * W11 + Math.sin(a) * d]; }), 4) }); }
@@ -73,7 +74,7 @@ async function lavrar(g, z, x, y, u0, S0, campo) {
     const X = (px + .5) / u, Y = (py + .5) / u, T = uso(X, Y); if (!T || T.tipo === 'bosque') continue; const d = uso.d, sm = seco[((Y | 0) * N + (X | 0)) * 4 + (T.tipo === 'mina' ? 1 : 0)] / 255; if (sm < .03) continue;
     const wx = uso.x0 + X * e, wy = uso.y0 + Y * e, ia = X / 8 + .5, ja = Y / 8 + .5, i0 = ia | 0, j0 = ja | 0, fu = ia - i0, fv = ja - j0, o = j0 * n + i0, gx = bi2(GX, o, fu, fv) / (8 * e), gy = bi2(GY, o, fu, fv) / (8 * e), inc = Math.hypot(gx, gy) / 25;
     let tipo = T.tipo; r = COR.capim[0]; gg = COR.capim[1]; b = COR.capim[2]; a = T.campo ? 0 : Math.min(1, d / 7) * .62; const gr = vn(wx / 5, wy / 5, 37);
-    if (tipo === 'misto') { talhao(T, wx, wy, 17, 11, 92, 1.2); tipo = tM < .5 && inc < .3 ? 'arrozal' : tM < .86 || T.campo ? 'roca' : 'pasto'; }
+    if (tipo === 'misto') { talhao(T, wx, wy, 17, 11, 92, 1.2); tipo = PF.estilo === 'grego' ? (tM < .46 ? 'olival' : tM < .88 || T.campo ? 'roca' : 'pasto') : tM < .5 && inc < .3 ? 'arrozal' : tM < .86 || T.campo ? 'roca' : 'pasto'; if (tipo === 'olival') tipo = 'pomar'; }
     if (tipo === 'arrozal') { talhao(T, wx, wy, 18, 11.5, 92, 1.2); if (cabe(T, 5)) { a = .94; const hb = alt(X / L, Y / L) / 46 + (vn(wx / 30, wy / 30, 33) - .5) * .5, bi = Math.floor(hb), bf = hb - bi, gb = Math.hypot(gx, gy) / 46, v = h2(Math.floor(tId * 9973), bi, 58), fase = tM * .62 + v * .38, tem = fase < .36 ? 0 : fase < .74 ? 1 : 2; const p = pol(tem === 0 ? COR.agua : tem === 1 ? COR.arroz : COR.ouro, v * 7 % 1); r = p[0]; gg = p[1]; b = p[2]; luz(.95 + gr * .1);
       if (pp < .8) { const w = 2.5, s = (tV % w) / w; if (tem) luz(.92 + .16 * (s > .5 ? 1 : 0)); else if (s < .34 && (tU % 2.3) < 1.1) cor(COR.arroz[1], .6); }
       if (tem === 0) luz(1 + .10 * (vn(wx / 9, wy / 3, 38) - .5) * 2); cor(COR.dique, .8 * traco(tB, .58));
@@ -119,6 +120,7 @@ function lavrarPena(g, z, x, y, u) {
 
 /* ---------- o que se planta em cima, em figuras: devolve true quando o ponto já está resolvido ---------- */
 function plantarUso(T, d, { z, r1, r2, r3, r4, X9, Y9, h, poe, som, F }) {
+  if (PF.estilo === 'grego' && T.tipo === 'misto' && z === 10 && r3 > .93) return poe(F.y[0], .95);       // oliveiras soltas pela lavoura
   const t = T.tipo === 'misto' ? 'roca' : T.tipo, so = z >= 10;
   if (t === 'pasto') { const m = vn(X9 / 5, Y9 / 4.4, 71), esp = F.v[Math.floor(vn(X9 / 22, Y9 / 22, 72) * 7) % 3]; if (z === 11 && d > 12 && m > .63 && r3 < .36) poe(esp, .52 + r4 * .1); else if (z === 9 && r3 < .05) poe(som(r1)(F.f), 1.1); else if (so && r3 > .90) poe(som(r1)(F.g), .5 + r4 * .15); }
   else if (t === 'corte') { if (z === 9 && r3 < .02) poe(som(r1)(F.c), 1.05); else if (z === 10 && r3 < .6 || z >= 11 && r3 < .3) poe(F.t[r1 < .12 ? 1 : 0], .44 + r4 * .2); else if (z === 11 && r3 > .965) poe(F.r[0], .85); }
@@ -128,3 +130,5 @@ function plantarUso(T, d, { z, r1, r2, r3, r4, X9, Y9, h, poe, som, F }) {
   else if (t === 'arrozal') { if (z === 11 && r3 < .006) poe(F.e[0], .78); else if (z === 10 && r3 < .012) poe(som(r1)(F.h), 1.6); }
   else if (t === 'salina') { if (z === 11 && r3 < .30) poe(F.z[0], .42 + r4 * .3); else if (z === 10 && r3 < .012) poe(som(r1)(F.h), 1.6); }
 }
+// a terra de lá é mais seca: chão claro no olival, vinha com terra à mostra, trigo maduro 
+function terraSeca() { Object.assign(COR, { pomar: hxs('#c2b47e', '#b9ae7c'), cha: hxs('#929250', '#a09a58', '#868a4a'), roca: hxs('#d3b663', '#c9ab58', '#b7a765', '#a3a35c', '#c2a06a', '#b39263', '#dcc27a'), pasto: hxs('#bcb67a', '#b3ad72', '#c5bd86', '#aeb072'), mina: hxs('#ddcdaa', '#a8917a', '#8f9a98', '#86aaa2') }); Object.assign(AGUADA, { pomar: '#b9b27c', cha: '#a3a05a', mina: '#cbb894' }); }

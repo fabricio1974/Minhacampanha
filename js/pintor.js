@@ -12,14 +12,17 @@ function lembrar(k, f) { if (cache.has(k)) { const v = cache.get(k); cache.delet
 async function img(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
 async function json(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); }
 
+let PF = { raiz: '', gaveta: 'minhacampanha-tinta-', neve: 2500 };   // o perfil: de onde vêm os dados e onde ficam os ladrilhos prontos
+const desenho = f => (PF.arvores ? PF.raiz : '') + 'assets/' + f;
 async function iniciar(base) {
+  const dados = base + PF.raiz + 'data/';
   const [glifos, G, terra, mar, grao, idx, prof, profM] = await Promise.all([
     img(base + 'assets/glifos.webp'), json(base + 'assets/glifos.json'), img(base + 'assets/papel-terra.webp'),
-    img(base + 'assets/papel-mar.webp'), img(base + 'assets/grao.webp'), json(base + 'data/indice.json'),
-    img(base + 'data/mar.webp'), json(base + 'data/mar.json')]);
+    img(base + 'assets/papel-mar.webp'), img(base + 'assets/grao.webp'), json(dados + 'indice.json'),
+    img(dados + 'mar.webp'), json(dados + 'mar.json')]);
   const I = {};
   for (const k in idx) { I[k] = {}; for (const z in idx[k]) I[k][z] = new Set(idx[k][z].split(' ')); }
-  R = { base, glifos, G, terra, mar, grao, I, prof, profM };
+  R = { base, dados, glifos, G, terra, mar, grao, I, prof, profM };
 }
 
 // acha o ladrilho de dados mais fundo que cobre (z,x,y)
@@ -29,8 +32,8 @@ function achar(k, z, x, y) {
   for (; zz >= 3; zz--, d++) { const X = x >> d, Y = y >> d; if (R.I[k][zz]?.has(X + '_' + Y)) return { z: zz, x: X, y: Y, d }; }
   return null;
 }
-const lerV = t => lembrar(`v${t.z}/${t.x}_${t.y}`, () => json(`${R.base}data/v/${t.z}/${t.x}_${t.y}.json`));
-const lerImg = (k, t) => lembrar(`${k}${t.z}/${t.x}_${t.y}`, () => img(`${R.base}data/${k}/${t.z}/${t.x}_${t.y}.webp`));
+const lerV = t => lembrar(`v${t.z}/${t.x}_${t.y}`, () => json(`${R.dados}v/${t.z}/${t.x}_${t.y}.json`));
+const lerImg = (k, t) => lembrar(`${k}${t.z}/${t.x}_${t.y}`, () => img(`${R.dados}${k}/${t.z}/${t.x}_${t.y}.webp`));
 function pixels(bm) { const c = new OffscreenCanvas(bm.width, bm.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, bm.width, bm.height); }
 
 // ruído determinístico
@@ -159,7 +162,7 @@ function prepararMundo(m) {
   const cx = (pts) => pts.reduce((c, p) => [Math.min(c[0], p[0]), Math.min(c[1], p[1]), Math.max(c[2], p[0]), Math.max(c[3], p[1])], [9, 9, -9, -9]);
   MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p), pl: l.cid && regiao(l) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) }; MUNDO.minas = semente(MUNDO.terras.filter(T => T.tipo === 'mina').map(T => T.q.join()).join('|'));
   const marca = (g, o, pts) => ({ g, cx: cx(pts), s: cifra(JSON.stringify([g, o])) });
-  MUNDO.marcas = [...m.dominios.map(d => marca('d', [d.tipo, d.cor, d.mar, d.pts], d.pts.map(merc))), ...m.rotas.map(r => marca('r', [r.tipo, r.pts], r.pts.map(merc))), ...(m.terras || []).map(t => marca('t', [t.tipo, t.pts], t.pts.map(merc))), ...(m.lugares || []).map(l => marca('l', l, [merc(l.p)]))];
+  MUNDO.marcas = [...m.dominios.map(d => marca('d', d.leve ? [d.tipo, d.cor, d.mar, d.pts, d.leve] : [d.tipo, d.cor, d.mar, d.pts], d.pts.map(merc))), ...m.rotas.map(r => marca('r', r.ouvi ? [r.tipo, r.pts, 1] : [r.tipo, r.pts], r.pts.map(merc))), ...(m.terras || []).map(t => marca('t', [t.tipo, t.pts], t.pts.map(merc))), ...(m.lugares || []).map(l => marca('l', l, [merc(l.p)]))];
 }
 const naVista = (o, z, x, y) => { const n = 2 ** z, f = .2; return o.cx[0] * n < x + 1 + f && o.cx[2] * n > x - f && o.cx[1] * n < y + 1 + f && o.cx[3] * n > y - f; };
 // recorta o contorno numa caixa em volta do ladrilho: a sombra da aguada é pintada fora da folha, e um reino muito maior que o ladrilho apareceria preto por cima
@@ -167,8 +170,8 @@ function recorte(P, a, b) { for (const [e, v, s] of [[0, a, 1], [0, b, -1], [1, 
 function areaMundo(o, z, x, y, S) { const n = 2 ** z, p = new Path2D(); recorte(o.q.map(v => [(v[0] * n - x) * S, (v[1] * n - y) * S]), -4 * S, 5 * S).forEach((v, i) => i ? p.lineTo(v[0], v[1]) : p.moveTo(v[0], v[1])); p.closePath(); return p; }
 function tracoMundo(o, z, x, y, S, fechado) { const n = 2 ** z, p = new Path2D(); o.q.forEach((v, i) => { const X = (v[0] * n - x) * S, Y = (v[1] * n - y) * S; i ? p.lineTo(X, Y) : p.moveTo(X, Y); }); if (fechado) p.closePath(); return p; }
 function aguada(g, d, z, x, y, u, S, perto) {
-  const p = areaMundo(d, z, x, y, S); g.save(); g.clip(p); g.fillStyle = d.cor; g.globalAlpha = perto ? .06 : .12; g.fill(p);
-  g.globalAlpha = perto ? .55 : 1; penumbra(g, avesso(p, S), S, perto ? 26 * u : 46 * u * Math.min(1.3, .55 + (z - 4) * .14), d.cor);
+  const p = areaMundo(d, z, x, y, S); g.save(); g.clip(p); g.fillStyle = d.cor; g.globalAlpha = (perto ? .06 : .12); g.fill(p);
+  g.globalAlpha = (perto ? .55 : 1) * (d.leve || 1); penumbra(g, avesso(p, S), S, perto ? 26 * u : 46 * u * Math.min(1.3, .55 + (z - 4) * .14), d.cor);
   if (d.tipo !== 'reino' && !(perto && z >= 10)) { const gx = x * L, gy = y * L; g.globalAlpha = .55; g.beginPath();
     if (d.tipo === 'monstro') { g.lineWidth = .9 * u; const P = 11; for (let c = Math.floor((gx + gy) / P) * P; c < gx + gy + 2 * L + P; c += P) { const o = c - gx - gy; g.moveTo(o * u, 0); g.lineTo((o - L) * u, L * u); } g.stroke(); }
     else { const P = 9; g.fillStyle = d.cor; for (let j = Math.floor(gy / P) - 1; j <= (gy + L) / P + 1; j++) for (let i = Math.floor(gx / P) - 1; i <= (gx + L) / P + 1; i++) { const X = ((i + (j & 1) * .5 + (h2(i, j, 61) - .5) * .5) * P - gx) * u, Y = ((j + (h2(i, j, 62) - .5) * .5) * P - gy) * u, r = (.7 + h2(i, j, 63) * .8) * u; g.moveTo(X + r, Y); g.arc(X, Y, r, 0, 7); } g.fill(); } }
@@ -177,12 +180,17 @@ function aguada(g, d, z, x, y, u, S, perto) {
 function fronteira(g, d, z, x, y, u, S, perto) { const p = tracoMundo(d, z, x, y, S, true); g.save(); if (perto) { u *= 1.35 + .12 * (z - 9); } g.lineJoin = 'round'; g.lineCap = 'round'; g.globalAlpha = .55; g.strokeStyle = '#f1dfae'; g.lineWidth = 4.6 * u; g.stroke(p);
   g.globalAlpha = .95; g.strokeStyle = d.cor; g.lineWidth = 2.3 * u; g.setLineDash(d.tipo === 'reino' ? [10 * u, 6 * u] : d.tipo === 'monstro' ? [1 * u, 6.5 * u] : [9 * u, 6 * u, .5 * u, 6 * u]); if (d.tipo === 'monstro') g.lineWidth = 3.4 * u; g.stroke(p); g.restore(); }
 function rota(g, r, z, x, y, u, S, cam) {
-  const n = 2 ** z, perto = cam.lugares ? MUNDO.lugares.filter(l => z >= l.z - .5).map(l => [(l.q[0] * n - x) * S, (l.q[1] * n - y) * S, l.lado]).filter(l => l[0] > -S / 3 && l[1] > -S / 3 && l[0] < S * 1.4 && l[1] < S * 1.4) : [], tapa = (X, Y) => perto.some(([a, b, h]) => (Math.abs(X - a) < (h / 2 + 5) * u && Y - b > -(h * .62 + 4) * u && Y - b < (h * .38 + 2) * u)), mm = cam.perto3 ? Math.min(3.4, Math.max(.5, noMundo(z) * 1.3)) : 1, esp = (r.tipo === 'maritima' ? 11 * mm : r.tipo === 'trilha' ? 9 : 7.2) * u, R = (r.tipo === 'trilha' ? 1.35 : 1.9) * u, q = r.q; let falta = 0; const A = [];
+  if (r.tipo === 'circulo') return arcoDeEstrelas(g, r, z, x, y, u, S, cam.perto3 ? Math.min(3, Math.max(.6, noMundo(z) * 1.3)) : 1); const some = r.ouvi ? .55 : 1;   // de ouvir falar: mais clara e mais rala
+  const n = 2 ** z, perto = cam.lugares ? MUNDO.lugares.filter(l => z >= l.z - .5).map(l => [(l.q[0] * n - x) * S, (l.q[1] * n - y) * S, l.lado]).filter(l => l[0] > -S / 3 && l[1] > -S / 3 && l[0] < S * 1.4 && l[1] < S * 1.4) : [], tapa = (X, Y) => perto.some(([a, b, h]) => (Math.abs(X - a) < (h / 2 + 5) * u && Y - b > -(h * .62 + 4) * u && Y - b < (h * .38 + 2) * u)), mm = cam.perto3 ? Math.min(3.4, Math.max(.5, noMundo(z) * 1.3)) : 1, esp = (r.tipo === 'maritima' ? 11 * mm : r.tipo === 'trilha' ? 9 : 7.2) * u * (r.ouvi ? 1.35 : 1), R = (r.tipo === 'trilha' ? 1.35 : 1.9) * u, q = r.q; let falta = 0; const A = [];
   for (let i = 1; i < q.length; i++) { let ax = (q[i - 1][0] * n - x) * S, ay = (q[i - 1][1] * n - y) * S; const bx = (q[i][0] * n - x) * S, by = (q[i][1] * n - y) * S, l = Math.hypot(bx - ax, by - ay); let t = falta;
     for (; t < l; t += esp) { const X = ax + (bx - ax) * t / l, Y = ay + (by - ay) * t / l; if (X > -9 * u && Y > -9 * u && X < S + 9 * u && Y < S + 9 * u && !tapa(X, Y)) A.push([X, Y, (bx - ax) / l, (by - ay) / l]); } falta = t - l; }
   g.save(); g.lineCap = 'round'; const passe = (c, k) => { g.fillStyle = g.strokeStyle = c; g.beginPath(); if (r.tipo === 'maritima') { g.lineWidth = 1.7 * u * Math.sqrt(mm) + k; for (const [X, Y, dx, dy] of A) { g.moveTo(X - dx * 2.6 * mm * u, Y - dy * 2.6 * mm * u); g.lineTo(X + dx * 2.6 * mm * u, Y + dy * 2.6 * mm * u); } g.stroke(); } else { for (const [X, Y] of A) { g.moveTo(X + R + k / 2, Y); g.arc(X, Y, R + k / 2, 0, 7); } g.fill(); } };
-  g.globalAlpha = .5; passe('#f1dfae', 2.4 * u); g.globalAlpha = .95; passe(r.tipo === 'maritima' ? '#4b2411' : '#7f2f10', 0); g.restore();
+  g.globalAlpha = .5; passe('#f1dfae', 2.4 * u); g.globalAlpha = .95 * some; passe(r.tipo === 'maritima' ? '#4b2411' : '#7f2f10', 0); g.restore();
 }
+// rota que não encosta no chão, e a do Círculo: um arco de estrelas
+const SOLTA = new Set(['maritima', 'circulo']);
+function arcoDeEstrelas(g, r, z, x, y, u, S, mm) { const n = 2 ** z, q = r.q, passo = 17 * u * mm; let falta = 0, i0 = 0; const A = []; for (let i = 1; i < q.length; i++) { const ax = (q[i - 1][0] * n - x) * S, ay = (q[i - 1][1] * n - y) * S, bx = (q[i][0] * n - x) * S, by = (q[i][1] * n - y) * S, l = Math.hypot(bx - ax, by - ay); let t = falta; for (; t < l; t += passo) { i0++; const X = ax + (bx - ax) * t / l, Y = ay + (by - ay) * t / l; if (X > -12 * u && Y > -12 * u && X < S + 12 * u && Y < S + 12 * u) A.push([X, Y, i0 % 4 === 0]); } falta = t - l; }
+  g.save(); g.globalAlpha = .5; g.fillStyle = '#f3e6bd'; for (const [X, Y, e] of A) { g.beginPath(); g.arc(X, Y, (e ? 6.2 : 3.1) * u, 0, 7); g.fill(); } g.globalAlpha = .95; g.fillStyle = '#4d3f86'; for (const [X, Y, e] of A) { g.beginPath(); if (!e) g.arc(X, Y, 1.35 * u, 0, 7); else for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, d = (k & 1 ? 1.5 : 5) * u; k ? g.lineTo(X + Math.sin(a) * d, Y - Math.cos(a) * d) : g.moveTo(X, Y - d); } g.fill(); } g.restore(); }
 const LIGA = { reino: 'reinos', monstro: 'monstros', perigo: 'perigos' };
 
 // tela de pintura na memória comum: assim a placa de vídeo fica livre para animar o mapa
@@ -243,7 +251,7 @@ async function pintarMundo({ z, x, y, u, cam, perto }) {
   if (t && T.length) { const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S; g.save(); g.clip(caminho(V.f, k, ox, oy, true), 'evenodd'); for (const d of T) aguada(g, d, z, x, y, u, S, p3); for (const d of T) fronteira(g, d, z, x, y, u, S, p3); g.restore(); }
   for (const d of D) if (d.mar) fronteira(g, d, z, x, y, u, S, p3);
   const perto10 = p3 && z >= 10 && t, V1 = perto10 && await lerV(t), f1 = t && 1 << t.d, lago = perto10 && V1.k && caminho(V1.k, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), terra1 = perto10 && caminho(V1.f, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), agua = perto10 && ((X, Y) => (lago && g.isPointInPath(lago, X, Y, 'evenodd')) || (X > 0 && Y > 0 && X < S && Y < S && !g.isPointInPath(terra1, X, Y, 'evenodd')));
-  for (const r of Rt) if (perto10 && r.tipo !== 'maritima') { estrada(g, r, z, x, y, u, S, agua); if (cam.rios && V1.r1) { const fw = larguraDoRio(z); for (const c of cruzamentos(V1.r1, r, z, x, y, L * f1 / EXT, -(x - t.x * f1) * L, -(y - t.y * f1) * L, fw)) if (!agua(c[0] * u, c[1] * u)) ponte(g, c, z, u, r.tipo === 'trilha'); } } else rota(g, r, z, x, y, u, S, p3 ? { ...cam, lugares: z >= 10 ? 0 : cam.lugares, perto3: 1 } : cam);
+  for (const r of Rt) if (perto10 && !SOLTA.has(r.tipo)) { estrada(g, r, z, x, y, u, S, agua); if (cam.rios && V1.r1) { const fw = larguraDoRio(z); for (const c of cruzamentos(V1.r1, r, z, x, y, L * f1 / EXT, -(x - t.x * f1) * L, -(y - t.y * f1) * L, fw)) if (!agua(c[0] * u, c[1] * u)) ponte(g, c, z, u, r.tipo === 'trilha'); } } else rota(g, r, z, x, y, u, S, p3 ? { ...cam, lugares: z >= 10 ? 0 : cam.lugares, perto3: 1 } : cam);
   if (z >= 9 && cam.lugares) await assentar(g, z, x, y, u, S, perto, cam);
   return c;
 }
@@ -295,7 +303,7 @@ async function sombreado(z, x, y, cam) {
       cr *= 1 - fl * .235; cg *= 1 - fl * .165; cb *= 1 - fl * (.30 + .06 * fr[2]); cr *= 1 - br * .17; cg *= 1 - br * .07; cb *= 1 - br * .06;
       const roc = Math.max(al * .55, pe * .5); cr *= 1 - roc * .16; cg *= 1 - roc * .15; cb *= 1 - roc * .04;
       if (cam.relevo) { if (nl < 0) { const k = Math.min(1, -nl * 1.75) * .84; cr *= 1 - k * .56; cg *= 1 - k * .70; cb *= 1 - k * .80; } const v = nl > 0 ? Math.min(.62, nl * 1.75) : 0; B[o] = 255; B[o + 1] = 247; B[o + 2] = 218; B[o + 3] = v * 255; }
-      const nv = cam.relevo ? liso(0, 80, h - 2500 - (vn(X9 * .9, Y9 * .9, 53) - .5) * 620 - (vn(X9 * 3, Y9 * 3, 54) - .5) * 260 + (sy > 0 ? 120 : -120) * Math.min(1, inc)) * (1 - pe * .35) : 0;       // neve nos cumes
+      const nv = cam.relevo ? liso(0, 80, h - PF.neve - (vn(X9 * .9, Y9 * .9, 53) - .5) * 620 - (vn(X9 * 3, Y9 * 3, 54) - .5) * 260 + (sy > 0 ? 120 : -120) * Math.min(1, inc)) * (1 - pe * .35) : 0;       // neve nos cumes
       if (nv > .01) { const s = nl < 0 ? Math.max(.62, 1 + nl * .75) : 1; cr = cr * (1 - nv) + nv * s; cg = cg * (1 - nv) + nv * (s * .985); cb = cb * (1 - nv) + nv * Math.min(1, s * 1.05); B[o] = 253; B[o + 1] = 250; B[o + 2] = 242; B[o + 3] = Math.max(B[o + 3], nv * (nl < 0 ? .52 : .90) * 255); }
       A[o] = cr * 255; A[o + 1] = cg * 255; A[o + 2] = cb * 255; A[o + 3] = 255; } }
   return Promise.all([createImageBitmap(mul), createImageBitmap(luz)]);
@@ -341,22 +349,39 @@ async function pintarChao({ z, x, y, u, cam }) {
 
 // ---------- plantas, pedras e fumaça para a cena 3D: [x, y (0 a 1 no ladrilho), altura em m, figura, tamanho, subida, acaso]
 let FIG = null; const CEL = 14;
+// a vegetação do Mediterrâneo: pinheiro e abeto na serra, azinheira e oliveira brava na encosta, moita seca no resto; no Egito, tamareira só onde há água
+function matoGrego({ poe, som, r1, r2, r3, r4, X9, Y9, h, inc, q0, brejo, z, uso, X, Y, tp, lav }) {
+  const F = FIG, C = F.c.slice(0, 4), porte = .84 + r4 * .34, sul = Y9 > 105600; let bosque = false;                                    // y de z9 em px: abaixo da latitude 33 é Egito
+  if (uso) { const T = uso(X, Y); if (T) { if (T.tipo === 'bosque') bosque = r2 < .97; else if (uso.d > 2) return false; } }
+  if (sul) { if (brejo > .40 + (r3 - .5) * .2) { if (r2 < .55) poe(som(r1)(F.j), .72 + r4 * .2); else if (r2 > .93) poe(som(r1)(F.d), porte); return true; } if (q0 > 0 || bosque) { poe(r3 < .8 ? som(r1)(F.d) : som(r1)(F.y.slice(0, 1)), porte); return true; } if (z >= 10 && r3 > .985) poe(som(r1)(r2 < .5 ? F.p : F.a), .55 + r4 * .3); return true; }
+  if (q0 > (inc > .95 ? .16 : 0) && h < 1980 || bosque) { if (h > 1150) poe(som(r3)(F.n), 1.0 * porte); else if (h > 620) poe(r3 < .62 ? som(r1)(F.n) : r3 < .82 ? som(r1)(F.m) : som(r1)(F.f), porte); else poe(r3 < .34 ? som(r1)(F.m) : r3 < .42 ? som(r1)(C) : r3 < .58 ? F.y[0] : som(r1)(F.f), porte * .95); return true; }
+  if (h > 1980) { if (r3 < .12) poe(som(r1)(F.p), .5 + r4 * .4); return true; }
+  if (brejo > .5 + (r3 - .5) * .2) { if (r2 < .6) poe(som(r1)(F.j), .72 + r4 * .2); return true; }
+  if (lav && lav(X, Y)?.campo && inc < .075) return false;
+  const tufo = vn(X9 / 7, Y9 / 6, 19), brava = vn(X9 / 21, Y9 / 18, 27) * .7 + vn(X9 / 6, Y9 / 5, 28) * .3;
+  if (h > 900 && inc > .16 && brava > .56 && r3 < .5) { poe(som(r1)(F.n), .8 + r4 * .3); return true; }
+  if (brava > .62 && r3 < .34 && inc < .7) { poe(r1 < .6 ? F.y[0] : r1 < .86 ? som(r2)(F.f) : som(r2)(C), .72 + r4 * .2); return true; }
+  if (r3 < .10 + .30 * tufo) poe(som(r1)(F.a), .5 + r4 * .32); else if (z >= 10 && (inc > .5 ? r3 < .62 && r3 > .5 : r3 > .955)) poe(som(r1)(F.p), .42 + r4 * .4);
+  else if (z >= 10 && r3 > .90) poe(som(r2)(h < 700 && tufo > .5 ? F.l : F.g), .58 + r4 * .24); else if (r3 > .885 && r3 < .892) poe(som(r2)(C), .86);
+  return true; }
 async function semear({ z, x, y, cam }) {
-  FIG ||= (await json(R.base + 'assets/arvores.json')).q; const O = [], t = achar('v', z, x, y); if (!t) return { v: new Float32Array(0) };
+  FIG ||= (await json(R.base + desenho('arvores.json'))).q; const O = [], t = achar('v', z, x, y); if (!t) return { v: new Float32Array(0) };
   const [V, eco, q] = await Promise.all([lerV(t), ecoAmostra(z, x, y), relevoFino(z, x, y)]); if (!q) return { v: new Float32Array(0) }; const alt = altDe(q), n = 256, m = new OffscreenCanvas(n, n), g = m.getContext('2d', { willReadFrequently: true }), f = 1 << t.d, k = n * f / EXT, ox = -(x - t.x * f) * n, oy = -(y - t.y * f) * n, u = n / L;
   const tam = 22 * 1.22 ** (z - 9 + .3), px = v => v * u;        // tamanho da árvore em px quando este nível entra em cena
   g.fillStyle = '#fff'; g.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); g.fillStyle = g.strokeStyle = '#000'; g.lineJoin = g.lineCap = 'round'; g.lineWidth = px(tam * .5); g.stroke(caminho(V.c || [], k, ox, oy, false));
   if (cam.rios) { const r = z >= 10 && V.r1 ? V.r1 : V.r || [], fw = z >= 10 && V.r1 ? larguraDoRio(z) : 1; g.fill(fitas(r, k, ox, oy, u, fw, -px(tam * .42), 1.6 * u, { gx: x * L, gy: y * L, a: 0, t: 0 })); if (V.k) { const l = caminho(V.k, k, ox, oy, true); g.fill(l, 'evenodd'); g.lineWidth = px(tam * .6); g.stroke(l); } }
-  if (cam.rotas) for (const r of MUNDO.rotas) if (r.tipo !== 'maritima' && naVista(r, z, x, y)) { g.lineWidth = px(tam * .62); g.stroke(tracoMundo(r, z, x, y, n, false)); }
+  if (cam.rotas) for (const r of MUNDO.rotas) if (!SOLTA.has(r.tipo) && naVista(r, z, x, y)) { g.lineWidth = px(tam * .62); g.stroke(tracoMundo(r, z, x, y, n, false)); }
   if (cam.lugares) for (const l of MUNDO.lugares) { if (l.pl) { if (!naVista(l.pl, z, x, y)) continue; const e = l.pl.e * 2 ** z * n, a = (l.pl.q[0] * 2 ** z - x) * n, b = (l.pl.q[1] * 2 ** z - y) * n; g.beginPath(); l.pl.P.forEach((p, i) => i ? g.lineTo(a + p[0] * e, b + p[1] * e) : g.moveTo(a + p[0] * e, b + p[1] * e)); g.closePath(); g.fill(); g.lineWidth = Math.max(px(tam * .5), e * l.pl.alcance * .5); g.stroke(); continue; } const X = (l.q[0] * 2 ** z - x) * n, Y = (l.q[1] * 2 ** z - y) * n, r = px(tam * l.raio); if (X > -r && Y > -r && X < n + r && Y < n + r) { g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); } }
   for (const v of V.v || []) { g.beginPath(); g.arc((v[0] * f / EXT - (x - t.x * f)) * n, (v[1] * f / EXT - (y - t.y * f)) * n, px((v[2] === 3 ? 15 : 11) * 2 ** (z - 10)), 0, 7); g.fill(); }
   const D = g.getImageData(0, 0, n, n).data, livre = (X, Y) => D[((Y * u | 0) * n + (X * u | 0)) * 4] > 127, e9 = 2 ** (9 - z), gx = x * L, gy = y * L, som = r => l => l[Math.floor(r * l.length) % l.length], cm = 40075016.7 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z;
+  const grego = PF.estilo === 'grego' && cam.florestas && cam.campos;
   const uso = cam.terras && usoDaTerra(z, x, y), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true), A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b]);
   for (let j = Math.ceil((gy - CEL) / CEL); j <= (gy + L + CEL) / CEL; j++) for (let i = Math.ceil((gx - CEL) / CEL); i <= (gx + L + CEL) / CEL; i++) {
     if (z > 8 && !(i & 1) && !(j & 1)) continue;                          // já plantado no nível de cima
     const r1 = h2(i, j, 101 + z), r2 = h2(i, j, 202 + z), r3 = h2(i, j, 303 + z), r4 = h2(i, j, 404 + z), X = (i + (r1 - .5) * .84) * CEL - gx, Y = (j + (r2 - .5) * .84) * CEL - gy; if (X < 0 || Y < 0 || X >= L || Y >= L || !livre(X, Y)) continue;
     const e = eco(X, Y), brejo = e[2], tp = e[1], X9 = (gx + X) * e9, Y9 = (gy + Y) * e9, q0 = mata(e[0], X9, Y9), a = X / L, b = Y / L, h = alt(a, b), d = .012, inc = Math.hypot(alt(Math.min(1, a + d), b) - alt(Math.max(0, a - d), b), alt(a, Math.min(1, b + d)) - alt(a, Math.max(0, b - d))) / (2 * d * cm), S = som(r3); if (h < .5) continue;
     const poe = (fig, tm, sb = 0) => ARV.has(fig) ? A.push([h2(i, j, 505 + z), a, b, h, fig, tm, sb, r4]) : O.push(a, b, h, fig, tm, sb, r4);
+    if (grego) { if (matoGrego({ poe, som, r1, r2, r3, r4, X9, Y9, h, inc, q0, brejo, z, uso, X, Y, tp, lav })) continue; }
     let bosque = false; if (uso) { const T = uso(X, Y); if (T) { if (T.tipo === 'bosque') bosque = r2 < .97; else { const dd = uso.d; if (dd > 2) { plantarUso(T, dd, { z, r1, r2, r3, r4, X9, Y9, h, som, F: FIG, poe: (fig, tm) => O.push(a, b, h, fig, tm, 0, r4) }); continue; } } } }
     if (cam.florestas && h < 2550 && (bosque || q0 > (inc > .95 ? .16 : 0))) {
       const porte = .84 + r4 * .36, man = vn(X9 / 26, Y9 / 22, 9), rub = vn(X9 / 34, Y9 / 30, 15);
@@ -387,7 +412,9 @@ function cruzamentos(rios, r, z, x, y, k, ox, oy, fw) {
   if (!G.size) return O; for (let i = 1; i < r.q.length; i++) { const ax = (r.q[i - 1][0] * n - x) * L, ay = (r.q[i - 1][1] * n - y) * L, bx = (r.q[i][0] * n - x) * L, by = (r.q[i][1] * n - y) * L; if (Math.max(ax, bx) < -F || Math.max(ay, by) < -F || Math.min(ax, bx) > L + F || Math.min(ay, by) > L + F) continue; const l = Math.hypot(bx - ax, by - ay), m = Math.max(1, Math.ceil(l / 5)), vistos = new Set();
     for (let j = 0; j <= m; j++) { const cX = Math.floor((ax + (bx - ax) * j / m) / cel), cY = Math.floor((ay + (by - ay) * j / m) / cel); for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) for (const e of G.get(`${cX + p}_${cY + q}`) || []) { if (vistos.has(e)) continue; vistos.add(e); const [x1, y1, x2, y2, w] = e, den = (bx - ax) * (y2 - y1) - (by - ay) * (x2 - x1); if (Math.abs(den) < 1e-6) continue; const t = ((x1 - ax) * (y2 - y1) - (y1 - ay) * (x2 - x1)) / den, v = ((x1 - ax) * (by - ay) - (y1 - ay) * (bx - ax)) / den; if (t < 0 || t > 1 || v < 0 || v > 1) continue; const X = ax + (bx - ax) * t, Y = ay + (by - ay) * t, sen = Math.abs(den) / (l * Math.hypot(x2 - x1, y2 - y1) || 1); if (O.some(o => Math.hypot(o[0] - X, o[1] - Y) < 14 * noMundo(z) + 6)) continue; O.push([X, Y, Math.atan2(by - ay, bx - ax), w / Math.max(.45, sen)]); } } }
   return O; }
-function ponte(g, [X, Y, rumo, larg], z, u, tri) { const m = noMundo(z), c = (larg * 1.25 + 5 * m) * u, w = (tri ? 3.6 : 7) * m * u, t = Math.max(.8, 1.15 * m) * u; g.save(); g.translate(X * u, Y * u); g.rotate(rumo); g.fillStyle = 'rgba(44,26,12,.35)'; g.fillRect(-c / 2, -w / 2 + 1.4 * m * u, c, w); g.fillStyle = '#b07a45'; g.fillRect(-c / 2, -w / 2, c, w); g.strokeStyle = 'rgba(74,42,18,.7)'; g.lineWidth = Math.max(.5, .5 * m) * u; g.beginPath(); for (let i = -c / 2 + 2 * m * u; i < c / 2; i += Math.max(2, 2.3 * m) * u) { g.moveTo(i, -w / 2); g.lineTo(i, w / 2); } g.stroke(); for (const e of [-1, 1]) { g.strokeStyle = '#3a1a0c'; g.lineWidth = t * 1.9; g.lineCap = 'round'; g.beginPath(); g.moveTo(-c / 2, e * w / 2); g.lineTo(c / 2, e * w / 2); g.stroke(); g.strokeStyle = '#b4452a'; g.lineWidth = t; g.stroke(); g.fillStyle = '#7c2a14'; for (const p of [-c / 2, 0, c / 2]) { g.beginPath(); g.arc(p, e * w / 2, t * 1.05, 0, 7); g.fill(); } } g.restore(); }
+function ponte(g, [X, Y, rumo, larg], z, u, tri) { const m = noMundo(z), c = (larg * 1.25 + 5 * m) * u, w = (tri ? 3.6 : 7) * m * u, t = Math.max(.8, 1.15 * m) * u; if (PF.estilo === 'grego') return pontePedra(g, X * u, Y * u, rumo, c, w, t, m, u); g.save(); g.translate(X * u, Y * u); g.rotate(rumo); g.fillStyle = 'rgba(44,26,12,.35)'; g.fillRect(-c / 2, -w / 2 + 1.4 * m * u, c, w); g.fillStyle = '#b07a45'; g.fillRect(-c / 2, -w / 2, c, w); g.strokeStyle = 'rgba(74,42,18,.7)'; g.lineWidth = Math.max(.5, .5 * m) * u; g.beginPath(); for (let i = -c / 2 + 2 * m * u; i < c / 2; i += Math.max(2, 2.3 * m) * u) { g.moveTo(i, -w / 2); g.lineTo(i, w / 2); } g.stroke(); for (const e of [-1, 1]) { g.strokeStyle = '#3a1a0c'; g.lineWidth = t * 1.9; g.lineCap = 'round'; g.beginPath(); g.moveTo(-c / 2, e * w / 2); g.lineTo(c / 2, e * w / 2); g.stroke(); g.strokeStyle = '#b4452a'; g.lineWidth = t; g.stroke(); g.fillStyle = '#7c2a14'; for (const p of [-c / 2, 0, c / 2]) { g.beginPath(); g.arc(p, e * w / 2, t * 1.05, 0, 7); g.fill(); } } g.restore(); }
+// ponte de pedra: tabuleiro claro de lajes, parapeito grosso e a sombra do arco na água
+function pontePedra(g, x, y, rumo, c, w, t, m, u) { g.save(); g.translate(x, y); g.rotate(rumo); g.fillStyle = 'rgba(44,26,12,.38)'; g.fillRect(-c / 2, -w / 2 + 1.7 * m * u, c, w); g.fillStyle = '#d3c39e'; g.fillRect(-c / 2, -w / 2, c, w); g.strokeStyle = 'rgba(92,66,38,.5)'; g.lineWidth = Math.max(.4, .42 * m) * u; g.beginPath(); const p = Math.max(2.6, 3.1 * m) * u; for (let i = -c / 2 + p, k = 0; i < c / 2; i += p, k++) { g.moveTo(i, -w / 2); g.lineTo(i, w / 2); g.moveTo(i - p, k % 2 ? -w / 6 : w / 6); g.lineTo(i, k % 2 ? -w / 6 : w / 6); } g.stroke(); g.lineCap = 'butt'; for (const e of [-1, 1]) for (const [cor, l] of [['#3f2a18', t * 2.2], ['#a8977a', t * 1.2]]) { g.strokeStyle = cor; g.lineWidth = l; g.beginPath(); g.moveTo(-c / 2 - (l > t * 2 ? t * .5 : 0), e * w / 2); g.lineTo(c / 2 + (l > t * 2 ? t * .5 : 0), e * w / 2); g.stroke(); } g.restore(); }
 // onde há água, para casas, torres e navios: 0 terra, 1 mar ou lago, 2 rio
 async function molhado({ z, x, y }) { const n = 256, O = new Uint8Array(n * n), t = achar('v', z, x, y); if (!t) return O.fill(1); const V = await lerV(t), f = 1 << t.d, k = n * f / EXT, ox = -(x - t.x * f) * n, oy = -(y - t.y * f) * n, c = new OffscreenCanvas(n, n), g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f00'; g.fillRect(0, 0, n, n); g.fillStyle = '#000'; g.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); g.fillStyle = '#0f0'; if (V.r1) g.fill(fitas(V.r1, k, ox, oy, .5, 1.1, -5, .8, { gx: 0, gy: 0, a: 0, t: 0 })); g.fillStyle = '#f00'; if (V.k) g.fill(caminho(V.k, k, ox, oy, true), 'evenodd'); const D = g.getImageData(0, 0, n, n).data; for (let i = 0; i < O.length; i++) O[i] = D[i * 4] > 127 ? 1 : D[i * 4 + 1] > 127 ? 2 : 0; return O; }
 
@@ -488,10 +515,10 @@ async function ambiente(l) {
     g.save(); g.beginPath(); g.rect((x / 1024 - X0 + H) * q, (y / 1024 - Y0 + H) * q, q / 1024 + .5, q / 1024 + .5); g.clip(); g.fillStyle = '#000'; g.fill(caminho(V.f, k, ox, oy, true), 'evenodd'); g.fillStyle = '#0f0'; g.fill(fitas(V.r1 || V.r || [], k, ox, oy, u, 2.3, -2.2 * u, 0, { gx: 0, gy: 0, a: 0, t: 0 })); g.fillStyle = '#f00'; if (V.k) g.fill(caminho(V.k, k, ox, oy, true), 'evenodd'); g.restore(); }
   const D = g.getImageData(0, 0, N, N).data, onde = (x, y) => { const i = (x * e + H) * q | 0, j = (y * e + H) * q | 0; if (i < 0 || j < 0 || i >= N || j >= N) return 0; const o = (j * N + i) * 4; return D[o] > 127 ? 1 : D[o + 1] > 127 ? 2 : 0; };
   const alt = (x, y) => { const X = (X0 + x * e) * 1024, Y = (Y0 + y * e) * 1024, t = A.get(Math.floor(X) + '_' + Math.floor(Y)); if (!t) return 0; const a = (X % 1) * 256 + 1.5, b = (Y % 1) * 256 + 1.5, i = a | 0, j = b | 0, u = a - i, v = b - j, o = j * 260 + i, h = t.H; return Math.max(0, (h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + 260] * (1 - u) + h[o + 261] * u) * v); };
-  const B = l.pl.cx, estradas = MUNDO.rotas.filter(r => r.tipo !== 'maritima' && r.cx[0] < B[2] && r.cx[2] > B[0] && r.cx[1] < B[3] && r.cx[3] > B[1]).map(r => ({ t: r.tipo, pts: r.q.map(p => [(p[0] - X0) / e, (p[1] - Y0) / e]) }));
+  const B = l.pl.cx, estradas = MUNDO.rotas.filter(r => !SOLTA.has(r.tipo) && r.cx[0] < B[2] && r.cx[2] > B[0] && r.cx[1] < B[3] && r.cx[3] > B[1]).map(r => ({ t: r.tipo, pts: r.q.map(p => [(p[0] - X0) / e, (p[1] - Y0) / e]) }));
   return { agua: onde, alt, estradas };
 }
-const rotasPerto = l => MUNDO.rotas.filter(r => r.tipo !== 'maritima' && r.cx[0] < l.pl.cx[2] && r.cx[2] > l.pl.cx[0] && r.cx[1] < l.pl.cx[3] && r.cx[3] > l.pl.cx[1]).map(r => cifra(r.tipo + r.pts.join())).join('');
+const rotasPerto = l => MUNDO.rotas.filter(r => !SOLTA.has(r.tipo) && r.cx[0] < l.pl.cx[2] && r.cx[2] > l.pl.cx[0] && r.cx[1] < l.pl.cx[3] && r.cx[3] > l.pl.cx[1]).map(r => cifra(r.tipo + r.pts.join())).join('');
 const planta = l => lembrar(`planta/${l.pl.chave}/${rotasPerto(l)}/${MUNDO.minas}`, async () => { const env = await ambiente(l), c = l.cid, ds = c.distritos?.map(d => { const q = merc(d.p); return { ...d, x: (q[0] - l.pl.q[0]) / l.pl.e, y: (q[1] - l.pl.q[1]) / l.pl.e }; }); const S = cidadeDe.gerar({ ...c, P: l.pl.P, F: l.pl.F, distritos: ds }, env); S.alt = env.alt; return S; });
 // desenha no ladrilho as cidades que passam por ele
 async function assentar(g, z, x, y, u, S, em3d, cam) {
@@ -502,8 +529,8 @@ async function assentar(g, z, x, y, u, S, em3d, cam) {
 const larguraDoRio = z => z < 10 ? 1 : z < 12 ? [.66, 1.2][z - 10] : 2.3 * 2 ** (z - 12);
 // a mesma planta, para a cena 3D: construções, árvores e os distritos com os seus nomes
 async function erigir(m) {
-  const l = MUNDO.lugares.find(l => l.id === m.lugar); if (!l?.pl) return null; const p = await planta(l), e = l.pl.e, F = l.pl.F; FIG ||= (await json(R.base + 'assets/arvores.json')).q; const O = new Float32Array(p.predios.length * 14); p.predios.forEach((b, i) => { const [x, y, an, w, d] = b, c = Math.cos(an), s = Math.sin(an); let h = 1e9; for (const [q, r] of [[0, 0], [-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) h = Math.min(h, p.alt(x + q * w * c - r * d * s, y + q * w * s + r * d * c)); O.set([x, y, h, ...b.slice(2)], i * 14); });
-  const V = [], fig = [FIG.f, FIG.c, FIG.c, FIG.m]; for (const [x, y, t, k] of p.arvores) { const f = fig[k] || FIG.f, a = h2(Math.round(x * 3), Math.round(y * 3), 77); V.push(x * e, y * e, p.alt(x, y), f[Math.floor(a * f.length) % f.length], t, 0, a); } for (const [x, y, t] of p.barcos) V.push(x * e, y * e, 0, FIG.N[0], t * .62, 0, .3);
+  const l = MUNDO.lugares.find(l => l.id === m.lugar); if (!l?.pl) return null; const p = await planta(l), e = l.pl.e, F = l.pl.F; FIG ||= (await json(R.base + desenho('arvores.json'))).q; const O = new Float32Array(p.predios.length * 14); p.predios.forEach((b, i) => { const [x, y, an, w, d] = b, c = Math.cos(an), s = Math.sin(an); let h = 1e9; for (const [q, r] of [[0, 0], [-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) h = Math.min(h, p.alt(x + q * w * c - r * d * s, y + q * w * s + r * d * c)); O.set([x, y, h, ...b.slice(2)], i * 14); });
+  const V = [], fig = PF.estilo === 'grego' ? [FIG.f, FIG.c.slice(0, 4), FIG.c.slice(0, 4), FIG.m, FIG.y.slice(0, 1), FIG.d] : [FIG.f, FIG.c, FIG.c, FIG.m]; for (const [x, y, t, k] of p.arvores) { const f = fig[k] || FIG.f, a = h2(Math.round(x * 3), Math.round(y * 3), 77); V.push(x * e, y * e, p.alt(x, y), f[Math.floor(a * f.length) % f.length], t, 0, a); } for (const [x, y, t] of p.barcos) V.push(x * e, y * e, 0, FIG.N[0], t * .62, 0, .3);
   const geo = ([x, y]) => { const X = l.pl.q[0] + x * e, Y = l.pl.q[1] + y * e; return [X * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI]; };
   return { v: O, a: new Float32Array(V), q: l.pl.q, e, F, alcance: l.pl.alcance, gente: p.gente, contorno: l.pl.P.map(geo), distritos: p.distritos.map(d => ({ i: d.i, id: d.id, uso: d.uso, nome: d.nome, padrao: d.padrao, p: geo([d.x, d.y]), c: geo(d.c), pts: d.pts.map(geo) })) };
 }
@@ -519,7 +546,7 @@ async function folhaDaCidade(m) {
 const nitidezFolha = 1.5;
 // ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
 const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 4, mundo: 4 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
-let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open('minhacampanha-tinta-' + TINTA_V); for (const k of await caches.keys()) if (k.startsWith('minhacampanha-tinta-') && k !== 'minhacampanha-tinta-' + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
+let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open(PF.gaveta + TINTA_V); for (const k of await caches.keys()) if (k.startsWith(PF.gaveta) && k !== PF.gaveta + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
 const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
 function etiqueta({ modo, z, x, y, u, cam, perto }) {
@@ -532,7 +559,7 @@ const pend = []; let folga = false;
 async function ladrilho(m, seco) {
   const e = etiqueta(m), G = await abrirGaveta(), url = 'https://gaveta/' + e.nome;
   if (G) { const r = await G.match(url).catch(() => null); if (r) return seco ? null : semEspera(await r.blob()); }
-  if (e.padrao && !m.cru && R.I.v[m.z]?.has(m.x + '_' + m.y)) { try { const r = await fetch(`${R.base}data/tinta/${m.z}/${m.x}_${m.y}.webp`); if (r.ok) { const b = await r.blob(); G?.put(url, new Response(b)).catch(() => {}); return seco ? null : semEspera(b); } } catch { /* pinta aqui mesmo */ } }
+  if (e.padrao && !m.cru && R.I.v[m.z]?.has(m.x + '_' + m.y)) { try { const r = await fetch(`${R.dados}tinta/${m.z}/${m.x}_${m.y}.webp`); if (r.ok) { const b = await r.blob(); G?.put(url, new Response(b)).catch(() => {}); return seco ? null : semEspera(b); } } catch { /* pinta aqui mesmo */ } }
   const c = await (m.modo === 'chao' ? pintarChao : m.modo === 'mundo' ? pintarMundo : pintar)(m);
   if (c.width < 9 || !G || m.cru) return seco ? null : c.transferToImageBitmap();
   const bm = seco ? null : await createImageBitmap(c); pend.push([url, c]); if (pend.length > 24) pend.shift(); if (folga) arquivar(); return bm;
@@ -542,7 +569,7 @@ async function varrer() { const G = await abrirGaveta(); if (!G) return; const k
 
 let pronto = null;
 onmessage = async ({ data: m }) => {
-  if (m.tipo === 'iniciar') { pronto = iniciar(m.base); pronto.catch(e => postMessage({ erro: String(e) })); return; }
+  if (m.tipo === 'iniciar') { if (m.perfil) PF = m.perfil; pronto = iniciar(m.base); pronto.catch(e => postMessage({ erro: String(e) })); return; }
   if (m.tipo === 'mundo') { prepararMundo(m); return; }
   if (m.tipo === 'folga') { folga = m.sim; if (folga) arquivar(); return; }
   if (m.tipo === 'varrer') { varrer(); return; }
