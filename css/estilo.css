@@ -302,6 +302,8 @@ body:not([data-modo=mapa]) #mapa{visibility:hidden}
 .carta .dentro:has(.diz)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:linear-gradient(rgba(247,235,200,0),#f7ebc8);pointer-events:none}
 .carta .diz{padding:0 13px 9px;overflow:hidden;line-height:1.28;color:#4a2d17;min-height:0;flex:0 1 auto}
 .carta .capa~.diz{max-height:62px}
+/* carta alta mostra a imagem; carta baixa, só o rosto na linha do nome */
+.carta.baixa .capa{display:none}.carta.baixa .capa~.diz{max-height:none}.carta:not(.baixa) .capa~.cab .fig.cara{display:none}
 .carta .abre{position:absolute;right:5px;top:9px;width:28px;height:28px;display:grid;place-items:center;opacity:0;border-radius:50%;background:#f7ebc8;border:1.3px solid var(--tinta)}.carta .abre svg{width:15px;height:15px}
 .carta:hover .abre,.carta.sel .abre{opacity:1}.carta .abre:hover{opacity:1;color:var(--ferrugem)}
 .carta.imagem .dentro{background:#1d0f06}.carta.imagem img{width:100%;height:100%;object-fit:cover;display:block}
@@ -361,6 +363,7 @@ body:not([data-modo=mapa]) #mapa{visibility:hidden}
 .miudas img{width:100%;height:100%;object-fit:cover;display:block}
 img.falta{min-height:60px;background:var(--papel2);color:var(--tinta2);font-size:14.5px}
 .retrato img{width:100%;height:100%;object-fit:cover}
+img.alta{object-position:50% 12%}.gravura.alta{max-height:390px}
 .bt svg{width:19px;height:19px}
 .painel.solta{outline:3px dashed var(--ferrugem);outline-offset:-8px}
 #luz{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;padding:26px;background:rgba(34,19,8,.86)}

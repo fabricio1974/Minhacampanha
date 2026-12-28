@@ -62,6 +62,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `assets/` | Papel, símbolos, letras e as figuras do 3D (`arvores.webp`) |
 | `ferramentas/` | Programas em Python e C que geraram `data/` e `assets/` |
 | `docs/pesquisa.md` | A pesquisa que guiou o site |
+| `docs/imagens.md` | De onde veio cada imagem do mundo de exemplo e o que ainda falta |
 
 ## Créditos
 
@@ -69,6 +70,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 - Costa: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Aterros e portos modernos foram retirados.
 - Montanhas, matas e navios do mapa de longe: [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0.
 - Símbolos dos lugares, árvores, casas, castelos, bichos, rostos, vinhetas e a mesa de madeira: desenhados para este mapa (`ferramentas/arvores3d.py`, `simbolos2d.py`, `vinhetas.py`, `mesa.py`).
+- Personagens e parte dos lugares do mundo de exemplo: ilustrações do acervo do Fabrício, de outros artistas, com os direitos deles. A lista está em `docs/imagens.md`. As outras imagens dos lugares são fotos do próprio mapa.
 - Papel: [ambientCG](https://ambientcg.com), CC0.
 - Letras: Cartografa (Uncial Antiqua modificada, com k, P, t e g redesenhados) e Alegreya, licença OFL.
 - Mapa: [MapLibre GL JS](https://maplibre.org), BSD.

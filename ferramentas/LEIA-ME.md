@@ -19,3 +19,4 @@ Os programas ficaram como foram usados, com caminhos fixos em `/home/claude/work
 `tudo.sh` roda os passos 4 a 6. `medidor.py` confere se todo afluente encosta no rio maior.
 
 Python: numpy, scipy, opencv, shapely, scikit-image, mercantile, pyogrio, cairocffi, Pillow, fonttools.
+- `acervo.py`: recorta e leva ao mundo de exemplo as imagens escolhidas do acervo (lê os originais de `drive/`, que não ficam aqui).
