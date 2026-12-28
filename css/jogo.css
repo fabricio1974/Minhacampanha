@@ -114,5 +114,5 @@ body[data-modo=bestas] .busca{display:none}.mesa-topo .modos button{display:inli
 /* celular em pé: os botões numa linha, a busca e o dia embaixo */
 @media (max-width:559px){html:not([data-perfil=icaro]) .topo-dir{flex-wrap:wrap;justify-content:space-between;gap:6px 2px}html:not([data-perfil=icaro]) .topo-dir .redondo{width:39px;height:39px}html:not([data-perfil=icaro]) .topo-dir .busca{order:9;flex:1 0 100%}html:not([data-perfil=icaro]) .folha-menu:not(#p-perfis){top:200px;max-height:calc(100dvh - 212px)}
   html:not([data-perfil=icaro]) body:not([data-modo=mapa]) .topo-dir .busca{display:none}.fita-tempo{top:200px}.membro-ficha .nums{display:flex;gap:8px}.passa .bt{font-size:15.5px}.vitais{gap:4px}.vital b,.vital .rola{font-size:18px}.atributos b{font-size:16px}.atributos i{font-size:12.5px}}
-@media (max-height:520px) and (min-width:560px){.fita-tempo{top:auto;bottom:12px;left:96px}.bestas-corpo{inset:56px 8px 8px}#bestas .mesa-topo{top:8px;right:auto;width:auto;max-width:48vw}#bestas .bestas-corpo{top:56px}}
+@media (max-height:520px) and (min-width:560px){.fita-tempo{top:98px;bottom:auto;left:8px}.bestas-corpo{inset:56px 8px 8px}#bestas .mesa-topo{top:8px;right:auto;width:auto;max-width:48vw}#bestas .bestas-corpo{top:56px}}
 .mostra{justify-items:center}.marco.grupo.longe .caras{display:none}.marco.grupo.longe svg{width:28px;height:28px;margin:0}

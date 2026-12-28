@@ -3,8 +3,11 @@ import { P, deDados } from './perfil.js';
 export const base = new URL('../', import.meta.url).href, dpr = window.devicePixelRatio || 1;
 export const nitidez = 1.5;                                 // a mesma em toda parte, para os ladrilhos guardados servirem sempre
 export const cam = {};                                    // camadas ligadas
-const nucleos = navigator.hardwareConcurrency || 4, nTrab = nucleos <= 4 ? 2 : nucleos < 8 ? 3 : nucleos < 12 ? 4 : 5, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
-const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; w.postMessage({ tipo: 'iniciar', base, perfil: { raiz: deDados, gaveta: P.gaveta, neve: P.neve, arvores: P.desenhos.includes('arvores'), estilo: P.estilo } });
+const nucleos = navigator.hardwareConcurrency || 4, celular = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700, aperto = celular && (navigator.deviceMemory || 4) <= 4;      // celular tem muitos núcleos e pouca memória: menos trabalhadores, com menos coisa guardada
+const nTrab = celular ? (aperto ? 2 : 3) : nucleos <= 4 ? 2 : nucleos < 8 ? 3 : nucleos < 12 ? 4 : 5, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
+// o que todos usam é baixado uma vez só, aqui, e entregue a cada um
+const comuns = Promise.all([...['glifos.webp', 'glifos.json', 'papel-terra.webp', 'papel-mar.webp', 'grao.webp'].map(f => base + 'assets/' + f), ...['indice.json', 'mar.webp', 'mar.json'].map(f => base + deDados + 'data/' + f)].map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b]).catch(() => null))).then(l => Object.fromEntries(l.filter(e => e?.[1])));
+const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; const manda = w.postMessage.bind(w), antes = []; w.postMessage = m => antes.push(m); comuns.then(comuns => { manda({ tipo: 'iniciar', base, comuns, teto: aperto ? 20e6 : celular ? 28e6 : 42e6, perfil: { raiz: deDados, gaveta: P.gaveta, neve: P.neve, arvores: P.desenhos.includes('arvores'), estilo: P.estilo, prontos: !P.jogador } }); w.postMessage = manda; antes.forEach(m => manda(m)); });
   w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
 // poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
 const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); if (!ent) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
@@ -37,7 +40,7 @@ export function protocolos(ml) {
 /* ---------- altitude ---------- */
 export const merc = ([lo, la]) => { const s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 export const geo = (X, Y) => [X * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI];
-const indice = fetch(base + deDados + 'data/indice.json').then(r => r.json()).then(i => Object.fromEntries(Object.entries(i.d).map(([z, s]) => [z, new Set(s.split(' '))])));
+const indice = (async () => { const u = base + deDados + 'data/indice.json'; const c = await comuns; return c[u] ? JSON.parse(await c[u].text()) : (await fetch(u)).json(); })().then(i => Object.fromEntries(Object.entries(i.d).map(([z, s]) => [z, new Set(s.split(' '))])));
 export const esquecerAltura = () => { prontos.clear(); pedidos.clear(); };
 const prontos = new Map(), pedidos = new Map();           // ladrilhos de altitude na memória
 function guardar(k, h) { prontos.delete(k); prontos.set(k, h); if (prontos.size > 160) prontos.delete(prontos.keys().next().value); }

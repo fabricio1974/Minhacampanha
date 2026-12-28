@@ -5,7 +5,9 @@ import { BIOMAS } from './tipos.js';
 export const MESES = ['Neve Funda', 'Gelo Fino', 'Degelo', 'Broto', 'Flor', 'Chuva Mansa', 'Sol Alto', 'Cigarra', 'Espiga', 'Folha Rubra', 'Vento Frio', 'Noite Longa'], SEMANA = ['da Forja', 'do Rio', 'do Campo', 'da Feira', 'da Vela', 'do Vento', 'do Descanso'];
 export const ESTACOES = { inverno: 'Inverno', primavera: 'Primavera', verao: 'Verão', outono: 'Outono' }, LUAS = ['Lua nova', 'Lua crescente', 'Quarto crescente', 'Quase cheia', 'Lua cheia', 'Lua minguante', 'Quarto minguante', 'Fim da lua'];
 const ANO = 360;
-export const tempo = () => D.mundo.tempo ||= { d: 3000 * ANO + 6 * 30 + 2, h: 9, s: Math.floor(Math.random() * 1e6) + 1 };
+export const tempo = () => D.mundo.tempo ||= comeco();
+// uma campanha nova começa num dia de céu limpo
+function comeco() { const T = D.mundo.tempo = { d: 3000 * ANO + 6 * 30 + 2, h: 9, s: Math.floor(Math.random() * 1e6) + 1 }, p = D.mundo.grupo?.p || [138.4, 36.2]; for (let i = 0; i < 60 && clima(p).tipo !== 'limpo'; i++) T.s++; return T; }
 export const temTempo = () => !!D.mundo.tempo;
 export const nomes = () => D.mundo.tempo?.meses || MESES, dias = () => D.mundo.tempo?.semana || SEMANA;
 export const partes = (d = tempo().d) => { const a = Math.floor(d / ANO), r = d - a * ANO; return { ano: a, doAno: r, mes: Math.floor(r / 30), dia: r % 30 + 1, semana: ((d % 7) + 7) % 7 }; };

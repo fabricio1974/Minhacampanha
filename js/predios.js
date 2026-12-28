@@ -11,6 +11,7 @@ float traco(float d, float l, float px){ return 1.-smoothstep(l, l+px, d); }
 `;
 const VS = CAB + `
 layout(location=0) in vec4 q; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; layout(location=4) in vec2 d;
+uniform float G;                                                      // G: o quanto a obra engrossa para não sumir de longe
 uniform mat4 M; uniform vec4 E; uniform vec2 F;           // E: exagero do relevo, metros por passo na vertical, afundamento, distância do centro
 out vec4 uv; out float nev; out float luz; flat out ivec3 tipo; flat out float ac; out float alto;
 void main(){
@@ -20,7 +21,7 @@ void main(){
   vec3 v; float fino = fo==1 ? .70+.16*c.w : fo==9 ? .90 : 1., baixo = 0.;
   if (q.z<.5) { v=vec3(q.x*w,q.y*p, z0>0.?z0-.2:z0-E.z); if (fo==7||fo==11) { v.z=0.; baixo=d.x; } } else if (q.z<1.5) v=vec3(q.x*w*fino,q.y*p*fino,z0+hp); else if (q.z<2.5) v=vec3(q.x*(w+2.*be)*fino,q.y*(p+2.*be)*fino,z0+hp-cai); else v=vec3(sign(q.x)*rx*fino,0.,z0+hp+ht);
   if (fo==7 && q.z>.5) v.z=hp+ht*0.; if (fo==1) { v.x += (c.w-.5)*.16*max(0.,v.z); v.y += (fract(c.w*7.)-.5)*.12*max(0.,v.z); }
-  float cs=cos(a.w), sn=sin(a.w); vec2 r=vec2(v.x*cs-v.y*sn, v.x*sn+v.y*cs);
+  v.y*=G; if (fo!=11) v.x*=G; float cs=cos(a.w), sn=sin(a.w); vec2 r=vec2(v.x*cs-v.y*sn, v.x*sn+v.y*cs);
   gl_Position = M*vec4(a.xy+r, (a.z-baixo)*E.x+v.z*E.y, 1.);
   vec3 n = fc==0?vec3(0.,-1.,0.):fc==1?vec3(1.,0.,0.):fc==2?vec3(0.,1.,0.):fc==3?vec3(-1.,0.,0.):fc==4?normalize(vec3(0.,-ht,.5*p)):fc==5?normalize(vec3(0.,ht,.5*p)):fc==6?normalize(vec3(ht,0.,max(.01,.5*w-rx))):normalize(vec3(-ht,0.,max(.01,.5*w-rx)));
   n = vec3(n.x*cs-n.y*sn, n.x*sn+n.y*cs, n.z); luz = .60 + .50*max(0.,dot(n, vec3(-.52,-.44,.73)));
@@ -66,7 +67,7 @@ void main(){
 /* torno: q = (cosseno, seno, anel 0 a 5, volta 0 a 12). Cada perfil diz raio e altura dos seis anéis */
 const VT = CAB + `
 layout(location=0) in vec4 q; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec4 c; layout(location=4) in vec2 d;
-uniform mat4 M; uniform vec4 E; uniform vec2 F; uniform vec3 O;
+uniform mat4 M; uniform vec4 E; uniform vec2 F; uniform vec3 O; uniform float G;
 out vec4 uv; out float nev; out float luz; out float aro; flat out ivec3 tipo; flat out float ac;
 vec2 anel(int p, int i, float hc, float ht){
   if (p==1) return i==0?vec2(1.,0.):i==1?vec2(1.,hc):i==2?vec2(1.05,hc):i==3?vec2(.86,hc+.56*ht):i==4?vec2(.48,hc+.90*ht):vec2(0.,hc+ht);
@@ -79,7 +80,7 @@ vec2 anel(int p, int i, float hc, float ht){
 void main(){
   int p = int(c.x+.5), i = int(q.z+.5); float hc=b.y, ht=b.z, z0=b.w; vec2 cs=q.xy; float vo=q.w; if (p==6) { float k=floor(vo/2.+.01)*2.; vo=k; float an=k*.5235988+c.w*3.; cs=vec2(cos(an),sin(an)); }
   vec2 r = anel(p,i,hc,ht), r0 = anel(p,max(i-1,0),hc,ht), r2 = anel(p,min(i+1,5),hc,ht); int banda = int(d.y+.5); // banda não usada: a face vem de q
-  float cosa=cos(a.w), sina=sin(a.w); vec2 xy=cs*r.x*b.x; xy.y*=d.x; xy=vec2(xy.x*cosa-xy.y*sina, xy.x*sina+xy.y*cosa); float z = r.y+z0; if (i==0) z = z0>0. ? z0-.2 : z0-E.z;
+  float cosa=cos(a.w), sina=sin(a.w); vec2 xy=cs*r.x*b.x*G; xy.y*=d.x; xy=vec2(xy.x*cosa-xy.y*sina, xy.x*sina+xy.y*cosa); float z = r.y+z0; if (i==0) z = z0>0. ? z0-.2 : z0-E.z;
   gl_Position = M*vec4(a.xy+xy, a.z*E.x+z*E.y, 1.);
   vec2 tg = i>=2 ? (i==2 ? r2-r : i==5 ? r-r0 : r2-r0) : r2*0.+vec2(0.,1.); vec2 nn = normalize(vec2(tg.y, -tg.x*b.x)+1e-5); vec2 dir=vec2(cs.x*cosa-cs.y*sina, cs.x*sina+cs.y*cosa); vec3 n=normalize(vec3(dir*abs(nn.x), max(nn.y,0.)));
   luz = .60+.50*max(0.,dot(n,vec3(-.52,-.44,.73))); aro = abs(dot(n,O)); tipo=ivec3(p, int(c.y+.5), int(c.z+.5)); ac=c.w; uv=vec4(q.w*.5235988*b.x, z-z0, hc, float(i)); nev=smoothstep(1.35,F.y,gl_Position.w/E.w)*.62;
@@ -101,7 +102,7 @@ const caixa = () => { const O = [], quad = (a, b, c, d, f) => { for (const v of 
 const torno = () => { const O = [], N = 12, p = (i, a) => [Math.cos(a / N * 6.2831853), Math.sin(a / N * 6.2831853), i, a]; for (let i = 0; i < 5; i++) for (let a = 0; a < N; a++) for (const v of [p(i, a), p(i, a + 1), p(i + 1, a + 1), p(i, a), p(i + 1, a + 1), p(i + 1, a)]) O.push(...v); return new Float32Array(O); };
 export function montarPredios(gl) {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, ligar = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
-  const molde = dados => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return { b, n: dados.length / 4 }; }, tipos = [[VS, FS, caixa()], [VT, FT, torno()]].map(([v, f, d]) => { const p = ligar(v, f); return { p, m: molde(d), U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'O', 'N'].map(n => [n, gl.getUniformLocation(p, n)])) }; }); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585], escuro = 0;
+  const molde = dados => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return { b, n: dados.length / 4 }; }, tipos = [[VS, FS, caixa()], [VT, FT, torno()]].map(([v, f, d]) => { const p = ligar(v, f); return { p, m: molde(d), U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'O', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; }); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585], escuro = 0;
   const parte = (t, dados) => { if (!dados?.length) return null; const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tipos[t].m.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); for (const [i, n, o] of [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, buf, n: dados.length / 14, t }; };
   return {
     novo(v, r) { const L = [parte(0, v), parte(1, r)].filter(Boolean); return { L, n: L.reduce((s, p) => s + p.n, 0) }; },
@@ -109,6 +110,6 @@ export function montarPredios(gl) {
     // neve: quanta neve há nos telhados; tom: a cor da luz da hora e da estação
     ambiente(neve, tom, nev, noite = 0) { clima = [neve, ...tom]; nevoa = nev; escuro = noite; },
     comecar(perto, longe) { F = [perto, longe]; gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); },
-    desenhar(o, M, exagero, metro, wc, olho) { for (const p of o.L) { const { p: prog, U, m } = tipos[p.t]; gl.useProgram(prog); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); if (U.N) gl.uniform1f(U.N, escuro); if (U.O) gl.uniform3f(U.O, ...olho); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(p.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, p.n); } gl.bindVertexArray(null); },
+    desenhar(o, M, exagero, metro, wc, olho, grossa = 1) { for (const p of o.L) { const { p: prog, U, m } = tipos[p.t]; gl.useProgram(prog); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); gl.uniform1f(U.G, grossa); if (U.N) gl.uniform1f(U.N, escuro); if (U.O) gl.uniform3f(U.O, ...olho); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(p.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, p.n); } gl.bindVertexArray(null); },
   };
 }

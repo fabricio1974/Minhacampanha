@@ -6,7 +6,7 @@ export const PERFIS = {
     id: 'japao', nome: 'Minha Campanha', chamada: 'O atlas do mundo conhecido', titulo: 'Minha Campanha', subtitulo: 'Atlas do mundo conhecido',
     raiz: '', banco: 'minha-campanha', nuvem: true, gaveta: 'minhacampanha-tinta-', canal: 'campanha-jogadores', mundo: 'data/exemplo.json', nomes: './nomes.js', batismo: './nomes_mundo.js', inteiro: 'Voltar ao mapa inteiro',
     quadro: [[128.4, 30.6], [146.4, 45.8]], limite: [[119, 20.8], [155.6, 51.2]], zoomMin: 3.6, alto: [52, 21], neve: 2500,
-    enfeites: [['junco1', 146.6, 39.2, 122], ['junco2', 133.4, 42.0, 112], ['nau', 138.6, 30.2, 104]], temaMusica: /^Japão/, desenhos: [], estilo: '',
+    enfeites: [['junco1', 146.6, 39.2, 122], ['junco2', 133.4, 42.0, 112], ['nau', 138.6, 30.2, 104]], temaMusica: /^Medieval/, desenhos: [], estilo: '',
   },
   icaro: {
     id: 'icaro', nome: 'Ícaro', chamada: 'Da Mani a Alexandria, no inverno de 2025', titulo: 'Ícaro', subtitulo: 'Da Mani a Alexandria',

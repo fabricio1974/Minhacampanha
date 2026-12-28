@@ -1,7 +1,7 @@
 // Fichas de D&D 5.5: o bloco de um monstro, a ficha de classe de um NPC ou jogador, os dados que se rolam com um clique e a aba "Ficha" do caderno.
 import * as D from './dados.js';
 import * as E from './elos.js';
-import { $, el, icone, menu, semAcento, nf } from './util.js';
+import { $, el, icone, menu, semAcento, nf, DEDO } from './util.js';
 import { carregar, monstro, lista, magias, nd, rolar, TIPOS_M, temDados } from './dnd.js';
 import { CLASSES, NIVEIS, PERICIAS, PESOS, SIG, ATR, atributos, montar, magiasDe, sinal, mod } from './classes.js';
 export { carregar };
@@ -95,7 +95,7 @@ function ajustes(o, f, fixa, refaz) {
   return el('details', { classe: 'ficha ajustes', open: aberta, ontoggle: e => { Object.defineProperty(o, '_aj', { value: e.target.open, writable: true, configurable: true, enumerable: false }); } }, el('summary', {}, icone('ajuste'), el('b', {}, 'Ajustar os números')), el('div', { classe: 'ficha-corpo' },
     el('div', { classe: 'seis' }, SIG.map((s, i) => num(s, r.at[i], v => { const q = fixa(); q.at = [...r.at]; q.at[i] = Math.max(1, Math.min(30, v || 10)); refaz(); }, { min: 1, max: 30 }))),
     el('div', { classe: 'seis tres-n' }, num('PV máximo', r.pv, v => { fixa().pv = v; refaz(); }, { placeholder: base.pv }), num('CA', r.ca, v => { fixa().ca = v; refaz(); }), num('Deslocamento (m)', r.desl, v => { fixa().desl = v; refaz(); }, { step: 1.5 })),
-    el('div', { classe: 'campo' }, el('span', {}, 'Perícias (clique: treinada, especialista, nada)'), el('div', { classe: 'chips' }, Object.keys(PERICIAS).map(p => el('button', { type: 'button', classe: per[p] > 1 ? 'dobro' : null, 'aria-pressed': String(per[p] > 0), onclick: () => { const q = fixa(); q.per = { ...per, [p]: (per[p] + 1) % 3 }; refaz(); } }, p)))),
+    el('div', { classe: 'campo' }, el('span', {}, `Perícias (${DEDO ? 'toque' : 'clique'}: treinada, especialista, nada)`), el('div', { classe: 'chips' }, Object.keys(PERICIAS).map(p => el('button', { type: 'button', classe: per[p] > 1 ? 'dobro' : null, 'aria-pressed': String(per[p] > 0), onclick: () => { const q = fixa(); q.per = { ...per, [p]: (per[p] + 1) % 3 }; refaz(); } }, p)))),
     el('div', { classe: 'campo' }, el('span', {}, 'Ataques'), ...r.ataques.map((a, i) => el('div', { classe: 'ataque' }, ...[['nome', 'Nome'], ['bonus', 'Bônus'], ['dano', 'Dano'], ['tipo', 'Tipo']].map(([k, ph]) => el('input', { type: 'text', 'data-sem-elo': '', placeholder: ph, 'aria-label': ph, valor: a[k], onchange: e => { atq()[i][k] = k === 'bonus' ? parseInt(e.target.value.replace('−', '-')) || 0 : e.target.value; refaz(); } })), el('button', { type: 'button', classe: 'fechar', 'aria-label': 'Tirar ataque', onclick: () => { atq().splice(i, 1); refaz(); } }, icone('x')))), el('button', { type: 'button', classe: 'bt mini', onclick: () => { atq().push({ nome: 'Ataque novo', bonus: r.pb + r.m[0], dano: '1d6', tipo: '', alc: '1,5 m', diz: '' }); refaz(); } }, icone('mais'), 'Ataque')),
     el('label', { classe: 'campo' }, el('span', {}, 'Equipamento'), el('textarea', { valor: r.itens, 'data-sem-elo': '', onchange: e => { fixa().itens = e.target.value; refaz(); } })),
     el('label', { classe: 'camada' }, el('input', { type: 'checkbox', marcado: !f.semMagico, onchange: e => { const q = fixa(); e.target.checked ? delete q.semMagico : q.semMagico = true; refaz(); } }), el('span', {}, 'Somar os itens mágicos do nível')),

@@ -20,3 +20,5 @@ export const colunas = (n, w, h, g = 16) => { let m = 1, mh = 0; for (let c = 1;
 
 // troca o conteúdo de um elemento, deixando de fora o que for nulo
 export const encher = (cx, ...f) => { cx.replaceChildren(...f.flat(3).filter(x => x != null && x !== false)); return cx; };
+// no celular não há clique, há toque
+export const DEDO = matchMedia('(pointer: coarse)').matches, tq = s => DEDO ? s.replace(/Clique duplo/g, 'Toque duplo').replace(/Clique/g, 'Toque').replace(/clique/g, 'toque') : s;
