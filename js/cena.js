@@ -16,7 +16,7 @@ void main(){
   float a = 0.; vec2 des = vec2(0.); if (s.w >= 10.) { float i = floor(s.w)-10.; des = vec2(.018*i, 0.)*i*t; a = i; }   // fumaça deriva com o vento
   t *= f; vec4 e = c + Z*(t*.55*r); vec2 d = vec2(q.x*t, (q.y-.065)*t + s.z*L.y*k*f*3.) + des;
   gl_Position = vec4(c.xy + d*V*c.w, clamp(e.z/e.w,-1.,1.)*c.w, c.w);
-  float n = s.x, col = mod(n,G.x), lin = floor(n/G.x); uv = (vec2(col + q.x + .5, lin + 1. - q.y))/G.xy; nev = smoothstep(1.35,F.y,r)*.62 ; ton = .93 + .13*fract(s.w); som = s.w >= 10. ? (.92 - a*.135) : 1.;
+  float n = s.x, col = mod(n,G.x), lin = floor(n/G.x); float vira = s.w < 1. && fract(s.w*7.) > .5 ? -1. : 1.; uv = (vec2(col + q.x*vira + .5, lin + 1. - q.y))/G.xy; nev = smoothstep(1.35,F.y,r)*.62 ; ton = .93 + .13*fract(s.w); som = s.w >= 10. ? (.92 - a*.135) : 1.;
 }`, FS = `#version 300 es
 precision mediump float;
 in vec2 uv; in float nev; in float ton; in float som; uniform sampler2D T; uniform vec3 C; uniform vec3 P; out vec4 o;

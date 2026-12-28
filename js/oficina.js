@@ -23,6 +23,7 @@ export function protocolos(ml) {
 export const merc = ([lo, la]) => { const s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 export const geo = (X, Y) => [X * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI];
 const indice = fetch(base + 'data/indice.json').then(r => r.json()).then(i => Object.fromEntries(Object.entries(i.d).map(([z, s]) => [z, new Set(s.split(' '))])));
+export const esquecerAltura = () => { prontos.clear(); pedidos.clear(); };
 const prontos = new Map(), pedidos = new Map();           // ladrilhos de altitude na memória
 function guardar(k, h) { prontos.delete(k); prontos.set(k, h); if (prontos.size > 160) prontos.delete(prontos.keys().next().value); }
 async function ladrilho(z, x, y) { const k = `${z}/${x}_${y}`; if (prontos.has(k)) return prontos.get(k); if (!(await indice)[z]?.has(`${x}_${y}`)) return null; if (!pedidos.has(k)) pedidos.set(k, tarefa({ modo: 'altura', z, x, y }).then(r => { r.bm.close(); pedidos.delete(k); if (r.h) guardar(k, r.h); return r.h; })); return pedidos.get(k); }

@@ -153,11 +153,11 @@ const LIMIAR = { 3: .88, 4: .84, 5: .78, 6: .71, 7: .66, 8: .62, 9: .58, 10: .55
 let MUNDO = { dominios: [], rotas: [], lugares: [], terras: [] };
 importScripts('./terra.js');
 const merc = ([lo, la]) => { const r = la * Math.PI / 180; return [(lo + 180) / 360, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2]; };
-function suave(p, fechado, n = 3) { for (let k = 0; k < n; k++) { const q = [], m = p.length; if (!fechado) q.push(p[0]);
+function suave(p, fechado, n = 3) { if (fechado) return catmull(p); for (let k = 0; k < n; k++) { const q = [], m = p.length; if (!fechado) q.push(p[0]);
     for (let i = 0; i < (fechado ? m : m - 1); i++) { const a = p[i], b = p[(i + 1) % m]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } if (!fechado) q.push(p[m - 1]); p = q; } return p; }
 function prepararMundo(m) {
   const cx = (pts) => pts.reduce((c, p) => [Math.min(c[0], p[0]), Math.min(c[1], p[1]), Math.max(c[2], p[0]), Math.max(c[3], p[1])], [9, 9, -9, -9]);
-  MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) };
+  MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) }; MUNDO.minas = semente(MUNDO.terras.filter(T => T.tipo === 'mina').map(T => T.q.join()).join('|'));
 }
 const naVista = (o, z, x, y) => { const n = 2 ** z, f = .2; return o.cx[0] * n < x + 1 + f && o.cx[2] * n > x - f && o.cx[1] * n < y + 1 + f && o.cx[3] * n > y - f; };
 // recorta o contorno numa caixa em volta do ladrilho: a sombra da aguada é pintada fora da folha, e um reino muito maior que o ladrilho apareceria preto por cima
@@ -257,7 +257,9 @@ function estrada(g, r, z, x, y, u, S, agua) {
   g.restore(); }
 
 // ---------- chão para a vista de perto: relevo pintado sem símbolos de montanha nem de árvore
-const lerAlt = (z, x, y) => R.I.d[z]?.has(x + '_' + y) ? lembrar(`F${z}/${x}_${y}`, async () => { const p = pixels(await lerImg('d', { z, x, y })), a = p.data, H = new Float32Array(a.length / 4); for (let q = 0; q < H.length; q++) H[q] = a[q * 4] * 256 + a[q * 4 + 1]; return { H, w: p.width }; }) : null;
+// relevo como veio, e o mesmo com as minas a céu aberto já cavadas
+const lerAlt = (z, x, y) => { const t = altCrua(z, x, y); return t && MUNDO.terras.some(T => T.tipo === 'mina') ? lembrar(`C${MUNDO.minas}/${z}/${x}_${y}`, async () => cavar(z, x, y, await t)) : t; };
+const altCrua = (z, x, y) => R.I.d[z]?.has(x + '_' + y) ? lembrar(`F${z}/${x}_${y}`, async () => { const p = pixels(await lerImg('d', { z, x, y })), a = p.data, H = new Float32Array(a.length / 4); for (let q = 0; q < H.length; q++) H[q] = a[q * 4] * 256 + a[q * 4 + 1]; return { H, w: p.width }; }) : null;
 async function relevoFino(z, x, y) {
   const zd = Math.min(10, z + 1);
   if (zd > z) { const T = await Promise.all([[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => lerAlt(zd, 2 * x + i, 2 * y + j)));

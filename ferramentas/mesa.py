@@ -14,9 +14,6 @@ for i in range(T):
     y0=i*h
     for d,a in((0,.42),(1,.55),(2,.78),(3,.93)): out[(y0+d)%N]*=a
     out[(y0+4)%N]*=1.07;out[(y0-1)%N]*=.9
-    for x in((i*397+60)%N,(i*397+572)%N):
-        for yy in(y0+26,y0+h-26):
-            a=np.zeros((N,N),np.uint8);cv2.circle(a,(int(x),int(yy)),7,255,-1,cv2.LINE_AA);m=(a/255.)[...,None];out=out*(1-m)+np.array([34,24,18.])*m;a[:]=0;cv2.circle(a,(int(x)-1,int(yy)-2),3,255,-1,cv2.LINE_AA);m=(a/255.*.5)[...,None];out=out*(1-m)+np.array([120,96,74.])*m
 Image.fromarray(np.clip(out,0,255).astype(np.uint8)).save('/home/claude/minhacampanha/assets/mesa.webp',quality=80,method=6)
 a=np.array(Image.open('/home/claude/minhacampanha/data/alto.webp').convert('RGB'))[...,0];print(a.shape)
 m=(a>0).astype(np.uint8)*255;m=cv2.resize(m,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC);m=cv2.GaussianBlur(m,(0,0),1.6);cs,_=cv2.findContours((m>110).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);H,W=m.shape
