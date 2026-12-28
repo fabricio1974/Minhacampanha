@@ -1,10 +1,11 @@
 // Elos: enxerga tudo da campanha como coisas que se ligam (lugares, reinos, NPCs, músicas, notas, quadros) e sabe quem cita quem.
 import * as D from './dados.js';
-import { NOMES } from './nomes.js';
+import { NOMES, P } from './perfil.js';
 import { LUGARES, DOMINIOS, ROTAS, TERRAS, ORGS } from './tipos.js';
 import { semAcento, dentro, centro } from './util.js';
 // tipo: [singular, plural, ícone, cor]
 export const TIPOS = { lugar: ['Lugar', 'Lugares', 'ponto', '#a23a14'], dominio: ['Domínio', 'Domínios', 'area', '#5f4a8f'], rota: ['Rota', 'Rotas', 'rota', '#96742b'], terra: ['Uso da terra', 'Usos da terra', 'terra', '#7d8a3a'], npc: ['NPC', 'NPCs', 'pessoa', '#3b7568'], personagem: ['Personagem', 'Personagens', 'espada', '#2f6192'], org: ['Organização', 'Organizações', 'org', '#7a3b2a'], bando: ['Figurantes', 'Figurantes', 'grupo', '#6f6a45'], local: ['Local', 'Locais', 'porta', '#bd7a2c'], nota: ['Nota', 'Notas', 'pena', '#6d5138'], musica: ['Música', 'Músicas', 'nota', '#97456f'], quadro: ['Quadro', 'Quadros', 'quadro', '#3d3a36'], natureza: ['Natureza', 'Natureza', 'relevo', '#647a3a'], mundo: ['Mundo', 'Mundo', 'livro', '#38200f'] };
+if (P.jogador) Object.assign(TIPOS, { npc: ['Pessoa', 'Gente', 'pessoa', '#3b7568'] });
 const BASE = [['resumo', 'Em uma frase'], ['notas', 'Notas'], ['governo', 'Governo'], ['povo', 'Povo'], ['segredos', 'Segredos']];
 const CAMPOS = { lugar: BASE, dominio: BASE, terra: [['resumo', 'Em uma frase'], ['notas', 'Notas']], rota: [['notas', 'Notas']], mundo: [['notas', 'Notas'], ['segredos', 'Segredos']], npc: [['papel', 'Papel'], ['povo', 'Povo e classe'], ['jeito', 'Aparência e jeito'], ['quer', 'O que quer'], ['segredo', 'Segredo'], ['notas', 'Notas']], personagem: [['papel', 'Povo e classe'], ['resumo', 'Em uma frase'], ['jeito', 'Aparência e jeito'], ['quer', 'O que quer'], ['notas', 'História'], ['segredos', 'Segredos']], org: [['resumo', 'Em uma frase'], ['lema', 'Lema'], ['notas', 'Notas'], ['segredos', 'Segredos']], bando: [['notas', 'Notas']], local: [['texto', 'Descrição']], nota: [['notas', 'Nota']], musica: [['notas', 'Notas']] };
 const PRIORIDADE = ['lugar', 'dominio', 'org', 'personagem', 'npc', 'nota', 'local', 'rota', 'terra', 'quadro', 'musica', 'natureza', 'mundo'];

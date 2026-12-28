@@ -1,0 +1,10 @@
+// amostras dos usos da terra para o painel (mundos/icaro/assets/terras): fotos do próprio mapa. Precisa do site no ar e de @sparticuz/chromium + playwright-core.
+// node arte-terras.mjs http://localhost:8123/ pasta [usos...]   -> pasta/<uso>.png (640x480); arte-terras.py corta para 240x180
+import chromium from '@sparticuz/chromium'; import { chromium as pw } from 'playwright-core';
+const [,, url, pasta, ...so] = process.argv, C = { arrozal: [22.665, 36.86], roca: [22.455, 37.045], cha: [22.52, 37.00], pomar: [22.60, 36.90], pasto: [22.44, 36.60], bosque: [22.55, 37.10], corte: [22.33, 37.0], queimada: [22.47, 36.72], mina: [22.43, 36.56], salina: [22.80, 36.80] };
+const b = await pw.launch({ executablePath: await chromium.executablePath(), headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 480 } });
+await p.goto(url + '?perfil=icaro'); await p.waitForFunction(() => window.campanha && campanha.mapa.loaded(), null, { timeout: 90000 }); await p.addStyleTag({ content: 'body>*:not(#mapa){display:none!important}#mapa .maplibregl-canvas-container>*:not(canvas),.nm,.marco{display:none!important}' });
+for (const [k, c] of Object.entries(C)) { if (so.length && !so.includes(k)) continue;
+  await p.evaluate(([k, c]) => { const m = campanha.mundo; m.rotas = []; m.dominios = []; m.lugares = []; const r = k === 'mina' ? .034 : .2; m.terras = [{ id: 'foto-' + k, tipo: k, nome: '', notas: '', pts: Array.from({ length: 10 }, (_, i) => [c[0] + Math.cos(i * .628) * r * 1.2, c[1] + Math.sin(i * .628) * r]) }]; campanha.trocar(m); campanha.irAte(c, k === 'mina' ? 12.1 : 12.6); }, [k, c]);
+  await p.waitForTimeout(1500); for (let i = 0, ok = 0; i < 220 && ok < 4; i++) { const d = await p.evaluate(() => { const d = campanha.dbg(); return (d.falta || 0) + d.fila + d.esp + (campanha.mapa.areTilesLoaded() ? 0 : 1); }); ok = d ? 0 : ok + 1; await p.waitForTimeout(400); } await p.waitForTimeout(1500); await p.screenshot({ path: `${pasta}/${k}.png` }); console.log(k); }
+await b.close();

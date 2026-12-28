@@ -1,7 +1,10 @@
 // Cena 3D: árvores, casas, castelos e fumaça sempre de pé e virados para a câmera, desenhados direto na placa de vídeo.
 import { base, cam, tarefa, altJa, merc } from './oficina.js';
 import { exagero, nascer } from './camera.js';
-import { montarPredios } from './predios.js';
+import { arte, P as PERFIL } from './perfil.js';
+import { estiloDe } from './plantas.js';
+const GREGO = PERFIL.estilo === 'grego', casasDe = d => GREGO ? { egito: 'x', ilha: 'i' }[d.planta?.estilo || estiloDe(d)] || 'h' : 'h';       // cada canto tem as suas casas
+const { montarPredios } = await import(GREGO ? './predios-antigo.js' : './predios.js');
 const liso = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const CEL = 14, BETA = .74, N0 = 8, N1 = 12, CIRC = 40075016.68557849;
 export const porte = z => { const a = 22 * 1.22 ** (Math.min(z, 11) - 9), b = 9.7 * 2 ** (z - 12); return (a ** 4 + b ** 4) ** .25; };   // tamanho em px de uma árvore no centro da tela: de longe é símbolo, de perto passa a crescer com o chão
@@ -37,7 +40,7 @@ export function criarCena(mundo) {
   const soltar = t => { if (t?.buf) { gl.deleteBuffer(t.buf); gl.deleteVertexArray(t.vao); if (t.buff) { gl.deleteBuffer(t.buff); gl.deleteVertexArray(t.vaof); } } };
   /* figuras de cada lugar: [leste, sul, figura, tamanho] em alturas de árvore */
   const sorte = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
-  function plano(l) { const r = sorte(l.d.id), O = [], f = k => FIG[k][0], poe = (x, y, g, t) => O.push([x, y, g, t]), casas = (n, a, b, t = 2.5) => { const P = []; for (let q = 0; q < n * 14 && P.length < n; q++) { const an = r() * 6.283, d = Math.sqrt(a * a + (b * b - a * a) * r()), x = Math.cos(an) * d, y = Math.sin(an) * d; if (P.some(p => Math.hypot(p[0] - x, p[1] - y) < .74)) continue; P.push([x, y]); poe(x, y, FIG.h[Math.floor(r() * 4)], t * (.88 + r() * .24)); } }, mato = (n, a, b, k = 'm', t = 1.1) => { for (let i = 0; i < n; i++) { const an = r() * 6.283, d = a + (b - a) * r(); poe(Math.cos(an) * d, Math.sin(an) * d, FIG[k][Math.floor(r() * FIG[k].length)], t); } };
+  function plano(l) { const lar = casasDe(l.d), r = sorte(l.d.id), O = [], f = k => FIG[k][0], poe = (x, y, g, t) => O.push([x, y, g, t]), casas = (n, a, b, t = 2.5) => { const P = []; for (let q = 0; q < n * 14 && P.length < n; q++) { const an = r() * 6.283, d = Math.sqrt(a * a + (b * b - a * a) * r()), x = Math.cos(an) * d, y = Math.sin(an) * d; if (P.some(p => Math.hypot(p[0] - x, p[1] - y) < .74)) continue; P.push([x, y]); poe(x, y, FIG[lar][Math.floor(r() * FIG[lar].length)], t * (.88 + r() * .24)); } }, mato = (n, a, b, k = 'm', t = 1.1) => { for (let i = 0; i < n; i++) { const an = r() * 6.283, d = a + (b - a) * r(); poe(Math.cos(an) * d, Math.sin(an) * d, FIG[k][Math.floor(r() * FIG[k].length)], t); } };
     switch (l.d.tipo) {
       case 'capital': poe(0, 0, f('K'), 6.0); casas(30, 1.8, 4.5); poe(-3.6, -3.4, f('P'), 3.9); poe(4.4, -3.2, f('T'), 3.4); poe(1.7, 5.8, f('I'), 2.5); poe(-6.1, 1.9, f('W'), 3.0); poe(6.1, 1.9, f('W'), 3.0); break;
       case 'cidade': poe(0, 0, f('C'), 4.7); casas(17, 1.45, 3.2); poe(3.5, -2.2, f('P'), 3.1); poe(-4.2, 1.4, f('W'), 2.7); break;
@@ -46,7 +49,7 @@ export function criarCena(mundo) {
       case 'fortaleza': poe(0, 0, f('F'), 5.0); poe(-3.0, .5, f('W'), 3.1); poe(3.0, .5, f('W'), 3.1); break;
       case 'mansao': poe(0, 0, FIG.h[2], 4.3); casas(4, 1.3, 2.1); mato(4, 1.7, 2.5); break;
       case 'templo': poe(0, 0, f('T'), 4.3); poe(1.9, -.7, f('P'), 3.6); mato(5, 1.9, 2.8); break;
-      case 'santuario': poe(0, .5, f('I'), 3.3); poe(0, -.9, f('T'), 2.5); mato(5, 1.4, 2.3, 'c', 1.3); break;
+      case 'santuario': poe(0, .5, f('I'), 3.3); if (!GREGO) poe(0, -.9, f('T'), 2.5); mato(5, 1.4, 2.3, 'c', 1.3); break;
       case 'torre': poe(0, 0, f('W'), 4.1); break; case 'ponte': poe(0, 0, f('B'), 3.5); break;
       case 'acampamento': poe(0, 0, f('A'), 3.2); poe(1.6, .5, f('A'), 2.5); poe(-1.4, .7, f('A'), 2.4); break;
       case 'arvore': poe(0, 0, f('S'), 5.4); poe(-.1, 1.0, f('I'), 1.7); break;
@@ -54,13 +57,14 @@ export function criarCena(mundo) {
       case 'masmorra': poe(0, 0, f('M'), 3.7); mato(3, 1.6, 2.1, 'p', .95); break; case 'covil': poe(0, 0, f('O'), 4.0); mato(4, 1.6, 2.3, 'p', 1.0); break;
       case 'cratera': for (let i = 0; i < 11; i++) poe(Math.cos(i * .571) * 2.0, Math.sin(i * .571) * 2.0, FIG.p[i % 3], 1.35 + r() * .5); break;
       case 'batalha': poe(0, 0, f('E'), 3.2); poe(1.3, .5, f('E'), 2.2); poe(-1.2, .6, f('E'), 2.0); break; case 'cemiterio': poe(0, 0, f('G'), 3.0); poe(1.5, .5, f('G'), 2.3); poe(-1.4, .4, f('G'), 2.3); mato(3, 1.8, 2.4, 'c', 1.2); break;
-      case 'marco': poe(0, 0, f('L'), 3.2); break; }
+      case 'marco': poe(0, 0, f('L'), 3.2); break;
+      case 'farol': poe(0, 0, f('D'), 5.0); mato(3, 1.3, 2.2, 'a', .8); break; case 'gruta': poe(0, 0, f('V'), 4.4); mato(4, 1.7, 2.5, 'p', 1.0); break; case 'navio': poe(0, 0, f('U'), 4.8); break; }
     return O; }
   /* o símbolo fica no ponto do lugar; o que o cerca tem lugar fixo no terreno e só aparece de perto */
-  const ESTILO = (l, m) => { const e = l.cid.baixo ? null : l.cid.estilo, t = l.d.tipo; if (l.cid.baixo) return [FIG.M[0], 3.4]; if (!e || e === 'oriental' || t === 'ruina') return [FIG[m[0]][0], m[1]]; const g = t === 'capital' || t === 'cidade' || t === 'fortaleza'; return [FIG['cid_' + e][g ? 0 : 1], t === 'capital' ? 6 : g ? 4.8 : 3.3]; };
-  const MARCO = { capital: ['K', 6], cidade: ['C', 4.7], porto: ['W', 3.1], vila: ['h', 2.9], fortaleza: ['F', 5], ruina: ['R', 4.7] }, FIXO = porte(10.9) / (512 * 2 ** 10.9);
+  const ESTILO = (l, m) => { const e = l.cid.baixo ? null : l.cid.estilo, t = l.d.tipo; if (l.cid.baixo) return [FIG.M[0], 3.4]; if (GREGO || !e || e === 'oriental' || t === 'ruina') return [FIG[m[0]][0], m[1]]; const g = t === 'capital' || t === 'cidade' || t === 'fortaleza'; return [FIG['cid_' + e][g ? 0 : 1], t === 'capital' ? 6 : g ? 4.8 : 3.3]; };
+  const MARCO = { capital: ['K', 6], cidade: ['C', 4.7], porto: ['W', 3.1], vila: ['h', 2.9], fortaleza: ['F', 5], ruina: ['R', 4.7], ...(GREGO ? { porto: ['C', 3.6], vila: ['C', 3.6] } : {}) }, FIXO = porte(10.9) / (512 * 2 ** 10.9);
   function povoar(z, S, cresce) { const O = [], w = 512 * 2 ** z, [cx, cy] = vista.o, perto = liso(9.7, 10.7, z), cede = encolhe(z); if (cam.lugares) for (const l of mundo.lugares.values()) { if (l.texto) continue; const [X, Y] = l.m || (l.m = merc(l.d.p)); if (Math.hypot(X - cx, Y - cy) * w > 5200) continue; const tam = l.d.tam || 1;
-    if (l.cid) { const m = MARCO[l.d.tipo] || ['h', 2.9]; const some = l.cid.baixo && !mundo.subsolo ? Math.max(.62, cede) : cede; if (some > .04) { const [f, t] = ESTILO(l, m); O.push(X - cx, Y - cy, Math.max(0, altJa(X, Y)), f, t * tam * some, 0, .4); } continue; }
+    if (l.cid) { const m = MARCO[l.d.tipo] || ['h', 2.9]; const some = l.cid.baixo && !mundo.subsolo ? Math.max(.62, cede) : cede; if (some > .04) { const [f, t] = ESTILO(l, m); O.push(X - cx, Y - cy, Math.max(0, altJa(X, Y)), GREGO && m[0] === 'C' && casasDe(l.d) !== 'h' ? FIG[casasDe(l.d)][0] : f, t * tam * some, 0, .4); } continue; }
     if (!l.plano || l.plano.t !== l.d.tipo) { l.plano = plano(l); l.plano.t = l.d.tipo; } const e = tam * FIXO; if (l.d.tipo === 'porto') { let m = null; for (let r = 1.2; r < 9 && !m; r += .35) for (let k = 0; k < 24 && !m; k++) { const an = k * .2618, x = Math.cos(an) * r, y = Math.sin(an) * r; if ([[0, 0], [.7, 0], [-.7, 0], [0, .7], [0, -.7]].every(([a, b]) => agua(X + (x + a) * e, Y + (y + b) * e) === 1)) m = [x, y]; } const nav = l.plano.find(q => q[2] === FIG.N[0]); if (nav) { if (m) { nav[0] = m[0]; nav[1] = m[1]; nav[3] = 3.3; } else nav[3] = 0; } }
     l.plano.forEach(([x, y, g, t], i) => { const some = i ? perto : 1; if (!t || some < .05) return; const a = X + x * e, b = Y + y * e, h = altJa(a, b); if (i && g !== FIG.N[0] && agua(a, b)) return; O.push(a - cx, b - cy, Math.max(0, h), g, t * tam * some, 0, .4); }); } nDin = O.length / 7; if (nDin) { gl.bindBuffer(gl.ARRAY_BUFFER, din); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(O), gl.DYNAMIC_DRAW); } }
   /* a planta de cada cidade à vista vem pronta do trabalhador e fica na placa de vídeo */
@@ -74,7 +78,7 @@ export function criarCena(mundo) {
     async onAdd(m, g) { mapa = vista.mapa = m; gl = g;
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }; prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog)); U = Object.fromEntries(['M', 'Z', 'L', 'V', 'F', 'G', 'T', 'C', 'P'].map(n => [n, gl.getUniformLocation(prog, n)]));
       predios = montarPredios(gl); canto = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, canto); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, 0, .5, 0, -.5, 1, .5, 1]), gl.STATIC_DRAW); din = gl.createBuffer(); dinVAO = vao(din); 
-      const [bm, j] = await Promise.all([fetch(base + 'assets/arvores.webp').then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })), fetch(base + 'assets/arvores.json').then(r => r.json())]);
+      const [bm, j] = await Promise.all([fetch(base + arte('arvores.webp')).then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })), fetch(base + arte('arvores.json')).then(r => r.json())]);
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       mapa.painter.context.setDirty(); FIG = j.q; G = [j.n, j.linhas]; atlas = t; mapa.triggerRepaint(); },
     render(_, args) {

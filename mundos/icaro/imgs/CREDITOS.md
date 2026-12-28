@@ -1,0 +1,95 @@
+# Créditos das imagens
+
+Imagens de referência reunidas para a mesa. Os direitos são dos autores de cada uma.
+
+- `agnese.webp`: arte via Pinterest
+- `areopoli.webp`: arte via Pinterest
+- `aris.webp`: arte via Pinterest
+- `atlas.webp`: arte via Pinterest
+- `barba-juhan.webp`: arte via Pinterest
+- `batrachos.webp`: arte via Pinterest
+- `benakis.webp`: arte via Pinterest
+- `bigorna.webp`: arte via Pinterest
+- `casa-titanus.webp`: arte via Pinterest
+- `dafni.webp`: arte via Pinterest
+- `dario-sartori.webp`: arte via Pinterest
+- `darzanos.webp`: arte via Pinterest
+- `dedalo.webp`: arte via Pinterest
+- `despo.webp`: arte via Pinterest
+- `diros-entrada.webp`: arte via Pinterest
+- `diros-lago.webp`: arte via Pinterest
+- `doukas.webp`: arte via Pinterest
+- `eirini.webp`: arte via Pinterest
+- `eleftheria.webp`: arte via Pinterest
+- `eleni.webp`: arte via Pinterest
+- `elpida.webp`: arte via Pinterest
+- `ermioni.webp`: arte via Pinterest
+- `farol.webp`: via Pinterest
+- `fera-de-bronze.webp`: arte via Pinterest
+- `festa-do-telhado.webp`: arte via Pinterest
+- `fonte-das-ras.webp`: via Pinterest
+- `gemeos.webp`: arte via Pinterest
+- `gerolimenas.webp`: via Pinterest
+- `gounaris.webp`: arte via Pinterest
+- `gythio.webp`: arte via Pinterest
+- `gythio-cais.webp`: arte via Pinterest
+- `gythio-feira.webp`: arte via Pinterest
+- `haddad.webp`: arte via Pinterest
+- `ianthe.webp`: arte via Pinterest
+- `icaro.webp`: arte via Pinterest
+- `icaro-asas.webp`: arte via Pinterest
+- `iris.webp`: arte via Pinterest
+- `jardim-palido.webp`: arte via Pinterest
+- `javali-branco.webp`: arte via Pinterest
+- `kalamata.webp`: arte via Pinterest
+- `kapetan-stelios.webp`: arte via Pinterest
+- `karas.webp`: arte via Pinterest
+- `kardamyli.webp`: arte via Pinterest
+- `kastania.webp`: arte via Pinterest
+- `kelefa.webp`: via Pinterest
+- `kolias.webp`: arte via Pinterest
+- `kostis.webp`: arte via Pinterest
+- `kyra-fotini.webp`: arte via Pinterest
+- `kyra-morfo.webp`: arte via Pinterest
+- `kythira.webp`: via Pinterest
+- `ladas.webp`: arte via Pinterest
+- `lambrini.webp`: arte via Pinterest
+- `limeni.webp`: pablo.herrerobei · CC BY-NC-ND 2.0 · Flickr
+- `limeni-enseada.webp`: arte via Pinterest
+- `livia-sartori.webp`: arte via Pinterest
+- `machado.webp`: arte via Pinterest
+- `martis.webp`: arte via Pinterest
+- `mena.webp`: arte via Pinterest
+- `michalios.webp`: arte via Pinterest
+- `mitsos.webp`: arte via Pinterest
+- `monemvasia.webp`: via Pinterest
+- `myrsini.webp`: arte via Pinterest
+- `myrto.webp`: arte via Pinterest
+- `mystras.webp`: arte via Pinterest
+- `nikandros.webp`: arte via Pinterest
+- `nikos.webp`: arte via Pinterest
+- `nyx.webp`: arte via Pinterest
+- `pagonis.webp`: arte via Pinterest
+- `pavlos.webp`: arte via Pinterest
+- `phokion.webp`: arte via Pinterest
+- `pirra.webp`: arte via Pinterest
+- `porto-kagio.webp`: arte via Pinterest
+- `rallis.webp`: arte via Pinterest
+- `rhea.webp`: arte via Pinterest
+- `sarantou.webp`: arte via Pinterest
+- `savarese.webp`: arte via Pinterest
+- `sevastos.webp`: arte via Pinterest
+- `stavros.webp`: arte via Pinterest
+- `tainaron.webp`: arte via Pinterest
+- `taygetos.webp`: arte via Pinterest
+- `taygetos-noite.webp`: arte via Pinterest
+- `teatro-das-flores.webp`: via Pinterest
+- `teseu.webp`: arte via Pinterest
+- `theodora.webp`: arte via Pinterest
+- `trovao.webp`: arte via Pinterest
+- `tzanetakis.webp`: arte via Pinterest
+- `vathia.webp`: arte via Pinterest
+- `viros.webp`: arte via Pinterest
+- `yannis.webp`: arte via Pinterest
+- `zaya.webp`: arte via Pinterest
+- `zoe.webp`: arte via Pinterest

@@ -22,6 +22,14 @@ Mapa interativo para planejar a campanha: o Japão real, três mil anos depois d
 - **Caderno do mundo** (no Índice) guarda notas, NPCs e trilha que valem para a campanha inteira.
 - Os reinos e cidades que já vêm no mapa são exemplos. Saem juntos em **Arquivo → Tirar os exemplos**.
 
+## Outra campanha no mesmo site
+
+A fita **Campanhas**, embaixo do título, troca de perfil. Cada um tem o seu mapa, os seus dados e a sua gaveta no navegador: mexer num não toca no outro. Sem nada no endereço, abre a do Japão. O do Ícaro abre em `?perfil=icaro`.
+
+O perfil do **Ícaro** é o caderno de quem joga: da Mani, na Grécia, até a costa do Egito, só com o que o personagem viu ou ouviu. O que ele só ouviu falar aparece mais apagado. Ele fica no navegador e na cópia baixada em **Arquivo**; não vai para o banco. Quando `mundos/icaro/mundo.json` muda no site e o `v` dele aumenta, o caderno recebe o que é novo sem desfazer o que foi escrito à mão.
+
+Para criar outro perfil, copie um dos blocos de `js/perfil.js` e faça a pasta dele em `mundos/`.
+
 ## Onde fica guardado
 
 Tudo fica no navegador. Com a **senha do Mestre** (em Arquivo), também vai para o banco e abre em qualquer aparelho. Quem não tem a senha não lê nem grava nada lá. O banco guarda uma versão a cada dez minutos de trabalho, em "Versões anteriores".
@@ -45,10 +53,12 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | Pasta | O que tem |
 |---|---|
 | `js/app.js` | Mapa, ferramentas, caderno, busca, imagens, trilha |
+| `js/perfil.js` | Os perfis: região, dados, desenhos e gaveta de cada campanha |
 | `js/camera.js` | A descida: inclinação e relevo conforme o zoom |
 | `js/cena.js` | Árvores, bichos e símbolos em pé, em WebGL |
 | `js/cidade.js` | Gerador de cidades, vilas e ruínas: distritos, quadras, casas, muralha, e o desenho visto de cima |
 | `js/predios.js` | As casas em 3D, presas ao terreno |
+| `js/predios-grego.js` | Torres, casas caiadas, cúpulas e barcos do Mediterrâneo |
 | `js/plantas.js` | O que cada tipo de lugar gera por padrão, e os usos dos distritos |
 | `js/terra.js` | Uso da terra: talhões, terraços, pastos, minas, de longe e de perto |
 | `js/elos.js` | Quem se liga a quem, calculado a partir de tudo o que foi escrito |
@@ -72,6 +82,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `assets/` | Papel, símbolos, letras e as figuras do 3D (`arvores.webp`) |
 | `data/tinta/` | O mapa de longe já pintado (feito por `ferramentas/assar.js`), para abrir depressa |
 | `ferramentas/` | Programas em Python e C que geraram `data/` e `assets/` |
+| `mundos/icaro/` | O perfil do Ícaro: `mundo.json` (o que ele sabe), `nomes.js`, `data/`, `assets/` e `imgs/` |
 | `docs/pesquisa.md` | A pesquisa que guiou o site |
 | `docs/imagens.md` | De onde veio cada imagem do mundo de exemplo e o que ainda falta |
 
@@ -79,6 +90,8 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 
 - Relevo: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen; SRTM, GMTED2010, ETOPO1 e outras fontes).
 - Costa: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Aterros e portos modernos foram retirados.
+- Costa, rios e uso do solo do perfil do Ícaro: © colaboradores do OpenStreetMap e [Overture Maps Foundation](https://overturemaps.org) (ODbL).
+- Imagens do perfil do Ícaro: de vários artistas, com os direitos deles. A lista está em `mundos/icaro/imgs/CREDITOS.md`.
 - Montanhas, matas e navios do mapa de longe: [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0.
 - Símbolos dos lugares, árvores, casas, castelos, bichos, rostos, vinhetas e a mesa de madeira: desenhados para este mapa (`ferramentas/arvores3d.py`, `simbolos2d.py`, `vinhetas.py`, `mesa.py`).
 - Personagens e parte dos lugares do mundo de exemplo: ilustrações do acervo do Fabrício, de outros artistas, com os direitos deles. A lista está em `docs/imagens.md`. As outras imagens dos lugares são fotos do próprio mapa.

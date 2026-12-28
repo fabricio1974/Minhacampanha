@@ -1,13 +1,16 @@
 // Conversa com o banco (Supabase) pela função `campanha`. O aparelho trabalha sozinho; o banco acompanha.
 import * as D from './dados.js';
-const PORTA = 'https://bfommmrznwqhxnkpfjla.supabase.co/functions/v1/campanha', CH = 'campanha-banco';
+import { P } from './perfil.js';
+const PORTA = 'https://bfommmrznwqhxnkpfjla.supabase.co/functions/v1/campanha', CH = P.nuvem ? 'campanha-banco' : 'campanha-banco-' + P.id;
 const lembrar = () => { try { return JSON.parse(localStorage.getItem(CH)) || {}; } catch { return {}; } }, anotar = () => { try { localStorage.setItem(CH, JSON.stringify({ sessao: B.sessao, rev: B.rev, sujo: B.sujo })); } catch { /* sem memória local */ } };
 export const B = { sessao: null, rev: 0, sujo: false, estado: 'fora', temSenha: null, hora: null, erro: '', ...lembrar() };
 let ouvir = () => {}, aoReceber = async () => {}, perguntar = async () => 'meu', tGrava = 0, ocupado = false, tentar = 0;
 const mudar = (estado, erro = '') => { B.estado = estado; B.erro = erro; anotar(); ouvir(B); };
-async function pedir(acao, c = {}, op = {}) { const r = await fetch(PORTA, { method: 'POST', headers: { 'content-type': 'application/json', ...(B.sessao && { 'x-sessao': B.sessao }) }, body: JSON.stringify({ acao, ...c }), ...op }); const j = await r.json().catch(() => ({ erro: 'O banco não respondeu.' })); if (!r.ok) { const e = new Error(j.erro || 'O banco não respondeu.'); e.status = r.status; e.mais = j; if (r.status === 401 && B.sessao && acao !== 'entrar' && acao !== 'mudarSenha') { B.sessao = null; mudar('fora', j.erro); } throw e; } return j; }
+async function pedir(acao, c = {}, op = {}) { if (!P.nuvem) throw new Error('Este perfil não usa o banco.'); const r = await fetch(PORTA, { method: 'POST', headers: { 'content-type': 'application/json', ...(B.sessao && { 'x-sessao': B.sessao }) }, body: JSON.stringify({ acao, ...c }), ...op }); const j = await r.json().catch(() => ({ erro: 'O banco não respondeu.' })); if (!r.ok) { const e = new Error(j.erro || 'O banco não respondeu.'); e.status = r.status; e.mais = j; if (r.status === 401 && B.sessao && acao !== 'entrar' && acao !== 'mudarSenha') { B.sessao = null; mudar('fora', j.erro); } throw e; } return j; }
 
+// só a campanha do Japão mora no banco. Os outros perfis nunca falam com ele: ficam no navegador e na cópia em arquivo
 export async function ligarBanco({ aoMudar, receber, escolher }) {
+  if (!P.nuvem) { B.sessao = null; return; }
   ouvir = aoMudar; aoReceber = receber; perguntar = escolher; D.escutar(() => { if (!B.sujo) { B.sujo = true; anotar(); } agendar(); }); D.deFora(baixarArquivo);
   addEventListener('online', () => sincronizar()); addEventListener('focus', () => { if (B.sessao && !B.sujo) sincronizar(); }); addEventListener('pagehide', () => { if (B.sujo && B.sessao) gravar({ keepalive: true }).catch(() => {}); });
   if (B.sessao) return sincronizar(); try { B.temSenha = (await pedir('estado')).temSenha; mudar('fora'); } catch { mudar('sem-rede'); }

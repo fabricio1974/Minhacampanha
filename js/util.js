@@ -1,8 +1,9 @@
 // Peças pequenas usadas por todo o site.
+import { arte } from './perfil.js';
 export const $ = s => document.querySelector(s);
 export const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'classe') e.className = v; else if (k === 'valor') e.value = v; else if (k === 'marcado') e.checked = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...f.flat().filter(x => x != null && x !== false)); return e; };
 export const icone = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + n); s.append(u); return s; };
-export const simbolo = t => `assets/marcos/${t}.webp`;
+export const simbolo = t => arte(`marcos/${t}.webp`);
 export const semAcento = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const nf = (v, d = 0) => v.toLocaleString('pt-BR', { maximumFractionDigits: d });
 export const centro = pts => { let a = 0, x = 0, y = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; } return Math.abs(a) < 1e-9 ? pts[0] : [x / (3 * a), y / (3 * a)]; };

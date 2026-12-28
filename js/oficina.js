@@ -1,9 +1,10 @@
 // Trabalhadores que pintam em segundo plano, e a altitude do terreno para a câmera, os nomes e o cursor.
+import { P, deDados } from './perfil.js';
 export const base = new URL('../', import.meta.url).href, dpr = window.devicePixelRatio || 1;
 export const nitidez = 1.5;                                 // a mesma em toda parte, para os ladrilhos guardados servirem sempre
 export const cam = {};                                    // camadas ligadas
 const nucleos = navigator.hardwareConcurrency || 4, nTrab = nucleos <= 4 ? 2 : nucleos < 8 ? 3 : nucleos < 12 ? 4 : 5, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
-const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; w.postMessage({ tipo: 'iniciar', base });
+const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; w.postMessage({ tipo: 'iniciar', base, perfil: { raiz: deDados, gaveta: P.gaveta, neve: P.neve, arvores: P.desenhos.includes('arvores'), estilo: P.estilo } });
   w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
 // poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
 const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); if (!ent) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
@@ -36,7 +37,7 @@ export function protocolos(ml) {
 /* ---------- altitude ---------- */
 export const merc = ([lo, la]) => { const s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };
 export const geo = (X, Y) => [X * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * Y))) * 180 / Math.PI];
-const indice = fetch(base + 'data/indice.json').then(r => r.json()).then(i => Object.fromEntries(Object.entries(i.d).map(([z, s]) => [z, new Set(s.split(' '))])));
+const indice = fetch(base + deDados + 'data/indice.json').then(r => r.json()).then(i => Object.fromEntries(Object.entries(i.d).map(([z, s]) => [z, new Set(s.split(' '))])));
 export const esquecerAltura = () => { prontos.clear(); pedidos.clear(); };
 const prontos = new Map(), pedidos = new Map();           // ladrilhos de altitude na memória
 function guardar(k, h) { prontos.delete(k); prontos.set(k, h); if (prontos.size > 160) prontos.delete(prontos.keys().next().value); }
@@ -46,9 +47,9 @@ export async function altitudeEm({ lng, lat }) { const [X, Y] = merc([lng, lat])
 // a melhor altitude que já está na memória, sem esperar
 export function altJa(X, Y) { for (let z = 12; z >= 8; z--) { const n = 2 ** z, x = Math.floor(X * n), y = Math.floor(Y * n), h = prontos.get(`${z}/${x}_${y}`); if (h) return ler(h, X * n - x, Y * n - y); } return alto(X, Y); }
 
-// terreno do Japão bem suavizado, sempre na memória: é ele que a câmera acompanha
-let G = null; const GX = 52 / 64, GY = 21 / 64, GN = 1 / 64 / 256 * 2;
-export const altoPronto = (async () => { const b = await createImageBitmap(await (await fetch(base + 'data/alto.webp')).blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, H = new Float32Array(b.width * b.height); for (let i = 0; i < H.length; i++) H[i] = d[i * 4] * 12; G = { H, w: b.width, h: b.height }; })().catch(e => console.error(e));
+// terreno do perfil bem suavizado, sempre na memória: é ele que a câmera acompanha
+let G = null; const GX = P.alto[0] / 64, GY = P.alto[1] / 64, GN = 1 / 64 / 256 * 2;
+export const altoPronto = (async () => { const b = await createImageBitmap(await (await fetch(base + deDados + 'data/alto.webp')).blob(), { colorSpaceConversion: 'none' }), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, H = new Float32Array(b.width * b.height); for (let i = 0; i < H.length; i++) H[i] = d[i * 4] * 12; G = { H, w: b.width, h: b.height }; })().catch(e => console.error(e));
 // o que a magia e as obras mudaram no terreno, para a câmera acompanhar também
 let D = null; export const nivelar = async tem => { D = tem ? (await tarefa({ modo: 'desnivel' })).v : null; if (D && !D.length) D = null; return D; };
 function desnivel(X, Y) { if (!D) return null; let s = null; for (const { cx: [a, b, c, d], n, G } of D) { if (X < a || Y < b || X > c || Y > d) continue; const u = (X - a) / (c - a) * (n - 1), v = (Y - b) / (d - b) * (n - 1), i = Math.min(n - 2, u | 0), j = Math.min(n - 2, v | 0), p = u - i, q = v - j, o = j * n + i; s = (s || 0) + (G[o] * (1 - p) + G[o + 1] * p) * (1 - q) + (G[o + n] * (1 - p) + G[o + n + 1] * p) * q; } return s; }
