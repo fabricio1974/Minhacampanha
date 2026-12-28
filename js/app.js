@@ -1,7 +1,7 @@
 import { NOMES } from './nomes.js';
 import { LUGARES, DOMINIOS, ROTAS, TERRAS, CORES, ATITUDES } from './tipos.js';
 import * as D from './dados.js';
-import { base, cam, protocolos, avisarTodos, altitudeEm, esquecerAltura, altJa, alto, altoPronto, ocupacao, merc } from './oficina.js';
+import { base, cam, protocolos, avisarTodos, adiantar, mover, altitudeEm, esquecerAltura, altJa, alto, altoPronto, ocupacao, merc } from './oficina.js';
 import { montarCamera, ajuste, peso, exagero, TROCA, CHAO } from './camera.js';
 import { criarCena, naTela, vista, porte } from './cena.js';
 import { montarLetras, Preso, porTudo, gravar, largura, medir } from './letras.js';
@@ -35,11 +35,13 @@ const enviarMundo = () => avisarTodos({ tipo: 'mundo', dominios: M().dominios.ma
 if (!document.createElement('canvas').getContext('webgl2')) { $('#carregando p').textContent = 'Este navegador está sem aceleração gráfica (WebGL 2), e o mapa precisa dela. Ligue-a nas configurações do navegador ou abra em outro.'; throw new Error('sem WebGL 2'); }
 ajuste.auto = M().auto3d !== false;
 await Promise.all([document.fonts.load('700 20px AlegreyaSC').catch(() => {}), document.fonts.load('30px Uncial').catch(() => {}), altoPronto]);
+/* o quanto esta máquina precisa de alívio, medido no próprio uso e lembrado: 0 nada, 1 sem serrilhado fino, 2 menos nitidez, 3 menos árvores */
+let leve = 0; try { leve = +localStorage.getItem('campanha-leve') || 0; } catch { /* sem memória local */ }
 const mapa = new maplibregl.Map({
-  container: 'mapa', attributionControl: false, dragRotate: false, pitchWithRotate: true, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, minZoom: 3.6, maxZoom: 12.8, maxPitch: 78, centerClampedToGround: false, pixelRatio: Math.min(2, window.devicePixelRatio || 1),
-  maxBounds: [[119, 20.8], [155.6, 51.2]], bounds: JAPAO, fitBoundsOptions: { padding: 30 }, clickTolerance: 5, doubleClickZoom: true, canvasContextAttributes: { antialias: true, powerPreference: 'high-performance' }, maxTileCacheSize: 160,
-  style: { version: 8, transition: { duration: 0 }, sources: { mapa: { type: 'raster', tiles: ['nanquim://{z}/{x}/{y}'], tileSize: 512, minzoom: 3, maxzoom: 12 }, chao: { type: 'raster', tiles: ['chao://{z}/{x}/{y}'], tileSize: 512, minzoom: 8, maxzoom: 12 }, mundo: { type: 'raster', tiles: ['mundo://{z}/{x}/{y}'], tileSize: 512, minzoom: 3, maxzoom: 12 }, veu: { type: 'raster', tiles: ['veu://{z}/{x}/{y}'], tileSize: 512, minzoom: 8, maxzoom: 12 }, altura: { type: 'raster-dem', tiles: ['altura://{z}/{x}/{y}'], tileSize: 512, minzoom: 7, maxzoom: 10, encoding: 'terrarium' }, traco: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
-    layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': '#8f7a52' } }, { id: 'chao', type: 'raster', source: 'chao', paint: { 'raster-fade-duration': 0 } }, { id: 'veu', type: 'raster', source: 'veu', paint: { 'raster-fade-duration': 0 } }, { id: 'mapa', type: 'raster', source: 'mapa', paint: { 'raster-fade-duration': 200 } }, { id: 'mundo', type: 'raster', source: 'mundo', paint: { 'raster-fade-duration': 0 } },
+  container: 'mapa', attributionControl: false, dragRotate: false, pitchWithRotate: true, touchPitch: false, renderWorldCopies: false, fadeDuration: 0, minZoom: 3.6, maxZoom: 12.8, maxPitch: 78, centerClampedToGround: false, pixelRatio: leve > 1 ? Math.min(1, window.devicePixelRatio || 1) : Math.min(1.75, window.devicePixelRatio || 1),
+  maxBounds: [[119, 20.8], [155.6, 51.2]], bounds: JAPAO, fitBoundsOptions: { padding: 30 }, clickTolerance: 5, doubleClickZoom: true, canvasContextAttributes: { antialias: leve < 1, powerPreference: 'high-performance' }, maxTileCacheSize: 36,
+  style: { version: 8, transition: { duration: 0 }, sources: { longe: { type: 'raster', tiles: ['nanquim://{z}/{x}/{y}'], tileSize: 512, minzoom: 3, maxzoom: 7 }, mapa: { type: 'raster', tiles: ['nanquim://{z}/{x}/{y}'], tileSize: 512, minzoom: 3, maxzoom: 12 }, chao: { type: 'raster', tiles: ['chao://{z}/{x}/{y}'], tileSize: 512, minzoom: 8, maxzoom: 12 }, mundo: { type: 'raster', tiles: ['mundo://{z}/{x}/{y}'], tileSize: 512, minzoom: 3, maxzoom: 12 }, veu: { type: 'raster', tiles: ['veu://{z}/{x}/{y}'], tileSize: 512, minzoom: 8, maxzoom: 12 }, altura: { type: 'raster-dem', tiles: ['altura://{z}/{x}/{y}'], tileSize: 512, minzoom: 7, maxzoom: 10, encoding: 'terrarium' }, traco: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    layers: [{ id: 'fundo', type: 'background', paint: { 'background-color': '#8f7a52' } }, { id: 'longe', type: 'raster', source: 'longe', paint: { 'raster-fade-duration': 0 } }, { id: 'chao', type: 'raster', source: 'chao', paint: { 'raster-fade-duration': 0 } }, { id: 'veu', type: 'raster', source: 'veu', paint: { 'raster-fade-duration': 0 } }, { id: 'mapa', type: 'raster', source: 'mapa', paint: { 'raster-fade-duration': 200 } }, { id: 'mundo', type: 'raster', source: 'mundo', paint: { 'raster-fade-duration': 0 } },
       { id: 'traco-area', type: 'fill', source: 'traco', filter: ['==', '$type', 'Polygon'], paint: { 'fill-color': '#93300f', 'fill-opacity': .16 } },
       { id: 'traco-luz', type: 'line', source: 'traco', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f6e9c6', 'line-width': 6, 'line-opacity': .7 } },
       { id: 'traco', type: 'line', source: 'traco', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#93300f', 'line-width': 2.6, 'line-dasharray': [2, 1.6] } }] },
@@ -47,7 +49,8 @@ const mapa = new maplibregl.Map({
 /* de longe vale o desenho em 2D; perto do chão ele se desfaz e aparece o terreno. O mundo (reinos e rotas) é um véu à parte */
 function camadasVista() {
   const a = ajuste.auto, temMundo = M().rotas.length + M().dominios.length + M().terras.length + M().lugares.length > 0, some = ['interpolate', ['linear'], ['zoom'], CHAO, 1, CHAO + .2, 0];
-  mapa.setLayerZoomRange('mapa', 0, a ? TROCA : 24); mapa.setLayerZoomRange('mundo', 0, a ? TROCA : 24); mapa.setLayerZoomRange('chao', a ? CHAO - .05 : 23.9, 24); mapa.setLayerZoomRange('veu', a ? CHAO - .05 : 23.9, 24);
+  mapa.setLayerZoomRange('mapa', 0, a ? TROCA : 24); mapa.setLayerZoomRange('mundo', 0, a ? TROCA : 24); mapa.setLayerZoomRange('longe', a ? CHAO - .4 : 23.9, 24); mapa.setLayerZoomRange('chao', a ? CHAO - .4 : 23.9, 24); mapa.setLayerZoomRange('veu', a ? CHAO - .4 : 23.9, 24);   // o chão começa a carregar antes de aparecer
+  for (const k of ['chao', 'veu']) mapa.setPaintProperty(k, 'raster-opacity', a ? ['step', ['zoom'], 0, CHAO - .04, 1] : 1);
   for (const k of ['mapa', 'mundo']) mapa.setPaintProperty(k, 'raster-opacity', a ? some : 1); for (const k of ['mundo', 'veu']) mapa.setLayoutProperty(k, 'visibility', temMundo ? 'visible' : 'none');
 }
 mapa.on('error', e => { if (e.error?.name !== 'AbortError') console.error(e.error); });
@@ -59,8 +62,8 @@ mapa.once('style.load', () => { camadasVista(); mapa.addLayer(cena); camera.firm
 if (M().vista) mapa.jumpTo({ center: M().vista.center, zoom: M().vista.zoom });
 /* repinta só o que mudou, sem apagar o que está na tela */
 let tRep = 0; const suja = new Set(); function repintar(...q) { q.forEach(k => suja.add(k)); clearTimeout(tRep); tRep = setTimeout(() => { if (!mapa.getSource('mapa')) return repintar(); camadasVista(); for (const k of suja) k === 'plantas' ? cena.replantar() : mapa.style.tileManagers[k]?.reload(); suja.clear(); mapa.triggerRepaint(); }, 30); }
-mapa.once('idle', () => { const c = $('#carregando'); c?.classList.add('fim'); setTimeout(() => c?.remove(), 600); });
-setTimeout(() => $('#carregando')?.classList.add('fim'), 9000);
+mapa.once('idle', () => setTimeout(() => { const c = $('#carregando'); c?.classList.add('fim'); setTimeout(() => c?.remove(), 600); }, Math.max(0, 2700 - performance.now())));   // o traço do mapa sempre termina de se desenhar
+setTimeout(() => $('#carregando')?.classList.add('fim'), 9000); setTimeout(() => avisarTodos({ tipo: 'varrer' }), 30000);
 mapa.on('moveend', () => { const c = mapa.getCenter(); M().vista = { center: [c.lng, c.lat], zoom: mapa.getZoom() }; D.salvar(false, { calado: true }); });
 mapa.on('error', e => { if (e.error?.name !== 'AbortError') console.error(e.error); });
 
@@ -130,9 +133,17 @@ const projetar = p => { const [X, Y] = merc(p); return naTela(X, Y, vista.ex ? a
 /* durante o movimento os nomes só andam; a escolha de quais cabem é refeita poucas vezes por segundo */
 let qA = 0, uA = 0, pede = true; const arrumarJa = () => { if (qA || pede) return; qA = setTimeout(() => { qA = 0; pede = true; mapa.triggerRepaint(); }, Math.max(0, 130 - (performance.now() - uA))); };
 mapa.on('render', () => { porTudo(); if (pede) { pede = false; uA = performance.now(); arrumar(); } }); mapa.on('move', arrumarJa); mapa.on('moveend', arrumarJa);
-/* máquina lenta: se o movimento engasga, o mapa se alivia sozinho (menos nitidez, depois menos árvores) */
-let alivio = 0, uQ = 0; const quadros = []; mapa.on('render', () => { const t = performance.now(); if (mapa.isMoving() && !document.hidden && t - uQ < 400) { quadros.push(t - uQ); if (quadros.length > 40) quadros.shift(); } uQ = t; });
-mapa.on('moveend', () => { if (alivio > 1 || quadros.length < 30) return; const m = quadros.slice().sort((a, b) => a - b)[quadros.length >> 1]; if (m > 42) { alivio++; quadros.length = 0; if (alivio === 1 && mapa.getPixelRatio() > 1) mapa.setPixelRatio(1); else { alivio = 2; cena.aliviar(2); } } });
+/* máquina lenta: se o movimento engasga, o mapa se alivia sozinho (menos nitidez, depois menos árvores) e lembra disso na próxima vez */
+let uQ = 0; const quadros = []; mapa.on('render', () => { const t = performance.now(); if (mapa.isMoving() && !document.hidden && t - uQ < 400) { quadros.push(t - uQ); if (quadros.length > 60) quadros.shift(); } uQ = t; });
+const aliviar = () => { if (leve > 1 && mapa.getPixelRatio() > 1) mapa.setPixelRatio(1); if (leve > 2) cena.aliviar(2); }; if (leve > 2) mapa.once('idle', aliviar);
+mapa.on('moveend', () => { if (leve > 2 || quadros.length < 45 || performance.now() < 15000) return; const m = quadros.slice().sort((a, b) => a - b)[quadros.length >> 1]; if (m > 27) { leve++; quadros.length = 0; try { localStorage.setItem('campanha-leve', leve); } catch { /* sem memória local */ } aliviar(); } });
+/* parado, adianta os ladrilhos vizinhos e os níveis acima e abaixo, para o próximo movimento já encontrar tudo pintado */
+mapa.on('movestart', () => mover(true)); mapa.on('moveend', () => mover(false));
+let tAd = 0; mapa.on('idle', () => { clearTimeout(tAd); tAd = setTimeout(() => { if (mapa.isMoving() || document.hidden) return; const z = mapa.getZoom(), c = mapa.getCenter(), [X, Y] = merc([c.lng, c.lat]), L = [], em3 = ajuste.auto && z > CHAO - .4, w = 512 * 2 ** z, mx = vista.W / w / 2, my = vista.H / w / 2, poe = (modos, n, fx, fy) => { const q = 2 ** n; for (let x = Math.floor((X - mx * fx) * q); x <= Math.floor((X + mx * fx) * q); x++) for (let y = Math.floor((Y - my * fy) * q); y <= Math.floor((Y + my * fy) * q); y++) if (L.length < 90) for (const m of modos) L.push({ ...m, z: n, x, y }); };
+  const n = Math.max(3, Math.min(12, Math.round(z))), plano = [{ modo: 'mapa' }, { modo: 'mundo' }], perto = [{ modo: 'chao' }, { modo: 'mundo', perto: true }];
+  if (!em3 || z < TROCA) { if (n < 9 || !ajuste.auto) poe(plano, Math.min(12, n + 1), 1, 1); poe(plano, n, 1.7, 1.7); if (n > 3) poe(plano, n - 1, 1.5, 1.5); }
+  if (ajuste.auto && z > 8.3) { const k = Math.max(9, n); poe(perto, k, 1.5, 1.8); if (k < 12) poe(perto, k + 1, .9, .9); }
+  adiantar(L); }, 700); });
 const enfeites = [['junco1', 146.6, 39.2, 122], ['junco2', 133.4, 42.0, 112], ['nau', 138.6, 30.2, 104]].map(([i, x, y, w]) => { const e = el('img', { src: `assets/${i}.webp`, alt: '', style: `width:${w}px;pointer-events:none;transition:opacity .3s` }); return new Preso(e, [x, y]); });
 const ALTO = { capital: 5.0, cidade: 3.1, vila: 1.3, porto: 2.5, fortaleza: 3.2, mansao: 1.9, templo: 2.9, santuario: 2.3, torre: 3.5, ponte: 1.9, acampamento: 2, arvore: 4.5, ruina: 4.0, masmorra: 2.3, covil: 2.9, cratera: 1, batalha: 2.7, cemiterio: 2.1, marco: 2.2 };
 
@@ -354,7 +365,7 @@ async function abrirCatalogo(o, modo, aoPor) {
 const tcd = $('#tocador');
 function desenharTocador() {
   const T = S.T; $('#bt-trilha').setAttribute('aria-pressed', T.tocando); tcd.hidden = !T.aberto; corpo.classList.toggle('com-som', T.aberto); if (moldura) moldura = null; if (!T.aberto) return; const f = T.fonte; $('#video').hidden = !T.faixa?.yt || !!T.erro; $('#video').classList.toggle('pronto', T.ytPronto);
-  $('#toc-corpo').replaceChildren(el('div', { classe: 'toc-nome' }, el('b', {}, f ? f === M() ? 'Trilha do mundo' : f.nome || 'Sem nome' : 'Nada tocando'), el('small', {}, T.erro || T.faixa?.nome || 'Abra um lugar e vá na aba Trilha, ou ligue “seguir o mapa”.')),
+  $('#toc-corpo').replaceChildren(el('div', { classe: 'toc-nome' }, el('b', {}, f ? f === M() ? 'Trilha do mundo' : f.nome || 'Sem nome' : 'Nada tocando'), el('small', {}, T.erro || T.faixa?.nome || 'Abra um lugar e vá na aba Trilha, ou ligue “seguir o mapa”.'), T.faixa?.yt && el('a', { classe: 'fora', href: S.listaNoYoutube(), target: '_blank', rel: 'noopener', title: 'Toca esta lista na página do YouTube, com a sua conta', onclick: () => T.tocando && S.pausar() }, 'Abrir no YouTube')),
     el('div', { classe: 'toc-bt' }, el('button', { classe: 'redondo mini', 'aria-label': 'Anterior', disabled: !f, onclick: () => S.proxima(-1) }, icone('ante')), el('button', { classe: 'redondo', 'aria-label': T.tocando ? 'Pausar' : 'Tocar', onclick: () => T.faixa ? S.pausar() : tocarVista(true) }, icone(T.tocando ? 'pausa' : 'toca')), el('button', { classe: 'redondo mini', 'aria-label': 'Próxima', disabled: !f, onclick: () => S.proxima(1) }, icone('prox')), el('div', { classe: 'modos', role: 'group', 'aria-label': 'Clima' }, MODOS.map(([k, r]) => el('button', { 'aria-pressed': String(T.modo === k), onclick: () => { T.modo = k; f ? S.tocar(f, k) : desenharTocador(); } }, r)))),
     el('div', { classe: 'toc-fim' }, el('span', { classe: 'vol' }, icone('som'), el('input', { type: 'range', min: 0, max: 100, valor: S.som().vol, 'aria-label': 'Volume', oninput: e => S.mudarVolume(+e.target.value) })), el('label', { classe: 'camada' }, el('input', { type: 'checkbox', marcado: S.som().seguir, onchange: e => { S.som().seguir = e.target.checked; D.salvar(false, { calado: true }); if (e.target.checked) tocarVista(true); } }), el('span', {}, 'Seguir o mapa'))),
     el('button', { classe: 'fechar', 'aria-label': 'Parar e fechar', onclick: S.parar }, icone('x')), el('div', { classe: 'andamento', title: 'Clique para ir a outro ponto', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); S.irPara((e.clientX - r.left) / r.width); } }, el('i', {})));

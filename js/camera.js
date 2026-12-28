@@ -35,18 +35,23 @@ export function montarCamera(mapa, { aoTrocar }) {
   mapa.unproject = p => mira(ponto(p)).ll;
 
   /* roda do mouse: zoom contínuo, preso ao ponto sob o cursor, já com a inclinação certa em cada quadro */
-  mapa.scrollZoom.disable(); let alvo = null, onde = null, t0 = 0, lento = 95;
+  mapa.scrollZoom.disable(); let alvo = null, onde = null, t0 = 0, lento = 95, vel = 0;
   function passo() {
-    const agora = performance.now(), dt = Math.min(60, agora - t0); t0 = agora; const t = mapa.transform; let z = t.zoom + (alvo - t.zoom) * (1 - Math.exp(-dt / lento)); const fim = Math.abs(alvo - z) < .003; if (fim) z = alvo;
+    const agora = performance.now(), dt = Math.min(50, agora - t0) / 1000; t0 = agora; const t = mapa.transform;
+    // mola sem balanço: a velocidade nunca dá salto, então vários toques da roda viram um movimento só
+    const om = 2000 / lento, x = om * dt, freio = 1 / (1 + x + .48 * x * x + .235 * x * x * x), falta = t.zoom - alvo, q = (vel + om * falta) * dt; vel = (vel - om * q) * freio; let z = alvo + (falta + q) * freio; const fim = Math.abs(alvo - z) < .002 && Math.abs(vel) < .02; if (fim) { z = alvo; vel = 0; }
     const { ll, h } = mira(onde), n = t.clone(), ex0 = Math.max(.02, exagero(t.zoom)), k = 1 / (40075016.68557849 * Math.cos(t.center.lat * Math.PI / 180)), m = merc([ll.lng, ll.lat]); n.setZoom(z); n.setPitch(pitch(z)); n.setBearing(ajuste.giro * peso(z)); if (peso(z) === 0) ajuste.giro = ajuste.desvio = 0;
     for (let i = 0; i < 2; i++) { n.setElevation(nivel(n.center) * exagero(z)); const a = n.screenPointToMercatorCoordinateAtZ(onde, h / ex0 * exagero(z) * k), c = maplibregl.MercatorCoordinate.fromLngLat(n.center), [lng, lat] = geo(c.x + m[0] - a.x, c.y + m[1] - a.y); if (isFinite(lng) && isFinite(lat)) n.setCenter(new maplibregl.LngLat(lng, lat)); }
     n.setElevation(nivel(n.center) * exagero(z)); delete mapa._requestedCameraState; t.apply(n, false); mapa._fireMoveEvents({}); if (fim) { alvo = null; mapa.stop(); }
   }
-  function rolar(dz, p, suave = 95) {
-    const z = mapa.transform.zoom; alvo = lim((alvo ?? z) + dz, mapa.getMinZoom(), mapa.getMaxZoom()); lento = suave; const W = mapa.transform.width, H = mapa.transform.height; onde = new maplibregl.Point(p?.x ?? W / 2, lim(p?.y ?? H / 2, H * .30 * peso(z), H)); if (mapa._roda) return;
+  function rolar(dz, p, suave = 210) {
+    const z = mapa.transform.zoom; alvo = lim((alvo ?? z) + dz, mapa.getMinZoom(), mapa.getMaxZoom()); lento = suave; const W = mapa.transform.width, H = mapa.transform.height; onde = new maplibregl.Point(p?.x ?? W / 2, lim(p?.y ?? H / 2, H * .30 * peso(z), H)); if (mapa._roda) return; vel = 0;
     mapa.stop(); mapa._roda = true; mapa._zooming = true; t0 = performance.now(); mapa._prepareEase({}, false, {}); mapa._ease(passo, () => { alvo = null; mapa._roda = false; mapa._afterEase({}); }, { animate: true, duration: 1e9, easing: x => x });
   }
-  mapa.getCanvasContainer().addEventListener('wheel', e => { e.preventDefault(); const r = mapa.getCanvasContainer().getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? 400 : 1); rolar(e.ctrlKey ? -d / 70 : -lim(d, -240, 240) / 285, { x: e.clientX - r.left, y: e.clientY - r.top }); }, { passive: false });
+  mapa.getCanvasContainer().addEventListener('wheel', e => { e.preventDefault(); const r = mapa.getCanvasContainer().getBoundingClientRect(), d = e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? 400 : 1); rolar(e.ctrlKey ? -d / 70 : -lim(d, -240, 240) / 285, { x: e.clientX - r.left, y: e.clientY - r.top }, e.ctrlKey || Math.abs(d) < 40 ? 110 : 210); }, { passive: false });
+
+  /* ao soltar o mapa, ele desliza mais um pouco e para devagar */
+  mapa.dragPan.enable({ linearity: .22, deceleration: 1500, maxSpeed: 2200, easing: t => 1 - (1 - t) ** 3 });
 
   /* liga e desliga o relevo sem salto: ele nasce plano e só depois se ergue */
   let on = false; const ver = () => { const z = mapa.transform.zoom, quer = ajuste.auto && (on ? z > TROCA - .08 : z > TROCA);

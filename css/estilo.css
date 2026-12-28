@@ -530,3 +530,4 @@ button{transition:background-color .12s,color .12s,border-color .12s,box-shadow 
   .mesa-topo{top:8px;left:8px;width:calc(48vw - 14px);height:40px;padding:0 6px 0 12px}.mesa-topo input{flex:1;width:auto;min-width:0}.mesa-topo .fechar{height:38px}
   .mesa-barra,.com-painel .mesa-barra{left:auto;right:8px;width:min(430px,52vw)}.mesa-barra button{padding:4px 2px 3px}.mesa-zoom,#teia .mesa-zoom{bottom:12px}.teia-lado{top:8px;max-height:calc(100dvh - 70px)}
 }
+.toc-nome .fora{font-size:14px;color:var(--ferrugem);line-height:1.1}

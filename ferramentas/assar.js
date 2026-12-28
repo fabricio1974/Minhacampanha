@@ -1,0 +1,10 @@
+// assa os ladrilhos do mapa de longe (níveis 3 a 7), para o site não precisar pintá-los: node assar.js <endereço local do site>
+// rode de novo, e aumente TINTA_V em js/pintor.js, sempre que o desenho do mapa mudar
+const fs = require('fs'), path = require('path'), { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+(async () => {
+  const raiz = path.join(__dirname, '..'), I = JSON.parse(fs.readFileSync(path.join(raiz, 'data/indice.json'))).v, b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 500, height: 400 } });
+  await p.goto(process.argv[2]); await p.waitForFunction(() => window.campanha?.mundo, null, { timeout: 60000 }); let n = 0, tot = 0;
+  await p.evaluate(async base => { window.O = await import(base + 'js/oficina.js'); O.avisarTodos({ tipo: 'mundo', dominios: [], rotas: [], terras: [], lugares: [] }); Object.assign(O.cam, { altitude: 0, relevo: 1, montanhas: 1, vulcoes: 1, rios: 1, florestas: 1, campos: 1, terras: 1 }); }, new URL('.', p.url()).pathname);
+  for (const z of [3, 4, 5, 6, 7]) { const l = I[z].split(' '); for (let i = 0; i < l.length; i += 4) { const R = await p.evaluate(([z, l]) => Promise.all(l.map(async k => { const [x, y] = k.split('_').map(Number), { bm } = await O.tarefa({ modo: 'mapa', z, x, y, cru: true }), c = new OffscreenCanvas(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0); const a = new Uint8Array(await (await c.convertToBlob({ type: 'image/webp', quality: .84 })).arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return [k, btoa(s)]; })), [z, l.slice(i, i + 4)]);
+    for (const [k, d] of R) { const f = path.join(raiz, 'data/tinta', String(z)); fs.mkdirSync(f, { recursive: true }); const q = Buffer.from(d, 'base64'); fs.writeFileSync(path.join(f, k + '.webp'), q); n++; tot += q.length; } } }
+  console.log(n, 'ladrilhos,', (tot / 1e6).toFixed(1), 'MB'); await b.close(); })();

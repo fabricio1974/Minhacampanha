@@ -158,6 +158,8 @@ function suave(p, fechado, n = 3) { if (fechado) return catmull(p); for (let k =
 function prepararMundo(m) {
   const cx = (pts) => pts.reduce((c, p) => [Math.min(c[0], p[0]), Math.min(c[1], p[1]), Math.max(c[2], p[0]), Math.max(c[3], p[1])], [9, 9, -9, -9]);
   MUNDO = { lugares: (m.lugares || []).map(l => ({ ...l, q: merc(l.p) })), dominios: m.dominios.filter(d => d.pts.length > 2).map(d => { const q = suave(d.pts.map(merc), true); return { ...d, q, cx: cx(q) }; }), rotas: m.rotas.filter(r => r.pts.length > 1).map(r => { const q = suave(r.pts.map(merc), false, 4); return { ...r, q, cx: cx(q) }; }), terras: prepararTerras(m) }; MUNDO.minas = semente(MUNDO.terras.filter(T => T.tipo === 'mina').map(T => T.q.join()).join('|'));
+  const marca = (g, o, pts) => ({ g, cx: cx(pts), s: cifra(JSON.stringify([g, o])) });
+  MUNDO.marcas = [...m.dominios.map(d => marca('d', [d.tipo, d.cor, d.mar, d.pts], d.pts.map(merc))), ...m.rotas.map(r => marca('r', [r.tipo, r.pts], r.pts.map(merc))), ...(m.terras || []).map(t => marca('t', [t.tipo, t.pts], t.pts.map(merc))), ...(m.lugares || []).map(l => marca('l', l, [merc(l.p)]))];
 }
 const naVista = (o, z, x, y) => { const n = 2 ** z, f = .2; return o.cx[0] * n < x + 1 + f && o.cx[2] * n > x - f && o.cx[1] * n < y + 1 + f && o.cx[3] * n > y - f; };
 // recorta o contorno numa caixa em volta do ladrilho: a sombra da aguada é pintada fora da folha, e um reino muito maior que o ladrilho apareceria preto por cima
@@ -188,12 +190,12 @@ function tela(u) { const S = Math.round(L * u), c = new OffscreenCanvas(S, S), g
 function papelaria(g, x, y, u, S, esc = 1) { const per = 2048 * esc, tx = ((x * L) % per) * u, ty = ((y * L) % per) * u; return (bm, dx = 0, dy = 0) => { const P = per * u, a = (tx + dx * u) % P, b = (ty + dy * u) % P; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const X = i * P - a, Y = j * P - b; if (X < S && Y < S && X + P > 0 && Y + P > 0) g.drawImage(bm, X, Y, P, P); } }; }
 function granular(g, x, y, u, f = .5) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = f; const P = 1024 * u; g.drawImage(R.grao, -(x * L % 1024) * u, -(y * L % 1024) * u, P, P); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
 
-async function pintar({ z, x, y, u, cam }) {
+async function pintar({ z, x, y, u, cam }) {      // devolve a tela pintada; quem chama tira dela a imagem
   const { S, c, g } = tela(u);
   // ---------- mar
   const papel = papelaria(g, x, y, u, S);
   papel(R.mar);
-  const t = achar('v', z, x, y); if (!t) return c.transferToImageBitmap();
+  const t = achar('v', z, x, y); if (!t) return c;
   const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S, sobe = z - t.z;
   const nervo = { a: NERVO[z] || 0, gx: x * L, gy: y * L, S }, terra = litoral(V.f, k, ox, oy, true, u, nervo), costa = litoral(V.c || [], k, ox, oy, false, u, nervo);
   g.lineJoin = g.lineCap = 'round';
@@ -225,14 +227,14 @@ async function pintar({ z, x, y, u, cam }) {
   await glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra });
   if (cam.altitude) { const q = achar('d', z, x, y); if (q) { const A = await altitude(q); g.save(); g.clip(terra, 'evenodd'); g.globalAlpha = .5; g.globalCompositeOperation = 'multiply'; rasterar(g, A.cor, q, x, y, S); g.restore(); } }
   granular(g, x, y, u);
-  return c.transferToImageBitmap();
+  return c;
 }
 
 // ---------- camada do mundo: reinos, monstros, perigos e rotas num véu transparente, para o resto não ser repintado
 async function pintarMundo({ z, x, y, u, cam, perto }) {
   const D = MUNDO.dominios.filter(d => cam[LIGA[d.tipo]] && naVista(d, z, x, y)), Rt = cam.rotas ? MUNDO.rotas.filter(r => naVista(r, z, x, y)) : [];
   const campo = perto && z >= 10 && cam.lugares && cam.campos, lavra = cam.terras && z >= 5 && usoDaTerra(z, x, y, 24, 8, campo);
-  if (!D.length && !Rt.length && !lavra) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v.transferToImageBitmap(); }
+  if (!D.length && !Rt.length && !lavra) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v; }
   const { S, c, g } = tela(u);
   g.lineJoin = g.lineCap = 'round'; const p3 = perto && z >= 9; if (lavra) { if (p3) await lavrar(g, z, x, y, u, S, campo); else { const t = achar('v', z, x, y); if (t) { const V = await lerV(t), f = 1 << t.d; g.save(); g.clip(caminho(V.f, S * f / EXT, -(x - t.x * f) * S, -(y - t.y * f) * S, true), 'evenodd'); lavrarPena(g, z, x, y, u); g.restore(); } } }
   for (const d of D) if (d.mar) aguada(g, d, z, x, y, u, S, p3);
@@ -241,7 +243,7 @@ async function pintarMundo({ z, x, y, u, cam, perto }) {
   for (const d of D) if (d.mar) fronteira(g, d, z, x, y, u, S, p3);
   const perto10 = p3 && z >= 10 && t, V1 = perto10 && await lerV(t), f1 = t && 1 << t.d, lago = perto10 && V1.k && caminho(V1.k, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), terra1 = perto10 && caminho(V1.f, S * f1 / EXT, -(x - t.x * f1) * S, -(y - t.y * f1) * S, true), agua = perto10 && ((X, Y) => (lago && g.isPointInPath(lago, X, Y, 'evenodd')) || (X > 0 && Y > 0 && X < S && Y < S && !g.isPointInPath(terra1, X, Y, 'evenodd')));
   for (const r of Rt) if (perto10 && r.tipo !== 'maritima') { estrada(g, r, z, x, y, u, S, agua); if (cam.rios && V1.r1) { const fw = [.66, 1.2, 2.3][Math.min(2, z - 10)]; for (const c of cruzamentos(V1.r1, r, z, x, y, L * f1 / EXT, -(x - t.x * f1) * L, -(y - t.y * f1) * L, fw)) if (!agua(c[0] * u, c[1] * u)) ponte(g, c, z, u, r.tipo === 'trilha'); } } else rota(g, r, z, x, y, u, S, p3 ? { ...cam, lugares: z >= 10 ? 0 : cam.lugares, perto3: 1 } : cam);
-  return c.transferToImageBitmap();
+  return c;
 }
 // estrada vista de perto: leito de terra batida, irregular, com dois sulcos de roda. As larguras são do mundo, para casar entre ladrilhos de níveis diferentes
 const noMundo = z => 2 ** (z - 11);
@@ -302,7 +304,7 @@ function ondinhas(g, rios, k, ox, oy, u, fw, gx, gy, S) { const A = new Path2D()
 const AGUA = '#869c98';
 async function pintarChao({ z, x, y, u, cam }) {
   const wm = noMundo(z), { S, c, g } = tela(u), papel = papelaria(g, x, y, u, S, Math.max(.5, wm)), tinge = () => { g.fillStyle = 'rgba(96,126,126,.50)'; g.fillRect(0, 0, S, S); };
-  papel(R.mar); tinge(); const t = achar('v', z, x, y); if (!t) { granular(g, x, y, u); return c.transferToImageBitmap(); }
+  papel(R.mar); tinge(); const t = achar('v', z, x, y); if (!t) { granular(g, x, y, u); return c; }
   const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S, nervo = { a: Math.max(0, z - 9) * .9, gx: x * L, gy: y * L, S }, terra = litoral(V.f, k, ox, oy, true, u, nervo), costa = litoral(V.c || [], k, ox, oy, false, u, nervo);
   g.lineJoin = g.lineCap = 'round';
   // mar: raso claro junto à praia e linhas de onda
@@ -329,7 +331,7 @@ async function pintarChao({ z, x, y, u, cam }) {
   }
   g.restore();
   g.strokeStyle = TINTA; g.lineWidth = 1.7 * u; g.globalAlpha = .95; g.stroke(costa); g.globalAlpha = 1; granular(g, x, y, u, .42);
-  return c.transferToImageBitmap();
+  return c;
 }
 
 // ---------- plantas, pedras e fumaça para a cena 3D: [x, y (0 a 1 no ladrilho), altura em m, figura, tamanho, subida, acaso]
@@ -464,14 +466,39 @@ async function glifos(g, V, { z, x, y, u, S, k, ox, oy, sobe, cam, t, terra }) {
   for (const [by, tp, n, X, w] of fila) { const q = G[tp][n % G[tp].length], W = w * u, H = W * q[3] / q[2]; g.drawImage(A, q[0], q[1], q[2], q[3], X * u - W / 2, by * u - H, W, H); }
 }
 
+// ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
+const TINTA_V = 1, RASO = 7;                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
+let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open('minhacampanha-tinta-' + TINTA_V); for (const k of await caches.keys()) if (k.startsWith('minhacampanha-tinta-') && k !== 'minhacampanha-tinta-' + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
+const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
+const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
+function etiqueta({ modo, z, x, y, u, cam, perto }) {
+  const base = modo !== 'mundo', c = (base ? DA_BASE : DO_MUNDO).map(k => +!!cam[k]).join(''), n = 2 ** z, F = { d: .4, r: .4, t: .4, l: z >= 10 ? .4 + 1.6 * 2 ** (z - 11) : .4 }, M = MUNDO.marcas || [];
+  const q = M.filter(o => (base ? o.g === 't' && cam.terras : 1) && o.cx[0] * n < x + 1 + F[o.g] && o.cx[2] * n > x - F[o.g] && o.cx[1] * n < y + 1 + F[o.g] && o.cx[3] * n > y - F[o.g]).map(o => o.s).join('');
+  return { nome: `${modo}${perto ? 'P' : ''}/${z}/${x}_${y}/${u}/${c}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && !q && c === PADRAO };
+}
+const semEspera = b => createImageBitmap(b, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
+const pend = []; let folga = false;
+async function ladrilho(m, seco) {
+  const e = etiqueta(m), G = await abrirGaveta(), url = 'https://gaveta/' + e.nome;
+  if (G) { const r = await G.match(url).catch(() => null); if (r) return seco ? null : semEspera(await r.blob()); }
+  if (e.padrao && !m.cru && R.I.v[m.z]?.has(m.x + '_' + m.y)) { try { const r = await fetch(`${R.base}data/tinta/${m.z}/${m.x}_${m.y}.webp`); if (r.ok) { const b = await r.blob(); G?.put(url, new Response(b)).catch(() => {}); return seco ? null : semEspera(b); } } catch { /* pinta aqui mesmo */ } }
+  const c = await (m.modo === 'chao' ? pintarChao : m.modo === 'mundo' ? pintarMundo : pintar)(m);
+  if (c.width < 9 || !G || m.cru) return seco ? null : c.transferToImageBitmap();
+  const bm = seco ? null : await createImageBitmap(c); pend.push([url, c]); if (pend.length > 24) pend.shift(); if (folga) arquivar(); return bm;
+}
+let arquivando = false; async function arquivar() { if (arquivando) return; arquivando = true; try { const G = await abrirGaveta(); while (folga && pend.length && G) { const [url, c] = pend.pop(); await G.put(url, new Response(await c.convertToBlob({ type: 'image/webp', quality: .88 }))); } } catch (e) { pend.length = 0; } arquivando = false; }
+async function varrer() { const G = await abrirGaveta(); if (!G) return; const k = await G.keys(); for (const q of k.slice(0, Math.max(0, k.length - 1600))) await G.delete(q); }
+
 let pronto = null;
 onmessage = async ({ data: m }) => {
   if (m.tipo === 'iniciar') { pronto = iniciar(m.base); pronto.catch(e => postMessage({ erro: String(e) })); return; }
   if (m.tipo === 'mundo') { prepararMundo(m); return; }
+  if (m.tipo === 'folga') { folga = m.sim; if (folga) arquivar(); return; }
+  if (m.tipo === 'varrer') { varrer(); return; }
   try { await pronto;
     if (m.modo === 'plantas') { const r = await semear(m); postMessage({ id: m.id, ...r }, [r.v.buffer, ...(r.f ? [r.f.buffer] : [])]); return; }
     if (m.modo === 'agua') { const v = await molhado(m); postMessage({ id: m.id, v }, [v.buffer]); return; }
     if (m.modo === 'altura') { const r = await erguer(m); postMessage({ id: m.id, ...r }, r.h ? [r.bm, r.h.buffer] : [r.bm]); return; }
-    const bm = await (m.modo === 'chao' ? pintarChao : m.modo === 'mundo' ? pintarMundo : pintar)(m); postMessage({ id: m.id, bm }, [bm]); }
+    const bm = await ladrilho(m, m.seco); postMessage({ id: m.id, bm }, bm ? [bm] : []); }
   catch (e) { postMessage({ id: m.id, erro: String(e && e.stack || e) }); }
 };

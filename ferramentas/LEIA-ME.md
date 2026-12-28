@@ -20,3 +20,4 @@ Os programas ficaram como foram usados, com caminhos fixos em `/home/claude/work
 
 Python: numpy, scipy, opencv, shapely, scikit-image, mercantile, pyogrio, cairocffi, Pillow, fonttools.
 - `acervo.py`: recorta e leva ao mundo de exemplo as imagens escolhidas do acervo (lê os originais de `drive/`, que não ficam aqui).
+- `assar.js`: grava em `data/tinta/` os ladrilhos prontos do mapa de longe (níveis 3 a 7). Rode de novo, com `TINTA_V` maior em `js/pintor.js`, sempre que o desenho do mapa mudar.

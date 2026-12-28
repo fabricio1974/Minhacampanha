@@ -1,17 +1,25 @@
 // Trabalhadores que pintam em segundo plano, e a altitude do terreno para a câmera, os nomes e o cursor.
 export const base = new URL('../', import.meta.url).href, dpr = window.devicePixelRatio || 1;
-export const nitidez = dpr >= 1.75 ? Math.min(2, dpr) : 1.35;
+export const nitidez = 1.5;                                 // a mesma em toda parte, para os ladrilhos guardados servirem sempre
 export const cam = {};                                    // camadas ligadas
-const nTrab = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)), fila = [], espera = new Map(); let seq = 0;
+const nucleos = navigator.hardwareConcurrency || 4, nTrab = nucleos <= 4 ? 2 : nucleos <= 8 ? 3 : 4, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
 const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.livre = true; w.postMessage({ tipo: 'iniciar', base });
   w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.livre = true; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
 // poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
 const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); if (!ent) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
-function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, 3)) p.ok(m); if (prontas.length) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
-function girar() { for (const w of trab) { if (!w.livre) continue; let j; do j = fila.pop(); while (j && j.cancelado); if (!j) return; w.livre = false; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); } }
+function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, andando ? 1 : 3)) p.ok(m); if (prontas.length) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
+// durante o movimento um trabalhador fica de fora, para sobrar processador; no descanso, guardam o que pintaram e adiantam os vizinhos
+let emFolga = false, tF = 0; const folgar = s => { if (s !== emFolga) { emFolga = s; avisarTodos({ tipo: 'folga', sim: s }); } };
+function girar() { const dar = (w, j) => { w.livre = false; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); };
+  while (leves.length) { const w = trab.find(w => w.livre); if (!w) return; const j = leves.shift(); if (!j.cancelado) dar(w, j); }      // árvores, altitude e água são rápidas e passam na frente
+  let livres = trab.filter(w => w.livre); if (andando && nTrab > 1) livres = livres.slice(0, Math.max(0, livres.length - 1)); for (const w of livres) { let j; do j = fila.pop(); while (j && j.cancelado); if (!j && !andando) { do j = ralas.shift(); while (j && j.cancelado); } if (!j) break; dar(w, j); }
+  clearTimeout(tF); if (fila.length || leves.length || andando) folgar(false); else if (!emFolga) tF = setTimeout(() => folgar(true), 500); }
+export function mover(v) { andando = v; if (v) { ralas.length = 0; clearTimeout(tF); folgar(false); } else girar(); }
 export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
-export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); fila.push(j); girar(); });
-export const ocupacao = () => ({ fila: fila.length, esp: espera.size });
+const RAPIDAS = new Set(['plantas', 'agua', 'altura', 'planta']);
+export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) ? leves : fila).push(j); girar(); });
+export const adiantar = L => { ralas.length = 0; for (const t of L) ralas.push({ id: ++seq, t: { ...t, seco: true }, ok() {}, erro() {} }); girar(); };
+export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length });
 
 const nums = u => u.split('://')[1].split('/').map(Number);
 export function protocolos(ml) {
