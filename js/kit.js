@@ -13,7 +13,7 @@ precision highp float; precision highp int;
 const hex = l => l.map(h => `vec3(${[1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3))})`).join();
 export const TELHAS = ['#c2a266', '#75818c', '#ad6a4c', '#96704d', '#5f6b79', '#ae5a42', '#56868a', '#c9a052', '#667a8b', '#ba7352', '#eef2f0', '#5a9696', '#8a7ba0', '#bd93a0', '#b5523f', '#5f8394', '#cf9f42', '#a39080', '#dcc59a', '#978459', '#7b9f95', '#cbae80', '#a86548', '#b98a4e',
   '#c07a55', '#a8694b', '#cd9470', '#a39882', '#f1e8d6', '#d8bc8d', '#5a87a0', '#c99d58',
-  /* copas, de 32 em diante: pinho, cedro, carvalho, faia, salgueiro, cerejeira, bordo, ouro, ferrugem, feérica, neve, cinza */ '#4d6a47', '#3f5c48', '#6d8748', '#8ca155', '#a3ad66', '#dfa3ae', '#bb5534', '#d2a03e', '#a8764a', '#b394c6', '#dfe7e2', '#80786a'];
+  /* copas, de 32 em diante: pinho, cedro, carvalho, faia, salgueiro, cerejeira, bordo, ouro, ferrugem, feérica, neve, cinza, feérica azul, folha escura, flor branca, folha velha */ '#6b7d54', '#5d7252', '#98a35f', '#a6b069', '#a3a96c', '#d9a3aa', '#cf8a55', '#d6ac5a', '#c97f48', '#a98fb4', '#e9ebe4', '#80786a', '#74a298', '#87955a', '#d3d8a8', '#b3a865'];
 export const PAREDES = ['#ecdcbb', '#a27c57', '#bdb09a', '#a59f90', '#a5503a', '#f1e8d6', '#cdc0a4', '#d9b987', '#6a5a51', '#c9dbe0', '#eedfbf', '#8a6343', '#e2d6cc', '#a89c8a',
   '#dcc398', '#c4b69b', '#f3ecdd', '#d2b283', '#dcba7e', '#f1e9d8', '#7c5638', '#dcb294', '#8f7a66', '#b09a80', '#9c7b62'];
 const VS = CAB + `
@@ -65,7 +65,7 @@ void main(){
   else if (m==2||m==21) { c=vec3(.440,.300,.190)*(.88+.24*ac); if (m==21) { c=vec3(.545,.385,.250); float r=l.z/1.0; c*=.86+.24*h(vec2(floor(r),ac)); t=.5*risco(.5-abs(fract(r)-.5),.06,px)*fino; } }
   else if (m==4) { c=vec3(.235,.165,.115); ace=step(.35,h(vec2(floor(l.x*.7)+floor(l.z*.4)*7.,ac*19.+floor(l.y*.7)))); }
   else if (m==5) { c=vec3(.455,.290,.175)*(.9+.2*ac); t=.5*risco(abs(fract(u/.55)-.5)*.55,.03,px)*fino; }
-  else if (m==6) { c=vec3(.845,.665,.300)*(.92+.2*max(0.,n.z)); }
+  else if (m==6) { c=vec3(.845,.665,.300)*(.92+.2*max(0.,n.z)); if (hz>.05&&n.z>.2) { vec2 g=l.xy*1.5; g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c*=.86+.24*s; t=.42*risco(abs(length(f)-.40),.05,px*1.5)*step(.35,s)*fino; } }
   else if (m==8||m==23) { int k=mt.y; vec3 a=T[clamp(k,0,${TELHAS.length - 1})]; c=m==8?a:mix(a,vec3(.93,.87,.74),.75); c*=.92+.14*vn(vec2(u*.4,v*.8)+ac*3.); t=.22*risco(abs(vn(vec2(u*.9,v*.16)+ac*13.)-.5)*2.,.05,px)*fino; }
   else if (m==9) { c=mix(P[clamp(mt.z,0,${PAREDES.length - 1})],vec3(.80,.72,.57),.35)*(.93+.10*ac)*1.04; c*=.93+.12*vn(l.xy*.5+ac*7.); t=.11*risco(abs(vn(l.xy*.8+ac*11.)-.5)*2.,.03,px)*fino; c*=.86+.14*smoothstep(.1,1.3,bd); }
   else if (m==10||m==28) { float k=vn(l.xy*1.3+l.z*1.1+ac*9.); c=m==28?mix(vec3(.640,.480,.560),vec3(.850,.700,.735),k):mix(vec3(.425,.470,.300),vec3(.610,.630,.405),k); vec2 g=vec2(u*1.1,v*1.2); vec2 r=fract(g)-.5; float s=h(floor(g)+ac); t=.45*step(.55,s)*risco(abs(length(r+vec2(0.,.25))-.42),.05,px)*step(-.05,r.y)*fino; }
@@ -77,13 +77,13 @@ void main(){
   else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=l.xy/3.2+vec2(ac*5.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
   else if (m==20) { c=vec3(.900,.815,.660)*.86; t=.42*risco(abs(fract(atan(l.y,l.x)*7.)-.5)*.6,.03,px)*fino; }
   else if (m==30) c=vec3(.250,.170,.105);
-  else if (m==38) { float k=px*1.6; if (px<.45) { float r=abs(fract((l.x*.42+l.y*.9)/1.05+.10*vn(l.xy*.4))-.5); if (r<.27+.06*vn(l.xy*.8)) discard; } else if (mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; c=vec3(.330,.235,.140); }
+  else if (m==38) { vec2 w=vec2(l.x*ex.x-l.y*ex.y,l.x*ex.y+l.y*ex.x); if (px<.40) { float r=abs(fract((w.x*.75+w.y*.66)/.82+.22*vn(w*.3))-.5); if (r<.30+.10*vn(l.xy*.7)) discard; } else if (mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; c=vec3(.455,.345,.215); }
   else if (m==36||m==37) { // chão de masmorra: lajotas, com a malha de quadrados do jogo (4 passos); 37 é o clarão de uma tocha
-    vec2 g=l.xy/2.+vec2(.5*mod(floor(l.y/2.),2.),0.); float id=h(floor(g)+floor(ac*31.)); c=mix(P[clamp(mt.z,0,${PAREDES.length - 1})],vec3(.60,.55,.47),.55)*(.80+.22*id); c*=.90+.16*vn(l.xy*.35+ac*7.); vec2 f=min(fract(g),1.-fract(g))*2., q=min(fract(l.xy/4.),1.-fract(l.xy/4.))*4.; t=max(.30*risco(min(f.x,f.y),.04,px)*step(.30,id)*fino,.55*risco(min(q.x,q.y),.05,px)*medio);
+    vec2 g=l.xy/2.+vec2(.5*mod(floor(l.y/2.),2.),0.); float id=h(floor(g)+floor(ac*31.)); c=mix(P[clamp(mt.z,0,${PAREDES.length - 1})],vec3(.60,.55,.47),.55)*(.80+.22*id); c*=.90+.16*vn(l.xy*.35+ac*7.); vec2 f=min(fract(g),1.-fract(g))*2., q=min(fract(l.xy/4.),1.-fract(l.xy/4.))*4.; t=max(.30*risco(min(f.x,f.y),.04,px)*step(.30,id)*fino,.55*risco(min(q.x,q.y),.05,px)*medio); if (mt.z==1) { float e=vn(l.xy*.28+ac*5.), s=vn(l.xy*1.1); c=mix(vec3(.560,.465,.345),vec3(.690,.590,.445),e)*(.90+.18*s); t=max(.45*risco(abs(vn(l.xy*.55+9.)-.5)*3.,.05,px)*step(.55,e)*fino,.34*risco(min(q.x,q.y),.05,px)*medio); }
     if (m==37) { vec2 b=vec2(bo.w,bo.x)-.5; float d=length(b)*2.+.05*sin(atan(b.y,b.x)*7.+ac*9.); if (d>1.) discard; c=mix(c,vec3(.98,.76,.42),(1.-d)*(1.-d)*.75+.10*step(d,.62)); ace=(1.-d)*.55; } }
-  else if (m==31||m>32) { // copa: três tons de aguada com a beira quebrada, e riscos curtos de folha onde a luz vira
-    vec2 g=l.xy*vec2(.62,.58)+l.z*vec2(.41,-.47)+ac*19.; float k=vn(g*1.35)*.65+vn(g*3.1)*.35, z=dot(vec3(n.x*ex.x-n.y*ex.y,n.x*ex.y+n.y*ex.x,n.z),vec3(-.44,-.38,.81))+(k-.5)*.95; c=(m==33?vec3(.445,.550,.300):m==34?vec3(.300,.425,.290):m==35?vec3(.880,.650,.695):T[clamp(mt.y,0,${TELHAS.length - 1})])*(.92+.16*ac); c=z<.02?c*vec3(.66,.70,.72):z<.52?c*.90:mix(c,vec3(.93,.90,.66),.26);
-    t=max(.62*risco(abs(z-.02)*1.5,.03,px*.8)*step(.42,vn(g*2.3+7.)),.34*risco(abs(z-.52)*1.6,.02,px*.8)*step(.60,vn(g*2.6+3.)))*medio; }
+  else if (m==31||m>32) { // copa: aguada macia, clara do lado da luz e escura embaixo, com risquinhos curvos de folha só na passagem da sombra
+    vec2 g=l.xy*vec2(.62,.58)+l.z*vec2(.41,-.47)+ac*19.; float k=vn(g*1.1)*.5+vn(g*2.9)*.5, z=dot(vec3(n.x*ex.x-n.y*ex.y,n.x*ex.y+n.y*ex.x,n.z),vec3(-.50,-.42,.76))+(k-.5)*.55; c=(m==33?vec3(.640,.675,.425):m==34?vec3(.445,.515,.355):m==35?vec3(.880,.690,.700):T[clamp(mt.y,0,${TELHAS.length - 1})]*vec3(1.045,.985,.97))*(.93+.14*ac); vec3 fu=mix(vec3(dot(c,vec3(.4,.5,.1))),c,.86)*vec3(.68,.68,.62); c=mix(fu,c,smoothstep(-.62,.34,z)); c=mix(c,vec3(.955,.925,.730),smoothstep(.55,1.15,z)*.34);
+    vec2 q=g*1.9; q.x+=.5*mod(floor(q.y),2.); vec2 f=fract(q)-.5; float id=h(floor(q)+3.), arco=abs(length(f*vec2(1.,1.25)+vec2(0.,.12))-.30)/1.9; t=.50*risco(arco,.022,px*.8)*step(.0,f.y+.06)*step(.62,id)*smoothstep(.62,.25,abs(z+.02))*medio; }
   else if (m==32) { c=vec3(.470,.345,.235)*(.88+.24*ac); t=.42*risco(abs(vn(vec2(u*1.9,v*.45)+ac*13.)-.5)*1.6,.04,px)*fino; }
   else c=vec3(.7);
   if (m==0&&mt.z==8) c=mix(c,vec3(.665,.580,.490),(1.-smoothstep(.12,.50,bd))*.55*medio);
