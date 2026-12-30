@@ -25,20 +25,24 @@ async function vizinhos(t, z) { const L_ = [], l = L * 2 ** (z - t.z), k = l / E
 function curvaDe(Q, v, u, falha) { const { F, w: n, a: na, h, ox, oy } = Q, p = new Path2D(), m = (a, b) => (v - a) / (b - a), i0 = Math.max(0, Math.floor(-ox / h) - 1), j0 = Math.max(0, Math.floor(-oy / h) - 1), i1 = Math.min(n - 1, Math.ceil((L - ox) / h) + 1), j1 = Math.min(na - 1, Math.ceil((L - oy) / h) + 1); for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const o = j * n + i, a = F[o], b = F[o + 1], c = F[o + n + 1], d = F[o + n], k = (a > v) | (b > v) << 1 | (c > v) << 2 | (d > v) << 3; if (!k || k === 15 || falha && falha(ox + i * h, oy + j * h)) continue;
   const N = [i + m(a, b), j], Le = [i + 1, j + m(b, c)], Su = [i + m(d, c), j + 1], O = [i, j + m(a, d)], liga = (q, r) => { p.moveTo((q[0] * h + ox) * u, (q[1] * h + oy) * u); p.lineTo((r[0] * h + ox) * u, (r[1] * h + oy) * u); };
   if (k === 1 || k === 14) liga(O, N); else if (k === 2 || k === 13) liga(N, Le); else if (k === 3 || k === 12) liga(O, Le); else if (k === 4 || k === 11) liga(Le, Su); else if (k === 6 || k === 9) liga(N, Su); else if (k === 7 || k === 8) liga(O, Su); else { liga(O, N); liga(Le, Su); } } return p; }
-async function pintarMar(g, { z, x, y, u, S, t }) {
-  const vz = t ? await vizinhos(t, z) : [], alcance = 270 * Math.max(.5, noMundo(z)), beira = vz.some(([, tx, ty, l, c]) => temBeira(c, l / EXT, tx * l - x * L, ty * l - y * L, L, alcance));
-  const wr = Math.max(.5, noMundo(z)), n9 = 2 ** (9 - z), gx = x * L, gy = y * L, N = beira ? 256 : 96, im = new ImageData(N, N), D = im.data, P = profundidade(), M = R.profM, ep = 2 ** (M.z - z) * 32 / L;
-  const F1 = beira && await distanciaDaTerra(vz, z, x, y, 30 * wr, wr), f2 = beira && await campoDaTerra(vz, S, z, x, y, 210 * wr);
+// longe: o mapa em 2D usa as mesmas cores; só a faixa rasa estreita com o zoom, e a mancha acompanha a tela em vez do mundo
+const FAIXA = { 9: 1, 8: .64, 7: .44, 6: .31, 5: .23, 4: .17, 3: .13 };
+async function pintarMar(g, { z, x, y, u, S, t, longe }) {
+  const fx = longe ? FAIXA[z] ?? 1 : 1;
+  const vz = t ? await vizinhos(t, z) : [], alcance = 270 * Math.max(.5, noMundo(z)) * fx, beira = vz.some(([, tx, ty, l, c]) => temBeira(c, l / EXT, tx * l - x * L, ty * l - y * L, L, alcance));
+  const wr = Math.max(.5, noMundo(z)), n9 = longe ? 1 : 2 ** (9 - z), gx = x * L, gy = y * L, N = beira ? 256 : 96, im = new ImageData(N, N), D = im.data, P = profundidade(), M = R.profM, ep = 2 ** (M.z - z) * 32 / L;
+  const F1 = beira && await distanciaDaTerra(vz, z, x, y, 30 * wr, wr), f2 = beira && await campoDaTerra(vz, S, z, x, y, 210 * wr * fx);
   const poe = (c, w) => { r += (c[0] - r) * w; v += (c[1] - v) * w; b += (c[2] - b) * w; }; let r = 0, v = 0, b = 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const X = (i + .5) * L / N, Y = (j + .5) * L / N, a9 = (gx + X) * n9, b9 = (gy + Y) * n9, borra = (vn(a9 / 5, b9 / 5, 141) - .5) * .7 + (vn(a9 / 1.3, b9 / 1.3, 142) - .5) * .3;
-    const px = Math.max(0, Math.min(P.w - 1.01, (gx + X) * ep - M.x0 * 32 - .5)), py = Math.max(0, Math.min(P.h - 1.01, (gy + Y) * ep - M.y0 * 32 - .5)), pi = px | 0, pj = py | 0, pu = px - pi, pv = py - pj, q = (pj * P.w + pi) * 4, pr = (P.d[q] * (1 - pu) + P.d[q + 4] * pu) * (1 - pv) + (P.d[q + P.w * 4] * (1 - pu) + P.d[q + P.w * 4 + 4] * pu) * pv + borra * (z < 10 ? 15 : 26);
+    const qx = (gx + X) * ep - M.x0 * 32 - .5, qy = (gy + Y) * ep - M.y0 * 32 - .5, tx = (vn(qx / 2.7, qy / 2.7, 145) - .5) * 2.6 + (vn(qx / .8, qy / .8, 146) - .5) * .7, ty = (vn(qx / 2.7, qy / 2.7, 147) - .5) * 2.6 + (vn(qx / .8, qy / .8, 148) - .5) * .7,   // o mapa de profundidade é grosso: o tremor desfaz a beira reta dele
+      px = Math.max(0, Math.min(P.w - 1.01, qx + tx)), py = Math.max(0, Math.min(P.h - 1.01, qy + ty)), pi = px | 0, pj = py | 0, pu = px - pi, pv = py - pj, q = (pj * P.w + pi) * 4, pr0 = (P.d[q] * (1 - pu) + P.d[q + 4] * pu) * (1 - pv) + (P.d[q + P.w * 4] * (1 - pu) + P.d[q + P.w * 4 + 4] * pu) * pv + borra * (z < 10 ? 15 : 26), borda = liso(2, 14, Math.min(qx, qy, P.w - 1 - qx, P.h - 1 - qy) + tx * 3), pr = pr0 * borda + (175 + borra * 40) * (1 - borda);   // para lá do mundo desenhado, mar fundo
     [r, v, b] = MAR.meio; const luz = .97 + .06 * vn(a9 / 46, b9 / 30, 143); poe(MAR.fundo, .42 * liso(26, 40, pr) + .38 * liso(80, 100, pr) + .2 * liso(125, 150, pr));
     if (beira) { const f = f2(X, Y) + borra * .10; poe(MAR.perto, .8 * liso(.07, .12, f)); poe(MAR.raso, .75 * liso(.24, .29, f)); poe(MAR.areia, .62 * liso(.40, .47, f)); }
     const o = (j * N + i) * 4; D[o] = r * luz; D[o + 1] = v * luz; D[o + 2] = b * luz; D[o + 3] = 255 * FORCA_MAR; }
   const c = new OffscreenCanvas(N, N); c.getContext('2d').putImageData(im, 0, 0); g.drawImage(c, 0, 0, S, S);
   g.lineCap = g.lineJoin = 'round';
   // três linhas que acompanham a costa, cada vez mais fracas, de ponta fina e com falhas longas
-  if (beira) { const some = (s, k) => (X, Y) => vn((gx + X) / 58, (gy + Y) / 58, s) > k; for (const [d, w, a, s, k] of [[7, 1.2, .58, 151, .74], [15.5, 1.05, .38, 152, .64], [27, .95, .24, 153, .56]]) { g.globalAlpha = a; g.strokeStyle = '#33474b'; g.lineWidth = w * .5 * u; g.stroke(curvaDe(F1, -d * wr, u, some(s, k + .05))); g.lineWidth = w * u; g.stroke(curvaDe(F1, -d * wr, u, some(s, k))); } g.globalAlpha = 1; }
+  if (beira && (!longe || z >= 6)) { const some = (s, k) => (X, Y) => vn((gx + X) / 58, (gy + Y) / 58, s) > k; for (const [d, w, a, s, k] of [[7, 1.2, .58, 151, .74], [15.5, 1.05, .38, 152, .64], [27, .95, .24, 153, .56]]) { g.globalAlpha = a; g.strokeStyle = '#33474b'; g.lineWidth = w * .5 * u; g.stroke(curvaDe(F1, -d * wr, u, some(s, k + .05))); g.lineWidth = w * u; g.stroke(curvaDe(F1, -d * wr, u, some(s, k))); } g.globalAlpha = 1; }
   ondas(g, z, x, y, u, f2);
 }
 // ondinhas em til, em grupos de duas a quatro, com clareiras de água lisa entre os grupos

@@ -223,13 +223,14 @@ async function pintar({ z, x, y, u, cam }) {      // devolve a tela pintada; que
   // ---------- mar
   const papel = papelaria(g, x, y, u, S);
   papel(R.mar);
-  const t = achar('v', z, x, y); if (!t) return c;
+  const t = achar('v', z, x, y); if (!t) { await pintarMar(g, { z, x, y, u, S, longe: true }); return c; }
   const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S, sobe = z - t.z;
   const nervo = { a: NERVO[z] || 0, gx: x * L, gy: y * L, S }, terra = litoral(V.f, k, ox, oy, true, u, nervo), costa = litoral(V.c || [], k, ox, oy, false, u, nervo);
   g.lineJoin = g.lineCap = 'round';
-  // sombra do mar junto à costa
-  const lim = Math.min(1, .55 + (z - 4) * .12);
-  penumbra(g, terra, S, 40 * u * lim, 'rgba(58,36,18,.80)'); penumbra(g, terra, S, 10 * u, 'rgba(50,30,14,.38)');
+  // o mesmo mar do chão visto de perto, para a cor não pular na troca; rente à praia, a espuma
+  const lim = Math.min(1, .55 + (z - 4) * .12), esp = Math.min(1, .45 + (z - 5) * .14);
+  await pintarMar(g, { z, x, y, u, S, t, longe: true });
+  g.strokeStyle = '#f3ecd2'; g.globalAlpha = .30; g.lineWidth = 6.3 * esp * u; g.stroke(costa); g.globalAlpha = .55; g.lineWidth = 3 * esp * u; g.stroke(costa); g.globalAlpha = 1;
   // ---------- terra
   g.save(); g.clip(terra, 'evenodd'); papel(R.terra);
   if (cam.altitude) { const q = achar('d', z, x, y); if (q) { const A = await altitude(q); g.globalAlpha = .5; g.globalCompositeOperation = 'multiply'; rasterar(g, A.cor, q, x, y, S); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
@@ -242,9 +243,9 @@ async function pintar({ z, x, y, u, cam }) {      // devolve a tela pintada; que
     const onda = { gx: x * L, gy: y * L, a: z >= 10 ? 12 : z >= 8 ? 5 : 2 };
     let rios = V.r || [], fw = 1; if (z >= 11 && V.r1) { rios = V.r1; fw = z === 11 ? 1 : 1.5; } else if (sobe > 0) fw = Math.min(2.4, 1 + .35 * sobe);
     g.fillStyle = TINTA; g.globalAlpha = .93; g.fill(fitas(rios, k, ox, oy, u, fw, 0, 0, onda)); g.globalAlpha = 1;
-    g.fillStyle = '#86694a'; g.fill(fitas(rios, k, ox, oy, u, fw, 1.75 * u, 2.1 * u, onda));
-    if (V.k) { const lg = litoral(V.k, k, ox, oy, true, u, nervo), bl = litoral(V.kl || [], k, ox, oy, false, u, nervo), raso = Math.max(...V.k.map(a => { let x = a[0], y = a[1], x0 = x, x1 = x, y0 = y, y1 = y; for (let i = 2; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return Math.min(x1 - x0, y1 - y0) * k; })); g.save(); g.clip(lg, 'evenodd'); papel(R.mar, 700, 300);
-      penumbra(g, avesso(lg, S), S, Math.min(14 * u * lim, raso * .3), raso > 18 * u ? 'rgba(50,30,14,.55)' : 'rgba(50,30,14,.12)'); g.restore();
+    g.fillStyle = AGUA; g.fill(fitas(rios, k, ox, oy, u, fw, 1.75 * u, 2.1 * u, onda));
+    if (V.k) { const lg = litoral(V.k, k, ox, oy, true, u, nervo), bl = litoral(V.kl || [], k, ox, oy, false, u, nervo), raso = Math.max(...V.k.map(a => { let x = a[0], y = a[1], x0 = x, x1 = x, y0 = y, y1 = y; for (let i = 2; i < a.length; i += 2) { x += a[i]; y += a[i + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return Math.min(x1 - x0, y1 - y0) * k; })); g.save(); g.clip(lg, 'evenodd'); papel(R.mar, 700, 300); g.fillStyle = 'rgba(112,146,146,.72)'; g.fillRect(0, 0, S, S);   // a mesma água do mar raso
+      penumbra(g, avesso(lg, S), S, Math.min(12 * u * lim, raso * .3), raso > 18 * u ? 'rgba(200,216,200,.55)' : 'rgba(200,216,200,.12)'); g.restore();
       g.strokeStyle = TINTA; g.lineWidth = 1.25 * u; g.stroke(bl); }
   }
   g.restore();
@@ -644,7 +645,7 @@ async function folhaDaCidade(m) {
 }
 const nitidezFolha = 1.5;
 // ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
-const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 12, mundo: 9, luz: 1 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
+const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 2, chao: 13, mundo: 9, luz: 1 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
 let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open(PF.gaveta + TINTA_V); for (const k of await caches.keys()) if (k.startsWith(PF.gaveta) && k !== PF.gaveta + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
 const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
@@ -657,7 +658,7 @@ function etiqueta({ modo, z, x, y, u, cam, perto }) {
 }
 const semEspera = b => createImageBitmap(b, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
 // o mapa de longe já vem pintado: primeiro do servidor rápido; se ele demorar ou falhar, a cópia do próprio site entra na corrida
-const pronta = c => new Promise(ok => { const U = [R.longe && R.longe + c.replace(/^tinta\//, ''), R.dados + c].filter(Boolean); let i = 0, n = 0, t = 0; const vai = () => { clearTimeout(t); if (i >= U.length) return; const u = U[i++]; if (i < U.length) t = setTimeout(vai, 1500); fetch(u).then(r => r.ok ? r.blob() : null).catch(() => null).then(b => { if (b) { clearTimeout(t); return ok(b); } if (++n === U.length) ok(null); else vai(); }); }; vai(); });
+const pronta = c => new Promise(ok => { const U = [R.longe && R.longe + c.replace(/^tinta\//, ''), R.dados + c + '?v=' + FEITIO.mapa].filter(Boolean); let i = 0, n = 0, t = 0; const vai = () => { clearTimeout(t); if (i >= U.length) return; const u = U[i++]; if (i < U.length) t = setTimeout(vai, 1500); fetch(u).then(r => r.ok ? r.blob() : null).catch(() => null).then(b => { if (b) { clearTimeout(t); return ok(b); } if (++n === U.length) ok(null); else vai(); }); }; vai(); });
 const pend = []; let folga = false;
 async function ladrilho(m, seco) {
   const e = etiqueta(m), G = await abrirGaveta(), url = 'https://gaveta/' + e.nome;
