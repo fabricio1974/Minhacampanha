@@ -63,7 +63,7 @@ void main(){
       float z=h(vec2(n,ac*17.)), jan=step(.28,k)*step(k,.72)*step(1.35,v)*step(v,min(H-.7,2.75)); if (z>.42) c=mix(c,vec3(.24,.17,.12),jan*.85*clamp(1.6-px,.0,1.)); if (z>.42 && N>0.) ace=jan*step(.40,h(vec2(n*3.1+2.,ac*7.)))*clamp(2.2-px,0.,1.); if (z<.16) c=mix(c,vec3(.33,.21,.13),step(.18,k)*step(k,.82)*step(v,2.6)*clamp(1.6-px,0.,1.)); if (alto<.0) c*=.8; }
     t=max(t,.85*traco(min(min(u,L-u),max(0.,H-uv.y)),.10,max(px,.05))*lon); c*=.86+.14*smoothstep(0.,2.4,uv.y);
   }
-  c=mix(c*luz,vec3(.17,.10,.05),t*.9); c*=A.yzw; if (N>0. && tipo.z==0 && fo!=1 && fo!=3 && fo!=7 && fo!=11) ace=max(ace, clamp((px-.9)/1.6,0.,1.)*step(.42,fract(ac*13.7))*.62*smoothstep(uv.w*.05,uv.w*.4,uv.y)); c=mix(c,vec3(1.,.80,.42),ace*N); o=vec4(mix(c,C,clamp(nev,0.,1.)),1.);
+  c=mix(c*luz,vec3(.17,.10,.05),t*.9); { vec3 noite=mix(c,vec3(dot(c,vec3(.32,.55,.13))),.35)*vec3(.40,.43,.50)+vec3(.028,.047,.11); c=mix(c*A.yzw,noite,min(1.,N*1.1)); } if (N>0. && tipo.z==0 && fo!=1 && fo!=3 && fo!=7 && fo!=11) ace=max(ace, clamp((px-.9)/1.6,0.,1.)*step(.42,fract(ac*13.7))*.62*smoothstep(uv.w*.05,uv.w*.4,uv.y)); c=mix(c,vec3(1.,.80,.42),ace*N); o=vec4(mix(c,C,clamp(nev,0.,1.)),1.);
 }`;
 /* torno: q = (cosseno, seno, anel 0 a 5, volta 0 a 12). Cada perfil diz raio e altura dos seis anéis */
 const VT = CAB + `
@@ -86,7 +86,7 @@ void main(){
   vec2 tg = i>=2 ? (i==2 ? r2-r : i==5 ? r-r0 : r2-r0) : r2*0.+vec2(0.,1.); vec2 nn = normalize(vec2(tg.y, -tg.x*b.x)+1e-5); vec2 dir=vec2(cs.x*cosa-cs.y*sina, cs.x*sina+cs.y*cosa); vec3 n=normalize(vec3(dir*abs(nn.x), max(nn.y,0.)));
   luz = .60+.50*max(0.,dot(n,vec3(-.52,-.44,.73))); aro = abs(dot(n,O)); tipo=ivec3(p, int(c.y+.5), int(c.z+.5)); ac=c.w; uv=vec4(q.w*.5235988*b.x, z-z0, hc, float(i)); nev=smoothstep(1.35,F.y,gl_Position.w/E.w)*.62;
 }`, FT = CAB + `
-in vec4 uv; in float nev; in float luz; in float aro; flat in ivec3 tipo; flat in float ac; uniform vec3 C; uniform vec4 A; out vec4 o;` + CORES + `
+in vec4 uv; in float nev; in float luz; in float aro; flat in ivec3 tipo; flat in float ac; uniform vec3 C; uniform vec4 A; uniform float N; out vec4 o;` + CORES + `
 void main(){ float px=max(length(vec2(dFdx(uv.x),dFdy(uv.x))),length(vec2(dFdx(uv.y),dFdy(uv.y)))), t=0.; vec3 c; bool topo = uv.w>1.5 || tipo.x==3 || tipo.x==6; float u=uv.x, v=uv.y;
   if (topo) { c=T[clamp(tipo.y,0,23)]*(.94+.14*ac);
     if (tipo.x==0||tipo.x==5) t=.30*traco(abs(fract(v/1.5)-.5)*1.5,.05,px)*clamp(1.4-px*2.,0.,1.);
@@ -97,7 +97,7 @@ void main(){ float px=max(length(vec2(dFdx(uv.x),dFdy(uv.x))),length(vec2(dFdx(u
     if (A.x>0.&&tipo.x!=6) c=mix(c,vec3(.97,.965,.945),A.x*smoothstep(.0,.30,luz-.66)); }
   else { c=P[clamp(tipo.z,0,13)]*(.95+.09*ac); if (tipo.z==2||tipo.z==6||tipo.z==8||tipo.z==13||tipo.z==9) { vec2 g=vec2(u/2.1+.5*mod(floor(v/1.25),2.),v/1.25); c*=.91+.14*h(floor(g)); t=.26*traco(min(abs(fract(g.x))*2.1,abs(fract(g.y))*1.25),.05,px)*clamp(1.4-px*2.,0.,1.); } else if (tipo.z==11) t=.35*traco(abs(fract(v/.95)-.5)*.95,.06,px)*clamp(1.4-px*2.,0.,1.);
     float k=fract(u/3.1), n=floor(u/3.1), al=mod(v,4.2); if (h(vec2(n,floor(v/4.2)+ac*9.))>.45) c=mix(c,vec3(.24,.17,.13),step(.38,k)*step(k,.64)*step(1.5,al)*step(al,3.0)*step(v,uv.z-.5)*.85*clamp(1.6-px,0.,1.)); if (abs(u-1.6)<.85&&v<2.3) c=mix(c,vec3(.28,.18,.12),.9*clamp(1.6-px,0.,1.)); c*=.86+.14*smoothstep(0.,2.4,v); }
-  float bo=abs(uv.w-1.5); t=max(t,.75*(1.-smoothstep(.10,.34,aro))*clamp(1.7-px*.5,.25,1.)); c=mix(c*luz,vec3(.17,.10,.05),t*.88); c*=A.yzw; o=vec4(mix(c,C,clamp(nev,0.,1.)),1.); }`;
+  float bo=abs(uv.w-1.5); t=max(t,.75*(1.-smoothstep(.10,.34,aro))*clamp(1.7-px*.5,.25,1.)); c=mix(c*luz,vec3(.17,.10,.05),t*.88); { vec3 noite=mix(c,vec3(dot(c,vec3(.32,.55,.13))),.35)*vec3(.40,.43,.50)+vec3(.028,.047,.11); c=mix(c*A.yzw,noite,min(1.,N*1.1)); } o=vec4(mix(c,C,clamp(nev,0.,1.)),1.); }`;
 /* a caixa: [lado x, lado y, nível (0 chão, 1 alto da parede, 2 beiral, 3 cumeeira), face] */
 const caixa = () => { const O = [], quad = (a, b, c, d, f) => { for (const v of [a, b, c, a, c, d]) O.push(...v, f); }, A = [-.5, -.5], B = [.5, -.5], C = [.5, .5], D = [-.5, .5]; for (const [p, q, f] of [[A, B, 0], [B, C, 1], [C, D, 2], [D, A, 3]]) quad([...p, 0], [...q, 0], [...q, 1], [...p, 1], f); quad([...A, 2], [...B, 2], [.5, 0, 3], [-.5, 0, 3], 4); quad([...C, 2], [...D, 2], [-.5, 0, 3], [.5, 0, 3], 5); for (const v of [[...B, 2], [...C, 2], [.5, 0, 3]]) O.push(...v, 6); for (const v of [[...D, 2], [...A, 2], [-.5, 0, 3]]) O.push(...v, 7); return new Float32Array(O); };
 const torno = () => { const O = [], N = 12, p = (i, a) => [Math.cos(a / N * 6.2831853), Math.sin(a / N * 6.2831853), i, a]; for (let i = 0; i < 5; i++) for (let a = 0; a < N; a++) for (const v of [p(i, a), p(i, a + 1), p(i + 1, a + 1), p(i, a), p(i + 1, a + 1), p(i + 1, a)]) O.push(...v); return new Float32Array(O); };

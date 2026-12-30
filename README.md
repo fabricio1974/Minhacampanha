@@ -68,6 +68,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/predios.js` | As casas em 3D, presas ao terreno |
 | `js/modelos.js` | O acervo de construções: cerca de 140 modelos feitos em código (casas, torres, castelos, templos, muros, miudezas), por arquitetura |
 | `js/modelar.js` | As ferramentas de modelar: caixa, telhado, torno, cúpula, vão, chaminé, ameia |
+| `js/aguada.js` | O chão e o mar vistos de perto: sombra da encosta em degraus de aguada, hachura em feixe, cristas, pedras, capim, água rasa e funda, linhas de costa, ondas, a estação por cima das lavouras e os lampiões das cidades à noite |
 | `js/kit.js` | Desenha os modelos a tinta e aguada, com neve, noite e versão enxuta para quem está longe |
 | `js/vestir.js` | Escolhe o modelo de cada casa da planta e pinta a sombra dela no chão. A planta não muda |
 | `js/faces.js` | Gerado: de que lado cada face das casas pode ser vista, para não desenhar o que está de costas (`ferramentas/faces.mjs`) |

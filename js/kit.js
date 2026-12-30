@@ -78,8 +78,8 @@ void main(){
   if (m==13||m==18||m==25) som*=.45;
   if (m!=4&&m!=14&&m!=26) { if (som*fino>.02) { float w=1.0, d=abs(fract((u*.75+v)/w+.25*vn(vec2(u,v)*.5))-.5)*w; t=max(t,.24*som*risco(d,.05,px)*fino*step(.25,vn(vec2(u*.5,v*.5)+ac*3.))); } c*=mix(vec3(1.03,1.,.95),vec3(.96,.92,.93),som); }
   float w=clamp(.10+.05*sin(u*1.7+v+ac*9.),.05,.2)*(m==4||m==2?.5:1.), lon=clamp(1.75-px*.55,.18,1.); t=max(t,(m==13||m==18?.55:.90)*(1.-.42*smoothstep(.9,2.4,px))*risco(max(0.,bd),w,max(px*1.05,.05))*lon);
-  c=mix(c*(m==14||m==26?1.05:luz),TINTA,t*.88); if (A.x>0.&&m!=4) c=mix(c,vec3(.965,.962,.940),A.x*smoothstep(.35,.75,n.z)*(.80+.20*vn(l.xy))); c*=A.yzw;
-  if (N>0.) { if (px>1.1&&(m==0||m==7)) ace=max(ace,clamp((px-1.1)/1.6,0.,1.)*step(.42,fract(ac*13.7))*.5); c=mix(c,vec3(1.,.80,.42),clamp(ace,0.,1.)*N); }
+  c=mix(c*(m==14||m==26?1.05:luz),TINTA,t*.88); if (A.x>0.&&m!=4) c=mix(c,vec3(.965,.962,.940),A.x*smoothstep(.35,.75,n.z)*(.80+.20*vn(l.xy))); { vec3 noite=mix(c,vec3(dot(c,vec3(.32,.55,.13))),.35)*vec3(.40,.43,.50)+vec3(.028,.047,.11); c=mix(c*A.yzw,noite,min(1.,N*1.1)); }
+  if (N>0.) { if (m==0||m==3||m==7||m==25||m==9||m==21) c+=vec3(.62,.36,.12)*N*(1.-smoothstep(0.,8.,l.z))*(.35+.65*step(.4,fract(ac*7.3)))*.75*step(.1,hz); if (px>1.1&&(m==0||m==7||m==21)) ace=max(ace,clamp((px-1.1)/1.6,0.,1.)*step(.30,fract(ac*13.7))*.72); c=mix(c,vec3(1.,.80,.42),clamp(ace,0.,1.)*N); }
   o=vec4(mix(c,C,clamp(nev,0.,1.)),1.); }`;
 export const DE_KIT = 40;                                 // forma 40 em diante: modelo do kit
 // quantos pontos da tela um passo precisa ter para levar o modelo inteiro e para levar o traço miúdo, em cada nível de alívio do site (-1 mais detalhado, 0 automático, 2 mais leve)

@@ -18,7 +18,7 @@ function marcar() { if (ent) return; const f = () => { if (ent !== v) return; cl
 function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, andando ? 1 : 6)) p.ok(m); if (prontas.length) marcar(); }
 // primeiro o que está no meio da tela e cobre mais chão; o chão antes do que vai por cima dele
 let foco = [.9, .4]; export const olhar = (X, Y) => { foco = [X, Y]; T.olhar(foco); };
-const demora = ({ t }) => { const n = 2 ** t.z, fora = (c, a) => Math.max(0, Math.abs(c * n - a - .5) - .5); return Math.hypot(fora(foco[0], t.x), fora(foco[1], t.y)) + (t.modo === 'mundo' ? .6 : t.modo === 'plantas' ? .7 : t.modo === 'chao' && t.z <= 9 ? -.45 : 0) + (andando && t.z === 9 && !t.perto && (t.modo === 'mapa' || t.modo === 'mundo') ? 2.5 : 0) - t.z * .001; };   // primeiro o chão largo dos níveis 8 e 9, que já cobre a tela; as árvores por último. O desenho em 2D do nível 9 só dura um instante na descida: espera a câmera parar
+const demora = ({ t }) => { const n = 2 ** t.z, fora = (c, a) => Math.max(0, Math.abs(c * n - a - .5) - .5); return Math.hypot(fora(foco[0], t.x), fora(foco[1], t.y)) + (t.modo === 'mundo' ? .6 : t.modo === 'luz' ? .8 : t.modo === 'plantas' ? .7 : t.modo === 'chao' && t.z <= 9 ? -.45 : 0) + (andando && t.z === 9 && !t.perto && (t.modo === 'mapa' || t.modo === 'mundo') ? 2.5 : 0) - t.z * .001; };   // primeiro o chão largo dos níveis 8 e 9, que já cobre a tela; as árvores por último. O desenho em 2D do nível 9 só dura um instante na descida: espera a câmera parar
 // serviço cujo terreno ainda está vindo da internet espera na fila, sem ocupar ninguém
 const pode = j => j.q.every(T.naMao);
 const urgentes = () => { const L = new Map(), poe = (j, d) => { for (const n of j.q) if (!T.naMao(n) && !(L.get(n) <= d)) L.set(n, d); }; for (const j of leves) if (!j.cancelado) poe(j, j.t.x == null || j.t.z == null ? -1 : demora(j) * .5 - .2); for (const j of fila) if (!j.cancelado && j.q.length) poe(j, demora(j)); return [...L].sort((a, b) => a[1] - b[1]).map(e => e[0]); };
@@ -43,7 +43,7 @@ export const terreno = T;
 
 const nums = u => u.split('://')[1].split('/').map(Number);
 export function protocolos(ml) {
-  for (const [nome, modo] of [['nanquim', 'mapa'], ['chao', 'chao'], ['mundo', 'mundo'], ['veu', 'mundo']]) ml.addProtocol(nome, async (p, ab) => { const [z, x, y] = nums(p.url); if (modo === 'chao' && z <= 9) return { data: await largo(z, x, y) }; return { data: (await tarefa({ modo, z, x, y, perto: nome === 'veu' }, ab.signal)).bm }; });
+  for (const [nome, modo] of [['nanquim', 'mapa'], ['chao', 'chao'], ['mundo', 'mundo'], ['veu', 'mundo'], ['candeia', 'luz']]) ml.addProtocol(nome, async (p, ab) => { const [z, x, y] = nums(p.url); if (modo === 'chao' && z <= 9) return { data: await largo(z, x, y) }; return { data: (await tarefa({ modo, z, x, y, perto: nome === 'veu' }, ab.signal)).bm }; });
   ml.addProtocol('altura', async (p, ab) => { const [z, x, y] = nums(p.url), r = await tarefa({ modo: 'altura', z, x, y }, ab.signal); if (r.h) guardar(`${z}/${x}_${y}`, r.h); return { data: r.bm }; });
 }
 
