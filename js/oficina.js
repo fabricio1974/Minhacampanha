@@ -5,11 +5,12 @@ export const base = new URL('../', import.meta.url).href, dpr = window.devicePix
 export const nitidez = 1.5;                                 // a mesma em toda parte, para os ladrilhos guardados servirem sempre
 export const cam = {};                                    // camadas ligadas
 const nucleos = navigator.hardwareConcurrency || 4, celular = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700, aperto = celular && (navigator.deviceMemory || 4) <= 4;      // celular tem muitos núcleos e pouca memória: menos trabalhadores, com menos coisa guardada
+const tempos = {};                                       // quanto cada tipo de serviço demora, para medir
 const nTrab = celular ? (aperto ? 2 : 3) : nucleos <= 4 ? 2 : nucleos < 8 ? 3 : nucleos < 12 ? 4 : 5, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
 // o que todos usam é baixado uma vez só, aqui, e entregue a cada um
 const comuns = Promise.all([...['glifos.webp', 'glifos.json', 'papel-terra.webp', 'papel-mar.webp', 'grao.webp'].map(f => base + 'assets/' + f), ...['indice.json', 'mar.webp', 'mar.json', ...(P.pacotes ? ['pacotes.json'] : [])].map(f => base + deDados + 'data/' + f)].map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b]).catch(() => null))).then(l => Object.fromEntries(l.filter(e => e?.[1])));
 const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; const manda = w.postMessage.bind(w), antes = []; w.postMessage = m => antes.push(m); comuns.then(comuns => { manda({ tipo: 'iniciar', base, comuns, teto: aperto ? 20e6 : celular ? 28e6 : 42e6, perfil: { raiz: deDados, gaveta: P.gaveta, neve: P.neve, arvores: P.desenhos.includes('arvores'), estilo: P.estilo, prontos: !P.jogador, pacotes: !!P.pacotes } }); w.postMessage = manda; antes.forEach(m => manda(m)); });
-  w.onmessage = ({ data: m }) => { if (m.pede) { T.pacote(m.pede).then(b => w.postMessage({ tipo: 'pacote', n: m.pede, b })); return; } if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
+  w.onmessage = ({ data: m }) => { if (m.pede) { T.pacote(m.pede).then(b => w.postMessage({ tipo: 'pacote', n: m.pede, b })); return; } if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id), q = performance.now(); espera.delete(m.id); if (p) { const e = tempos[p.t.modo + (p.t.z ?? '')] ||= [0, 0]; e[0]++; e[1] += q - Math.max(p.t1, w.livre || 0); } w.livre = q; if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
 // poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
 const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); marcar(); }
 // normalmente a cada quadro; se o navegador segura os quadros (janela coberta, painel escondido), um relógio garante a entrega
@@ -27,7 +28,7 @@ function proximo() { let m = -1, d = 1e9; for (let i = fila.length - 1; i >= 0; 
 let emFolga = false, tF = 0; const folgar = s => { if (s !== emFolga) { emFolga = s; avisarTodos({ tipo: 'folga', sim: s }); } };
 // cada trabalhador tem sempre o próximo serviço em mãos: assim não fica parado esperando a tela terminar o quadro
 const menos = (max, L = trab) => { let m = null; for (const w of L) if (w.n < max && (!m || w.n < m.n)) m = w; return m; };
-function girar() { const dar = (w, j) => { w.n++; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); };
+function girar() { const dar = (w, j) => { w.n++; j.t1 = performance.now(); espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); };
   for (let i = 0; i < leves.length;) { const j = leves[i]; if (j.cancelado) { leves.splice(i, 1); continue; } if (!pode(j)) { i++; continue; } const w = menos(6); if (!w) break; leves.splice(i, 1); dar(w, j); }      // altitude, água e cidades são rápidas e passam na frente
   const quem = andando && nTrab > 1 ? trab.slice(1) : trab, cabe = 2; for (;;) { const w = menos(cabe, quem); if (!w) break; let j = proximo(); if (!j && !andando && !w.n) { do j = ralas.shift(); while (j && j.cancelado); } if (!j) break; dar(w, j); }
   T.girar(); clearTimeout(tF); if (fila.length || leves.length || andando) folgar(false); else if (!emFolga) tF = setTimeout(() => folgar(true), 500); }
@@ -36,7 +37,7 @@ export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
 const RAPIDAS = new Set(['agua', 'altura', 'desnivel', 'sonda']);
 export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro, q: T.precisa(t) }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) || t.modo === 'mapa' && t.z <= 7 ? leves : fila).push(j); girar(); });
 export const adiantar = L => { ralas.length = 0; for (const t of L) ralas.push({ id: ++seq, t: { ...t, seco: true }, q: [], ok() {}, erro() {} }); girar(); };
-export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length, terreno: T.estado() });
+export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length, terreno: T.estado(), tempos });
 T.ligar({ chamar: () => girar(), urgentes });
 export const terreno = T;
 
