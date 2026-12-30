@@ -13,7 +13,7 @@ precision highp float; precision highp int;
 const hex = l => l.map(h => `vec3(${[1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3))})`).join();
 export const TELHAS = ['#c2a266', '#75818c', '#ad6a4c', '#96704d', '#5f6b79', '#ae5a42', '#56868a', '#c9a052', '#667a8b', '#ba7352', '#eef2f0', '#5a9696', '#8a7ba0', '#bd93a0', '#b5523f', '#5f8394', '#cf9f42', '#a39080', '#dcc59a', '#978459', '#7b9f95', '#cbae80', '#a86548', '#b98a4e',
   '#c07a55', '#a8694b', '#cd9470', '#a39882', '#f1e8d6', '#d8bc8d', '#5a87a0', '#c99d58',
-  /* copas, de 32 em diante: pinho, cedro, carvalho, faia, salgueiro, cerejeira, bordo, ouro, ferrugem, feérica, neve, cinza, feérica azul, folha escura, flor branca, folha velha */ '#6b7d54', '#5d7252', '#98a35f', '#a6b069', '#a3a96c', '#d9a3aa', '#cf8a55', '#d6ac5a', '#c97f48', '#a98fb4', '#e9ebe4', '#80786a', '#74a298', '#87955a', '#d3d8a8', '#b3a865'];
+  /* copas, de 32 em diante: pinho, cedro, carvalho, faia, salgueiro, cerejeira, bordo, ouro, ferrugem, feérica, neve, cinza, feérica azul, folha escura, flor branca, folha velha */ '#6b7d54', '#5d7252', '#98a35f', '#a6b069', '#a3a96c', '#d9a3aa', '#cf8a55', '#d6ac5a', '#c97f48', '#8f7a94', '#e9ebe4', '#80786a', '#6b8f83', '#87955a', '#d3d8a8', '#b3a865'];
 export const PAREDES = ['#ecdcbb', '#a27c57', '#bdb09a', '#a59f90', '#a5503a', '#f1e8d6', '#cdc0a4', '#d9b987', '#6a5a51', '#c9dbe0', '#eedfbf', '#8a6343', '#e2d6cc', '#a89c8a',
   '#dcc398', '#c4b69b', '#f3ecdd', '#d2b283', '#dcba7e', '#f1e9d8', '#7c5638', '#dcb294', '#8f7a66', '#b09a80', '#9c7b62'];
 const VS = CAB + `

@@ -7,7 +7,7 @@ const VESTE = {
   f: [['carvalho', 34, .82], ['faia', 35, .92], ['carvalho', 47, .82], ['faia', 45, .92], ['carvalho', 34, .78], ['faia', 35, .92], ['bambu', 35, .86], ['carvalho', 45, .80]], o: [['carvalho', 38, .82], ['faia', 40, .84]],
   m: [['matsu', 45, .80], ['matsu', 34, .80], ['matsu', 45, .80], ['matsu', 34, .80]], c: [['pinheiro', 32, .92], ['pinheiro', 32, .92], ['cedro', 32, .94], ['pinheiro', 33, .92], ['cedro', 33, .92], ['pinheiro', 32, .92]], b: [['bambu', 35, .78], ['bambu', 34, .78]],
   y: [['carvalho', 34, .80], ['cerejeira', 37, .80]], ama: [['carvalho', 39, .84]], bro: [['cerejeira', 46, .80]], salg: [['salgueiro', 36, .82], ['salgueiro', 35, .80]], morta: [['seca', 43, .88], ['seca', 43, .88]], palm: [['palmeira', 45, .86]],
-  nevf: [['seca', 42, .82], ['seca', 42, .82]], nevc: [['pinheiro', 42, .92], ['pinheiro', 42, .92]], fada: [['cerejeira', 41, .88], ['cerejeira', 44, .88]], escuta: [['faia', 44, .92], ['carvalho', 44, .82], ['faia', 44, .92], ['faia', 44, .92], ['faia', 35, .92], ['faia', 41, .92], ['faia', 41, .92]],
+  nevf: [['seca', 42, .82], ['seca', 42, .82]], nevc: [['pinheiro', 42, .92], ['pinheiro', 42, .92]], fada: [['cerejeira', 41, .88], ['cerejeira', 44, .88]], escuta: [['faia', 44, .92], ['carvalho', 44, .82], ['faia', 44, .92], ['faia', 44, .92], ['faia', 45, .92], ['faia', 41, .92], ['faia', 41, .92]],
 };
 const NOMES = ESPECIES.flatMap(e => Array.from({ length: FEITIOS }, (_, i) => `arv_${e}_${i}`)), PASSO = 5.7e-7;       // PASSO: um passo da mata em larguras do mundo, só para as contas ficarem na casa dos passos
 export function montarMata(predios, FIG, trocas) {
