@@ -1,5 +1,6 @@
 // Trabalhadores que pintam em segundo plano, e a altitude do terreno para a câmera, os nomes e o cursor.
 import { P, deDados } from './perfil.js';
+import * as T from './terreno.js';
 export const base = new URL('../', import.meta.url).href, dpr = window.devicePixelRatio || 1;
 export const nitidez = 1.5;                                 // a mesma em toda parte, para os ladrilhos guardados servirem sempre
 export const cam = {};                                    // camadas ligadas
@@ -7,35 +8,45 @@ const nucleos = navigator.hardwareConcurrency || 4, celular = matchMedia('(point
 const nTrab = celular ? (aperto ? 2 : 3) : nucleos <= 4 ? 2 : nucleos < 8 ? 3 : nucleos < 12 ? 4 : 5, fila = [], leves = [], ralas = [], espera = new Map(); let seq = 0, andando = false;
 // o que todos usam é baixado uma vez só, aqui, e entregue a cada um
 const comuns = Promise.all([...['glifos.webp', 'glifos.json', 'papel-terra.webp', 'papel-mar.webp', 'grao.webp'].map(f => base + 'assets/' + f), ...['indice.json', 'mar.webp', 'mar.json'].map(f => base + deDados + 'data/' + f)].map(u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => [u, b]).catch(() => null))).then(l => Object.fromEntries(l.filter(e => e?.[1])));
-const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; const manda = w.postMessage.bind(w), antes = []; w.postMessage = m => antes.push(m); comuns.then(comuns => { manda({ tipo: 'iniciar', base, comuns, teto: aperto ? 20e6 : celular ? 28e6 : 42e6, perfil: { raiz: deDados, gaveta: P.gaveta, neve: P.neve, arvores: P.desenhos.includes('arvores'), estilo: P.estilo, prontos: !P.jogador } }); w.postMessage = manda; antes.forEach(m => manda(m)); });
-  w.onmessage = ({ data: m }) => { if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
+const trab = Array.from({ length: nTrab }, () => { const w = new Worker(new URL('./pintor.js', import.meta.url)); w.n = 0; const manda = w.postMessage.bind(w), antes = []; w.postMessage = m => antes.push(m); comuns.then(comuns => { manda({ tipo: 'iniciar', base, comuns, teto: aperto ? 20e6 : celular ? 28e6 : 42e6, perfil: { raiz: deDados, gaveta: P.gaveta, neve: P.neve, arvores: P.desenhos.includes('arvores'), estilo: P.estilo, prontos: !P.jogador, pacotes: !!P.pacotes } }); w.postMessage = manda; antes.forEach(m => manda(m)); });
+  w.onmessage = ({ data: m }) => { if (m.pede) { T.pacote(m.pede).then(b => w.postMessage({ tipo: 'pacote', n: m.pede, b })); return; } if (m.id == null) { console.error(m.erro); return; } w.n--; const p = espera.get(m.id); espera.delete(m.id); if (p) m.erro ? p.erro(new Error(m.erro)) : m.bm && !m.h ? entregar(p, m) : p.ok(m); else m.bm?.close(); girar(); }; return w; });
 // poucas imagens por quadro sobem para a placa de vídeo, para o movimento não engasgar
 const prontas = []; let ent = 0; function entregar(p, m) { prontas.push([p, m]); if (!ent) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
 function soltarPar() { ent = 0; for (const [p, m] of prontas.splice(0, andando ? 1 : 6)) p.ok(m); if (prontas.length) ent = document.hidden ? setTimeout(soltarPar, 20) : requestAnimationFrame(soltarPar); }
 // primeiro o que está no meio da tela e cobre mais chão; o chão antes do que vai por cima dele
-let foco = [.9, .4]; export const olhar = (X, Y) => { foco = [X, Y]; };
-const demora = ({ t }) => { const n = 2 ** t.z, fora = (c, a) => Math.max(0, Math.abs(c * n - a - .5) - .5); return Math.hypot(fora(foco[0], t.x), fora(foco[1], t.y)) + (t.modo === 'mundo' ? .6 : 0) - t.z * .001; };
-function proximo() { let m = -1, d = 1e9; for (let i = fila.length - 1; i >= 0; i--) { const j = fila[i]; if (j.cancelado) { fila.splice(i, 1); if (m > i) m--; continue; } const e = j.t.x == null ? -1 : demora(j); if (e < d) { d = e; m = i; } } return m < 0 ? null : fila.splice(m, 1)[0]; }
+let foco = [.9, .4]; export const olhar = (X, Y) => { foco = [X, Y]; T.olhar(foco); };
+const demora = ({ t }) => { const n = 2 ** t.z, fora = (c, a) => Math.max(0, Math.abs(c * n - a - .5) - .5); return Math.hypot(fora(foco[0], t.x), fora(foco[1], t.y)) + (t.modo === 'mundo' ? .6 : t.modo === 'plantas' ? .7 : t.modo === 'chao' && t.z <= 9 ? -.45 : 0) + (andando && t.z === 9 && !t.perto && (t.modo === 'mapa' || t.modo === 'mundo') ? 2.5 : 0) - t.z * .001; };   // primeiro o chão largo dos níveis 8 e 9, que já cobre a tela; as árvores por último. O desenho em 2D do nível 9 só dura um instante na descida: espera a câmera parar
+// serviço cujo terreno ainda está vindo da internet espera na fila, sem ocupar ninguém
+const pode = j => j.q.every(T.naMao);
+const urgentes = () => { const L = new Map(), poe = (j, d) => { for (const n of j.q) if (!T.naMao(n) && !(L.get(n) <= d)) L.set(n, d); }; for (const j of leves) if (!j.cancelado) poe(j, j.t.x == null || j.t.z == null ? -1 : demora(j) * .5 - .2); for (const j of fila) if (!j.cancelado && j.q.length) poe(j, demora(j)); return [...L].sort((a, b) => a[1] - b[1]).map(e => e[0]); };
+const DEPOIS = { planta: .55, obra: .65 };                   // cidades e muralhas se erguem quando o chão em volta delas já está pronto
+function proximo() { let m = -1, d = 1e9; for (let i = fila.length - 1; i >= 0; i--) { const j = fila[i]; if (j.cancelado) { fila.splice(i, 1); if (m > i) m--; continue; } if (!pode(j)) continue; const e = j.t.x == null ? DEPOIS[j.t.modo] ?? -1 : demora(j); if (e < d) { d = e; m = i; } } return m < 0 ? null : fila.splice(m, 1)[0]; }
 // durante o movimento um trabalhador fica de fora, para sobrar processador; no descanso, guardam o que pintaram e adiantam os vizinhos
 let emFolga = false, tF = 0; const folgar = s => { if (s !== emFolga) { emFolga = s; avisarTodos({ tipo: 'folga', sim: s }); } };
 // cada trabalhador tem sempre o próximo serviço em mãos: assim não fica parado esperando a tela terminar o quadro
 const menos = (max, L = trab) => { let m = null; for (const w of L) if (w.n < max && (!m || w.n < m.n)) m = w; return m; };
 function girar() { const dar = (w, j) => { w.n++; espera.set(j.id, j); w.postMessage({ id: j.id, u: nitidez, cam, ...j.t }); };
-  while (leves.length) { const w = menos(6); if (!w) break; const j = leves.shift(); if (!j.cancelado) dar(w, j); }      // árvores, altitude e água são rápidas e passam na frente
+  for (let i = 0; i < leves.length;) { const j = leves[i]; if (j.cancelado) { leves.splice(i, 1); continue; } if (!pode(j)) { i++; continue; } const w = menos(6); if (!w) break; leves.splice(i, 1); dar(w, j); }      // altitude, água e cidades são rápidas e passam na frente
   const quem = andando && nTrab > 1 ? trab.slice(1) : trab, cabe = 2; for (;;) { const w = menos(cabe, quem); if (!w) break; let j = proximo(); if (!j && !andando && !w.n) { do j = ralas.shift(); while (j && j.cancelado); } if (!j) break; dar(w, j); }
-  clearTimeout(tF); if (fila.length || leves.length || andando) folgar(false); else if (!emFolga) tF = setTimeout(() => folgar(true), 500); }
+  T.girar(); clearTimeout(tF); if (fila.length || leves.length || andando) folgar(false); else if (!emFolga) tF = setTimeout(() => folgar(true), 500); }
 export function mover(v) { andando = v; if (v) { ralas.length = 0; clearTimeout(tF); folgar(false); } else girar(); }
 export const avisarTodos = m => trab.forEach(w => w.postMessage(m));
-const RAPIDAS = new Set(['plantas', 'agua', 'altura', 'planta', 'obra', 'desnivel', 'sonda']);
-export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) || t.modo === 'mapa' && t.z <= 7 ? leves : fila).push(j); girar(); });
-export const adiantar = L => { ralas.length = 0; for (const t of L) ralas.push({ id: ++seq, t: { ...t, seco: true }, ok() {}, erro() {} }); girar(); };
-export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length });
+const RAPIDAS = new Set(['agua', 'altura', 'desnivel', 'sonda']);
+export const tarefa = (t, sinal) => new Promise((ok, erro) => { const j = { id: ++seq, t, ok, erro, q: T.precisa(t) }; sinal?.addEventListener('abort', () => { j.cancelado = true; erro(new DOMException('', 'AbortError')); }); (RAPIDAS.has(t.modo) || t.modo === 'mapa' && t.z <= 7 ? leves : fila).push(j); girar(); });
+export const adiantar = L => { ralas.length = 0; for (const t of L) ralas.push({ id: ++seq, t: { ...t, seco: true }, q: [], ok() {}, erro() {} }); girar(); };
+export const ocupacao = () => ({ fila: fila.length + leves.length, esp: espera.size, ralas: ralas.length, terreno: T.estado() });
+T.ligar({ chamar: () => girar(), urgentes });
+export const terreno = T;
 
 const nums = u => u.split('://')[1].split('/').map(Number);
 export function protocolos(ml) {
-  for (const [nome, modo] of [['nanquim', 'mapa'], ['chao', 'chao'], ['mundo', 'mundo'], ['veu', 'mundo']]) ml.addProtocol(nome, async (p, ab) => { const [z, x, y] = nums(p.url); return { data: (await tarefa({ modo, z, x, y, perto: nome === 'veu' }, ab.signal)).bm }; });
+  for (const [nome, modo] of [['nanquim', 'mapa'], ['chao', 'chao'], ['mundo', 'mundo'], ['veu', 'mundo']]) ml.addProtocol(nome, async (p, ab) => { const [z, x, y] = nums(p.url); if (modo === 'chao' && z <= 9) return { data: await largo(z, x, y) }; return { data: (await tarefa({ modo, z, x, y, perto: nome === 'veu' }, ab.signal)).bm }; });
   ml.addProtocol('altura', async (p, ab) => { const [z, x, y] = nums(p.url), r = await tarefa({ modo: 'altura', z, x, y }, ab.signal); if (r.h) guardar(`${z}/${x}_${y}`, r.h); return { data: r.bm }; });
 }
+
+/* o chão largo (níveis 8 e 9) serve a duas camadas, a de baixo e a nítida: pinta-se uma vez só, e ele não é largado no meio da descida */
+const largos = new Map(); export function largo(z, x, y) { const k = `${z}/${x}_${y}`; let p = largos.get(k); if (p) { largos.delete(k); largos.set(k, p); return p; } p = tarefa({ modo: 'chao', z, x, y }).then(r => r.bm); p.catch(() => largos.get(k) === p && largos.delete(k)); largos.set(k, p); if (largos.size > (celular ? 8 : 16)) largos.delete(largos.keys().next().value); return p; }
+export const esquecerLargos = () => largos.clear();
 
 /* ---------- altitude ---------- */
 export const merc = ([lo, la]) => { const s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };

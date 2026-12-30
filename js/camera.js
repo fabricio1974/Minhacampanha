@@ -62,5 +62,7 @@ export function montarCamera(mapa, { aoTrocar }) {
   /* volta o norte para cima, devagar */
   function norte(feito) { const g = ajuste.giro, d = ajuste.desvio, t1 = performance.now(); const f = () => { const k = Math.min(1, (performance.now() - t1) / 600), e = 1 - (1 - k) ** 3; ajuste.giro = g * (1 - e); ajuste.desvio = d * (1 - e); firmar(); mapa._fireMoveEvents({}); if (k < 1) requestAnimationFrame(f); else { mapa.fire('moveend'); feito?.(); } }; f(); }
   function trocarAuto(v) { ajuste.auto = v; if (!v) { ajuste.giro = ajuste.desvio = 0; } const t1 = performance.now(), t = mapa.transform, p0 = t.pitch, b0 = t.bearing; ver(); const f = () => { const k = Math.min(1, (performance.now() - t1) / 700), e = 1 - (1 - k) ** 3, a = v ? pitch(t.zoom) : 0; firmar(); t.setPitch(p0 + (a - p0) * e); t.setBearing(b0 * (1 - e)); mapa._fireMoveEvents({}); if (k < 1) requestAnimationFrame(f); else { firmar(); mapa.fire('moveend'); } }; f(); }
-  return { rolar, norte, trocarAuto, mira, ver, firmar, em3d: () => on };
+  // para onde se está indo: o ponto sob o cursor durante a roda, ou o meio da tela
+  const rumo = () => { const c = mapa.transform.center; if (!mapa._roda || !onde) return [c.lng, c.lat]; const { ll } = mira(onde); return isFinite(ll.lng) ? [ll.lng, ll.lat] : [c.lng, c.lat]; };
+  return { rolar, norte, trocarAuto, mira, ver, firmar, onde: rumo, em3d: () => on };
 }

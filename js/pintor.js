@@ -37,8 +37,12 @@ function achar(k, z, x, y) {
   for (; zz >= 3; zz--, d++) { const X = x >> d, Y = y >> d; if (R.I[k][zz]?.has(X + '_' + Y)) return { z: zz, x: X, y: Y, d }; }
   return null;
 }
-const lerV = t => lembrar(`v${t.z}/${t.x}_${t.y}`, () => json(`${R.dados}v/${t.z}/${t.x}_${t.y}.json`));
-const lerImg = (k, t) => img(`${R.dados}${k}/${t.z}/${t.x}_${t.y}.webp`);           // crua e sem guardar: guarda-se só o que sai dela
+// o terreno de perto (níveis 8 a 10) chega em pacotes de quatro ladrilhos, que a página baixa e guarda; o que não está em pacote é lido solto
+const PAC = new Map(), CHEGA = new Map();
+function pacote(n) { let p = PAC.get(n); if (p) { PAC.delete(n); PAC.set(n, p); return p; } p = new Promise(ok => { CHEGA.set(n, ok); postMessage({ pede: n }); }).then(async b => { if (!b) { PAC.delete(n); return null; } const t = new DataView(await b.slice(0, 4).arrayBuffer()).getUint32(0, true); return { b, ini: 4 + t, dir: JSON.parse(await b.slice(4, 4 + t).text()) }; }); PAC.set(n, p); if (PAC.size > 40) PAC.delete(PAC.keys().next().value); return p; }
+async function peca(k, t, tipo) { if (!PF.pacotes || t.z < 8 || t.z > 10 || k === 'h' && t.z > 9 || k === 'v' && !self.DecompressionStream) return null; const p = await pacote(`${t.z}/${t.x >> 1}_${t.y >> 1}`), i = p?.dir[`${k}/${t.z}/${t.x}_${t.y}`]; return i ? p.b.slice(p.ini + i[0], p.ini + i[0] + i[1], tipo) : null; }
+const lerV = t => lembrar(`v${t.z}/${t.x}_${t.y}`, async () => { const b = await peca('v', t); return b ? new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).json() : json(`${R.dados}v/${t.z}/${t.x}_${t.y}.json`); });
+const lerImg = async (k, t) => { const b = await peca(k, t, 'image/webp'); return b ? createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) : img(`${R.dados}${k}/${t.z}/${t.x}_${t.y}.webp`); };           // crua e sem guardar: guarda-se só o que sai dela
 function pixels(bm) { const c = new OffscreenCanvas(bm.width, bm.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); const d = g.getImageData(0, 0, bm.width, bm.height); bm.close(); return d; }
 
 // ruído determinístico
@@ -622,7 +626,7 @@ async function folhaDaCidade(m) {
 }
 const nitidezFolha = 1.5;
 // ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
-const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 7, mundo: 7 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
+const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 8, mundo: 7 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
 let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open(PF.gaveta + TINTA_V); for (const k of await caches.keys()) if (k.startsWith(PF.gaveta) && k !== PF.gaveta + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
 const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
@@ -653,6 +657,7 @@ onmessage = async ({ data: m }) => {
   if (m.tipo === 'mundo') { prepararMundo(m); return; }
   if (m.tipo === 'folga') { folga = m.sim; if (folga) arquivar(); return; }
   if (m.tipo === 'varrer') { varrer(); return; }
+  if (m.tipo === 'pacote') { CHEGA.get(m.n)?.(m.b); CHEGA.delete(m.n); return; }
   try { await pronto;
     if (m.modo === 'plantas') { const r = await semear(m); postMessage({ id: m.id, ...r }, [r.v.buffer, ...(r.f ? [r.f.buffer] : [])]); return; }
     if (m.modo === 'planta') { const r = await erigir(m); postMessage({ id: m.id, r }, r ? [r.v.buffer, r.r.buffer, r.a.buffer] : []); return; }
