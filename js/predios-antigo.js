@@ -1,5 +1,6 @@
 // Construções em 3D de verdade: cada casa é uma caixa com telhado, presa ao terreno por posição e tamanho em metros. Uma forma só, repetida pela placa de vídeo.
 import { P as PERFIL } from './perfil.js';
+import { montarKit } from './kit.js';
 const G = PERFIL.estilo === 'grego' ? await import('./predios-grego.js') : null;       // outro jeito de construir, para outro lugar do mundo
 const VS = `#version 300 es
 precision highp float; precision highp int;
@@ -57,10 +58,12 @@ export function montarPredios(gl) {
   let roda = null; if (G) { roda = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, roda); gl.bufferData(gl.ARRAY_BUFFER, G.redonda(), gl.STATIC_DRAW); }
   // as caixas vêm primeiro e as redondas depois, cada uma com o seu molde
   const novoGrego = dados => { const n = dados.length / 14, A = [], B = []; for (let i = 0; i < n; i++) (G.ehRedonda(Math.round(dados[i * 14 + 13])) ? B : A).push(i); const D = new Float32Array(dados.length); [...A, ...B].forEach((i, k) => D.set(dados.subarray(i * 14, i * 14 + 14), k * 14)); const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, D, gl.STATIC_DRAW); return { vao: malha(molde, buf), vao2: B.length ? malha(roda, buf, A.length) : null, buf, n: A.length, n2: B.length }; };
+  const kit = montarKit(gl); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585], escuro = 0;
   return {
-    novo(dados) { if (G) return novoGrego(dados); const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, molde); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); for (const [i, n, o] of [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, buf, n: dados.length / 14 }; },
-    soltar(o) { if (o) { gl.deleteBuffer(o.buf); gl.deleteVertexArray(o.vao); if (o.vao2) gl.deleteVertexArray(o.vao2); } },
-    comecar(perto, longe) { gl.useProgram(prog); gl.uniform2f(U.F, perto, longe); gl.uniform3f(U.C, .855, .765, .585); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); },
-    desenhar(o, M, exagero, metro, wc) { gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(o.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, NV, o.n); if (o.vao2) { gl.bindVertexArray(o.vao2); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.NR, o.n2); } gl.bindVertexArray(null); },
+    ambiente(neve = 0, tom = [1, 1, 1], nv = nevoa, noite = 0) { clima = [neve, ...tom]; nevoa = nv; escuro = noite; },
+    novo(todos, _r, formas) { const [dados, k] = formas ? kit.separar(todos, formas) : [todos, null]; if (G) return { ...novoGrego(dados), k }; const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, molde); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); for (const [i, n, o] of [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, buf, n: dados.length / 14 }; },
+    soltar(o) { if (o) { kit.soltar(o.k); gl.deleteBuffer(o.buf); gl.deleteVertexArray(o.vao); if (o.vao2) gl.deleteVertexArray(o.vao2); } },
+    comecar(perto, longe) { F = [perto, longe]; gl.useProgram(prog); gl.uniform2f(U.F, perto, longe); gl.uniform3f(U.C, .855, .765, .585); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); },
+    desenhar(o, M, exagero, metro, wc, olho, grossa = 1, px = 9) { kit.desenhar(o.k, M, exagero, metro, wc, { F, nevoa, clima, noite: escuro, grossa, px }); gl.useProgram(prog); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(o.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, NV, o.n); if (o.vao2) { gl.bindVertexArray(o.vao2); gl.drawArraysInstanced(gl.TRIANGLES, 0, G.NR, o.n2); } gl.bindVertexArray(null); },
   };
 }

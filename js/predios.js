@@ -1,11 +1,12 @@
 // Construções em 3D de verdade, presas ao terreno por posição e tamanho em metros. Duas formas só, repetidas pela placa de vídeo:
 // a caixa com telhado (casas, muralhas, monólitos) e o torno (torres redondas, cúpulas, tendas, cogumelos, cristais).
+import { montarKit, TELHAS, PAREDES } from './kit.js';
+const cores = l => l.map(h => `vec3(${[1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3))})`).join();
 const CAB = `#version 300 es
 precision highp float; precision highp int;
 `, CORES = `
-const vec3 T[24] = vec3[24](vec3(.735,.590,.375),vec3(.455,.482,.508),vec3(.700,.420,.265),vec3(.575,.420,.290),vec3(.325,.360,.415),vec3(.720,.285,.185),vec3(.270,.450,.480),vec3(.785,.625,.260),
- vec3(.400,.460,.560),vec3(.800,.495,.330),vec3(.915,.955,.970),vec3(.350,.600,.615),vec3(.545,.455,.715),vec3(.800,.560,.740),vec3(.800,.320,.215),vec3(.420,.585,.645),vec3(.870,.690,.285),vec3(.400,.360,.330),vec3(.885,.775,.570),vec3(.500,.450,.320),vec3(.470,.620,.580),vec3(.835,.690,.480),vec3(.700,.395,.265),vec3(.830,.585,.320));
-const vec3 P[14] = vec3[14](vec3(.930,.872,.745),vec3(.660,.500,.345),vec3(.690,.640,.550),vec3(.640,.620,.555),vec3(.660,.235,.160),vec3(.965,.945,.885),vec3(.765,.735,.665),vec3(.905,.785,.580),vec3(.520,.470,.430),vec3(.875,.940,.960),vec3(.965,.920,.800),vec3(.625,.450,.300),vec3(.950,.900,.885),vec3(.665,.625,.545));
+const vec3 T[24] = vec3[24](${cores(TELHAS.slice(0, 24))});
+const vec3 P[14] = vec3[14](${cores(PAREDES.slice(0, 14))});
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float traco(float d, float l, float px){ return 1.-smoothstep(l, l+px, d); }
 `;
@@ -102,14 +103,14 @@ const caixa = () => { const O = [], quad = (a, b, c, d, f) => { for (const v of 
 const torno = () => { const O = [], N = 12, p = (i, a) => [Math.cos(a / N * 6.2831853), Math.sin(a / N * 6.2831853), i, a]; for (let i = 0; i < 5; i++) for (let a = 0; a < N; a++) for (const v of [p(i, a), p(i, a + 1), p(i + 1, a + 1), p(i, a), p(i + 1, a + 1), p(i + 1, a)]) O.push(...v); return new Float32Array(O); };
 export function montarPredios(gl) {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, ligar = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return p; };
-  const molde = dados => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return { b, n: dados.length / 4 }; }, tipos = [[VS, FS, caixa()], [VT, FT, torno()]].map(([v, f, d]) => { const p = ligar(v, f); return { p, m: molde(d), U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'O', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; }); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585], escuro = 0;
+  const molde = dados => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); return { b, n: dados.length / 4 }; }, tipos = [[VS, FS, caixa()], [VT, FT, torno()]].map(([v, f, d]) => { const p = ligar(v, f); return { p, m: molde(d), U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'O', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; }); const kit = montarKit(gl); let F = [0, 1], clima = [0, 1, 1, 1], nevoa = [.855, .765, .585], escuro = 0;
   const parte = (t, dados) => { if (!dados?.length) return null; const vao = gl.createVertexArray(), buf = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tipos[t].m.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.STATIC_DRAW); for (const [i, n, o] of [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return { vao, buf, n: dados.length / 14, t }; };
   return {
-    novo(v, r) { const L = [parte(0, v), parte(1, r)].filter(Boolean); return { L, n: L.reduce((s, p) => s + p.n, 0) }; },
-    soltar(o) { for (const p of o?.L || []) { gl.deleteBuffer(p.buf); gl.deleteVertexArray(p.vao); } },
+    novo(v, r, formas) { const [resto, k] = formas ? kit.separar(v, formas) : [v, null], L = [parte(0, resto), parte(1, r)].filter(Boolean); return { L, k, n: L.reduce((s, p) => s + p.n, 0) }; },
+    soltar(o) { kit.soltar(o?.k); for (const p of o?.L || []) { gl.deleteBuffer(p.buf); gl.deleteVertexArray(p.vao); } },
     // neve: quanta neve há nos telhados; tom: a cor da luz da hora e da estação
     ambiente(neve, tom, nev, noite = 0) { clima = [neve, ...tom]; nevoa = nev; escuro = noite; },
     comecar(perto, longe) { F = [perto, longe]; gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); },
-    desenhar(o, M, exagero, metro, wc, olho, grossa = 1) { for (const p of o.L) { const { p: prog, U, m } = tipos[p.t]; gl.useProgram(prog); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); gl.uniform1f(U.G, grossa); if (U.N) gl.uniform1f(U.N, escuro); if (U.O) gl.uniform3f(U.O, ...olho); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(p.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, p.n); } gl.bindVertexArray(null); },
+    desenhar(o, M, exagero, metro, wc, olho, grossa = 1, px = 9) { kit.desenhar(o.k, M, exagero, metro, wc, { F, nevoa, clima, noite: escuro, grossa, px }); for (const p of o.L) { const { p: prog, U, m } = tipos[p.t]; gl.useProgram(prog); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); gl.uniform1f(U.G, grossa); if (U.N) gl.uniform1f(U.N, escuro); if (U.O) gl.uniform3f(U.O, ...olho); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, 9, wc); gl.bindVertexArray(p.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, p.n); } gl.bindVertexArray(null); },
   };
 }
