@@ -152,7 +152,7 @@ async function hachuras(g, z, x, y, u, forca = 1) {
   const N = 5, P = Array.from({ length: N }, () => new Path2D());
   for (let j = Math.floor((gy - 14) / cy); j <= (gy + L + 14) / cy; j++) for (let i = Math.floor((gx - 14) / cx); i <= (gx + L + 14) / cx; i++) {
     const X = (i + (h2(i, j, 31) - .5) * .8) * cx - gx, Y = (j + (h2(i, j, 32) - .5) * .8) * cy - gy;
-    const dx = (alt(X + e, Y) - alt(X - e, Y)) / (2 * e * res), dy = (alt(X, Y + e) - alt(X, Y - e)) / (2 * e * res), s = Math.hypot(dx, dy); if (s < .13) continue;
+    const dx = (alt(X + e, Y) - alt(X - e, Y)) / (2 * e * res), dy = (alt(X, Y + e) - alt(X, Y - e)) / (2 * e * res), s = Math.sqrt(dx * dx + dy * dy); if (s < .13) continue;
     const luz = (-dx * -.72 - dy * -.69) / s, k = Math.min(1, (s - .13) / .5) * Math.max(0, .30 - luz * .95); if (k < .10 + h2(i, j, 33) * .16) continue;
     const l = (3.5 + 6.5 * Math.min(1, s / .6)) * (.75 + h2(i, j, 34) * .5), ux = -dx / s, uy = -dy / s, w = Math.min(N - 1, Math.floor(k * N * .95)), p = P[w];
     p.moveTo((X - ux * l / 2) * u, (Y - uy * l / 2) * u); p.quadraticCurveTo((X + uy * .7) * u, (Y - ux * .7) * u, (X + ux * l / 2) * u, (Y + uy * l / 2) * u);
@@ -322,7 +322,7 @@ async function sombreado(z, x, y, cam) {
   const fr = [0, 0, 0], est = cam.est || '', latM = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z))) * 180 / Math.PI, linhaNeve = est === 'inverno' ? Math.max(-300, Math.min(3000, (37.4 - latM) * 230 + 260)) : est === 'primavera' || est === 'outono' ? Math.min(PF.neve, 1750 + (36 - latM) * 130) : PF.neve, macia = est === 'inverno' ? 190 : 80;
   for (let j = 0; j < N; j++) { const wy = base((j + .5) / N * q.k + q.oy); wy[0] = Math.max(0, Math.min(w - 4, wy[0]));
     for (let i = 0; i < N; i++) { const a = wx[i]; let h = 0, dx = 0, dy = 0; for (let r = 0; r < 4; r++) { const o = (wy[0] + r) * w + a[0], c0 = H[o], c1 = H[o + 1], c2 = H[o + 2], c3 = H[o + 3], s = c0 * a[1] + c1 * a[2] + c2 * a[3] + c3 * a[4]; h += s * wy[1 + r]; dy += s * wy[5 + r]; dx += (c0 * a[5] + c1 * a[6] + c2 * a[7] + c3 * a[8]) * wy[1 + r]; }
-      let sx = dx * K, sy = dy * K; const inc = Math.hypot(sx, sy), X9 = (gx + (i + .5) * L / N) * esc9, Y9 = (gy + (j + .5) * L / N) * esc9;
+      let sx = dx * K, sy = dy * K; const inc = Math.sqrt(sx * sx + sy * sy), X9 = (gx + (i + .5) * L / N) * esc9, Y9 = (gy + (j + .5) * L / N) * esc9;
       if (z >= 11 && inc > .10) { const f = Math.min(1, inc) * (z === 11 ? .55 : .80), cx = X9 * .8 + Y9 * .6, cy = Y9 * .8 - X9 * .6; gn(cx / 2.3, cy / 2.3, 51); let gx1 = GN[0], gy1 = GN[1]; if (z >= 12) { gn(cx / 1.05 + 7, cy / 1.05, 52); gx1 += GN[0] * .5; gy1 += GN[1] * .5; } sx += (gx1 * .8 - gy1 * .6) * f; sy += (gx1 * .6 + gy1 * .8) * f; }
       const nl = (sx * .56 + sy * .60 + .57) / Math.sqrt(1 + sx * sx + sy * sy) - .57, o = (j * N + i) * 4;
       const ex = i / M, ey = j / M, i0 = ex | 0, j0 = ey | 0, uu = ex - i0, vv = ey - j0, b0 = j0 * n + i0; for (let c = 0; c < 3; c++) { const t = E[c]; fr[c] = (t[b0] * (1 - uu) + t[b0 + 1] * uu) * (1 - vv) + (t[b0 + n] * (1 - uu) + t[b0 + n + 1] * uu) * vv; }
@@ -331,7 +331,7 @@ async function sombreado(z, x, y, cam) {
       if (est === 'outono') { cr *= 1.01 + fl * .05; cg *= .975 - fl * .055; cb *= .92 - fl * .11; } else if (est === 'inverno') { cr *= .975; cg *= .965 - fl * .035; cb *= .985 + fl * .05; } else if (est === 'primavera') { cr *= .965; cg *= 1.0; cb *= .94; }
       const roc = Math.max(al * .55, pe * .5); cr *= 1 - roc * .16; cg *= 1 - roc * .15; cb *= 1 - roc * .04;
       if (cam.relevo) { if (nl < 0) { const k = Math.min(1, -nl * 1.75) * .84; cr *= 1 - k * .56; cg *= 1 - k * .70; cb *= 1 - k * .80; } const v = nl > 0 ? Math.min(.62, nl * 1.75) : 0; B[o] = 255; B[o + 1] = 247; B[o + 2] = 218; B[o + 3] = v * 255; }
-      const nv = cam.relevo ? liso(0, macia, h - linhaNeve - (vn(X9 * .9, Y9 * .9, 53) - .5) * 620 - (vn(X9 * 3, Y9 * 3, 54) - .5) * 260 + (sy > 0 ? 120 : -120) * Math.min(1, inc)) * (1 - pe * .35) : 0;       // neve nos cumes
+      const nv = cam.relevo && h - linhaNeve > -562 ? liso(0, macia, h - linhaNeve - (vn(X9 * .9, Y9 * .9, 53) - .5) * 620 - (vn(X9 * 3, Y9 * 3, 54) - .5) * 260 + (sy > 0 ? 120 : -120) * Math.min(1, inc)) * (1 - pe * .35) : 0;       // neve nos cumes
       if (nv > .01) { const s = nl < 0 ? Math.max(.62, 1 + nl * .75) : 1; cr = cr * (1 - nv) + nv * s; cg = cg * (1 - nv) + nv * (s * .985); cb = cb * (1 - nv) + nv * Math.min(1, s * 1.05); B[o] = 253; B[o + 1] = 250; B[o + 2] = 242; B[o + 3] = Math.max(B[o + 3], nv * (nl < 0 ? .52 : .90) * 255); }
       A[o] = cr * 255; A[o + 1] = cg * 255; A[o + 2] = cb * 255; A[o + 3] = 255; } }
   return Promise.all([createImageBitmap(mul), createImageBitmap(luz)]);
