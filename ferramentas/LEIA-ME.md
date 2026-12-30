@@ -47,7 +47,7 @@ Cada modelo é uma função. As casas são elásticas: `f(a, b)` é uma fração
 
 - Para criar uma casa: escreva a função em `js/modelos.js` e ponha o nome, o peso e as cores na lista do povo em `js/vestir.js`.
 - Mudou uma torre, um templo ou um castelo? Rode `node ferramentas/alturas.mjs`, que mede os modelos para as sombras, e aumente `FEITIO.chao` em `js/pintor.js`.
-- Mudou qualquer modelo? Rode também `node ferramentas/faces.mjs` (uns 20 segundos). Se esquecer, o modelo mudado continua aparecendo inteiro, só um pouco mais lento, a não ser que tenha o mesmo número de faces.
+- Mudou qualquer modelo? Rode também `node ferramentas/faces.mjs` (uns 20 segundos). Faça sempre: com o arquivo velho, um modelo mudado pode aparecer com faces faltando.
 - `simbolos3d.mjs` e `colar_simbolos.py`: os símbolos do mapa de longe, fotografados dos mesmos modelos e colados em `assets/arvores.webp`. Com `PERFIL=icaro` nos dois, os do Ícaro.
 
 Os pacotes de origem não estão no repositório. Baixe-os nos endereços dos créditos do `README.md`.

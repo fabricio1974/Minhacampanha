@@ -70,7 +70,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/modelar.js` | As ferramentas de modelar: caixa, telhado, torno, cúpula, vão, chaminé, ameia |
 | `js/kit.js` | Desenha os modelos a tinta e aguada, com neve, noite e versão enxuta para quem está longe |
 | `js/vestir.js` | Escolhe o modelo de cada casa da planta e pinta a sombra dela no chão. A planta não muda |
-| `js/faces.js` | Gerado: o lado de fora de cada face dos modelos, para não desenhar o que está de costas (`ferramentas/faces.mjs`) |
+| `js/faces.js` | Gerado: de que lado cada face das casas pode ser vista, para não desenhar o que está de costas (`ferramentas/faces.mjs`) |
 | `js/alturas.js` | Gerado: a altura dos modelos grandes, para as sombras (`ferramentas/alturas.mjs`) |
 | `js/predios-grego.js` | Torres, casas caiadas, cúpulas e barcos do Mediterrâneo |
 | `js/plantas.js` | O que cada tipo de lugar gera por padrão, e os usos dos distritos |
