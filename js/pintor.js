@@ -24,10 +24,10 @@ async function iniciar(base) {
   const [glifos, G, terra, mar, grao, idx, prof, profM] = await Promise.all([
     img(base + 'assets/glifos.webp'), json(base + 'assets/glifos.json'), img(base + 'assets/papel-terra.webp'),
     img(base + 'assets/papel-mar.webp'), img(base + 'assets/grao.webp'), json(dados + 'indice.json'),
-    img(dados + 'mar.webp'), json(dados + 'mar.json')]);
+    img(dados + 'mar.webp'), json(dados + 'mar.json')]), longe = PF.pacotes ? (await json(dados + 'pacotes.json').catch(() => ({}))).longe : '';
   const I = {};
   for (const k in idx) { I[k] = {}; for (const z in idx[k]) I[k][z] = new Set(idx[k][z].split(' ')); }
-  COMUNS = {}; R = { base, dados, glifos, G, terra, mar, grao, I, prof, profM, prontos: PF.prontos ? await json(dados + 'tinta/exemplo.json').catch(() => ({})) : {} };
+  COMUNS = {}; R = { base, dados, longe, glifos, G, terra, mar, grao, I, prof, profM, prontos: PF.prontos ? await json(dados + 'tinta/exemplo.json').catch(() => ({})) : {} };
 }
 
 // acha o ladrilho de dados mais fundo que cobre (z,x,y)
@@ -411,7 +411,7 @@ async function semear({ z, x, y, cam }) {
   for (const v of V.v || []) { g.beginPath(); g.arc((v[0] * f / EXT - (x - t.x * f)) * n, (v[1] * f / EXT - (y - t.y * f)) * n, px((v[2] === 3 ? 15 : 11) * 2 ** (z - 10)), 0, 7); g.fill(); }
   const D = g.getImageData(0, 0, n, n).data, livre = (X, Y) => D[((Y * u | 0) * n + (X * u | 0)) * 4] > 127, e9 = 2 ** (9 - z), gx = x * L, gy = y * L, som = r => l => l[Math.floor(r * l.length) % l.length], cm = 40075016.7 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z;
   const grego = PF.estilo === 'grego' && cam.florestas && cam.campos;
-  const uso = cam.terras && usoDaTerra(z, x, y), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true), A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b]);
+  const uso = cam.terras && usoDaTerra(z, x, y), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true), A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b, ...FIG.salg || []]);
   for (let j = Math.ceil((gy - CEL) / CEL); j <= (gy + L + CEL) / CEL; j++) for (let i = Math.ceil((gx - CEL) / CEL); i <= (gx + L + CEL) / CEL; i++) {
     if (z > 8 && !(i & 1) && !(j & 1)) continue;                          // já plantado no nível de cima
     const r1 = h2(i, j, 101 + z), r2 = h2(i, j, 202 + z), r3 = h2(i, j, 303 + z), r4 = h2(i, j, 404 + z), X = (i + (r1 - .5) * .84) * CEL - gx, Y = (j + (r2 - .5) * .84) * CEL - gy; if (X < 0 || Y < 0 || X >= L || Y >= L || !livre(X, Y)) continue;
@@ -431,8 +431,8 @@ async function semear({ z, x, y, cam }) {
     // bosques ralos de cedro nas encostas, que no mapa de longe ficam escondidos pelos desenhos de montanha
     if (cam.florestas && inc > .13 && inc < 1 && h > 120 && h < 2350 && vn(X9 / 24, Y9 / 21, 27) * .75 + vn(X9 / 7, Y9 / 6, 28) * .25 > .50 && r3 < .62) { poe(tp === 3 && h < 700 && r1 > .45 ? som(r2)(FIG.f) : som(r1)(FIG.c), .84 + r4 * .3); continue; }
     if (!cam.campos) continue;
-    if (lav) { const T = lav(X, Y); if (T?.campo && inc < .075 && q0 < -.02 && vn(X9 / 9, Y9 / 8, 61) + (1 - Math.hypot(lav.x0 + X * lav.e - T.c[0], lav.y0 + Y * lav.e - T.c[1]) / T.c[2]) * .6 > .55) { if (z === 10 && r3 < .02) poe(som(r1)(FIG.h), 1.5); else if (z === 11 && r3 < .012) poe(FIG.e[0], .74); continue; } }
-    if (brejo > .40 + (r3 - .5) * .2) { if (r2 < .7) poe(som(r1)(FIG.j), .72 + r4 * .2); }
+    if (lav) { const T = lav(X, Y); if (T?.campo && inc < .075 && q0 < -.02 && vn(X9 / 9, Y9 / 8, 61) + (1 - Math.hypot(lav.x0 + X * lav.e - T.c[0], lav.y0 + Y * lav.e - T.c[1]) / T.c[2]) * .6 > .55) { if (z === 10 && r3 < .02) poe(FIG.moin && r2 < .16 ? FIG.moin[0] : som(r1)(FIG.h), FIG.moin && r2 < .16 ? 1.9 : 1.5); else if (z === 11 && r3 < .012) poe(FIG.e[0], .74); continue; } }
+    if (brejo > .40 + (r3 - .5) * .2) { if (FIG.salg && r2 > .90 && r1 < .5) poe(som(r3)(FIG.salg), .95 + r4 * .25); else if (r2 < .7) poe(som(r1)(FIG.j), .72 + r4 * .2); }
     else if ((inc > .75 || h > 2300) && r3 < .20 && z >= 10) poe(som(r1)(FIG.p), .62 + r4 * .4);
         else if (z >= 10 && h < 2300) { const pr = vn(X9 / 7, Y9 / 6, 19), su = vn(X9 / 4.4, Y9 / 3.9, 21), fl = vn(X9 / 2.6, Y9 / 2.3, 23); if (su > .74 && h < 1100 && r3 < .72) poe(som(r1)(FIG.u), .86 + r4 * .3); else if (fl > .83 && h < 700 && r3 < .6) poe(som(r1)(FIG.l), .62 + r4 * .22); else if (r3 < .06 + .26 * pr) poe(som(r1)(FIG.g), .66 + r4 * .24); else if (r3 > .968) poe(som(r2)(FIG.a), .7); else if (r3 > .958) poe(som(r2)(FIG.p), .5 + r4 * .3); else if (r3 > .949) poe(som(r2)(h > 1300 ? FIG.c : FIG.f), 1.02); }
   }
@@ -638,11 +638,13 @@ function etiqueta({ modo, z, x, y, u, cam, perto }) {
   return { nome: `${modo}${FEITIO[modo]}${perto ? 'P' : ''}${MUNDO.subsolo && (perto || modo === 'chao') ? 'S' : ''}/${z}/${x}_${y}/${u}/${c}${e}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && c === PADRAO && (!q ? 'tinta' : R.prontos[`${z}/${x}_${y}`] === cifra(q) && 'tinta/exemplo') };
 }
 const semEspera = b => createImageBitmap(b, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
+// o mapa de longe já vem pintado: primeiro do servidor rápido; se ele demorar ou falhar, a cópia do próprio site entra na corrida
+const pronta = c => new Promise(ok => { const U = [R.longe && R.longe + c.replace(/^tinta\//, ''), R.dados + c].filter(Boolean); let i = 0, n = 0, t = 0; const vai = () => { clearTimeout(t); if (i >= U.length) return; const u = U[i++]; if (i < U.length) t = setTimeout(vai, 1500); fetch(u).then(r => r.ok ? r.blob() : null).catch(() => null).then(b => { if (b) { clearTimeout(t); return ok(b); } if (++n === U.length) ok(null); else vai(); }); }; vai(); });
 const pend = []; let folga = false;
 async function ladrilho(m, seco) {
   const e = etiqueta(m), G = await abrirGaveta(), url = 'https://gaveta/' + e.nome;
   if (G) { const r = await G.match(url).catch(() => null); if (r) return seco ? null : semEspera(await r.blob()); }
-  if (e.padrao && !m.cru && R.I.v[m.z]?.has(m.x + '_' + m.y)) { try { const r = await fetch(`${R.dados}${e.padrao}/${m.z}/${m.x}_${m.y}.webp`); if (r.ok) { const b = await r.blob(); G?.put(url, new Response(b)).catch(() => {}); return seco ? null : semEspera(b); } } catch { /* pinta aqui mesmo */ } }
+  if (e.padrao && !m.cru && R.I.v[m.z]?.has(m.x + '_' + m.y)) { try { const b = await pronta(`${e.padrao}/${m.z}/${m.x}_${m.y}.webp`); if (b) { G?.put(url, new Response(b)).catch(() => {}); return seco ? null : semEspera(b); } } catch { /* pinta aqui mesmo */ } }
   const c = await (m.modo === 'chao' ? pintarChao : m.modo === 'mundo' ? pintarMundo : pintar)(m);
   if (c.width < 9 || !G || m.cru) return seco ? null : c.transferToImageBitmap();
   const bm = seco ? null : await createImageBitmap(c); pend.push([url, c]); if (pend.length > 24) pend.shift(); if (folga) arquivar(); return bm;

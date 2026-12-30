@@ -27,3 +27,19 @@ Python: numpy, scipy, opencv, shapely, scikit-image, mercantile, pyogrio, cairoc
 - `icaro/`: tudo do perfil do Ícaro. O terreno está em `LEIA-ME-terreno.md`; `arte-*` faz os desenhos; `saber.py` monta o que ele sabe, `juntar.py` traça estradas e rotas por cima (rode os dois, nessa ordem) e `saber_confere.py` acha ligação solta e imagem faltando. Mudou o `mundo.json` depois de publicado? Aumente o `v`.
 - `exemplo_v6.py`, `exemplo_v7.py` e `exemplo_v8.py`: as últimas versões do mundo de exemplo (cidades novas e biomas; monstros fixados, força das organizações e o grupo; troca do que entregava o lugar). Mudou um texto do exemplo? Aumente `VERSAO_EX` em `js/dados.js`.
 - `dnd/`: faz `data/dnd/` a partir do SRD 5.2 (cópia do projeto Open5e, caminho em `norma.py`). `dnd.py` traduz os monstros por frases-modelo (`frases_pt.txt`, `regras.py`, `nomes_pt.py`, `monstros_pt.txt`, que também diz onde cada um vive); `magias_pc.py` monta as listas de magia das classes. No fim, `dnd.py` diz quantas frases ficaram sem tradução.
+
+## Pacotes do terreno
+
+`pacotes.py` junta os arquivos soltos de `data/{d,e,h,v}` (níveis 8 a 10) em `data/p`, com a altitude arredondada onde não se nota. Rode sempre que esses arquivos mudarem. Os soltos continuam no repositório: servem de reserva e para refazer os pacotes.
+
+O jsDelivr entrega os pacotes mais depressa que o GitHub Pages, mas não atende repositório com mais de 50 MB. Por isso há dois ramos só com dados: `terreno` (cópia de `data/p`) e `tinta` (cópia de `data/tinta`). Mudou uma das pastas: refaça o ramo dela, envie e rode `pacotes.py ramos <sha do terreno> <sha da tinta>`. Se o jsDelivr falhar, o site usa a cópia dele mesmo.
+
+## Desenhos (`desenhos/`)
+
+- `icones.py`: gravuras antigas viram os símbolos dos lugares.
+- `xilo.py`: pinheiros-negros e salgueiros das xilogravuras de Moronobu, com contorno e aguada.
+- `cena.html` e `tira.js` fotografam os modelos 3D; `pena.py` contorna e pinta.
+- `atlas_novo.py`: põe tudo em `assets/arvores.webp`, a partir de `arvores-base.webp` (o que sai de `arvores3d.py`).
+
+Os pacotes de origem não estão no repositório. Baixe-os nos endereços dos créditos do `README.md`.
+

@@ -60,6 +60,7 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | Pasta | O que tem |
 |---|---|
 | `js/app.js` | Mapa, ferramentas, caderno, busca, imagens, trilha |
+| `js/terreno.js` | Baixa o terreno de perto em pacotes, guarda neste computador e traz o resto do país em segundo plano |
 | `js/perfil.js` | Os perfis: região, dados, desenhos e gaveta de cada campanha |
 | `js/camera.js` | A descida: inclinação e relevo conforme o zoom |
 | `js/cena.js` | Árvores, bichos e símbolos em pé, em WebGL |
@@ -107,8 +108,9 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 - Costa: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Aterros e portos modernos foram retirados.
 - Costa, rios e uso do solo do perfil do Ícaro: © colaboradores do OpenStreetMap e [Overture Maps Foundation](https://overturemaps.org) (ODbL).
 - Imagens do perfil do Ícaro: de vários artistas, com os direitos deles. A lista está em `mundos/icaro/imgs/CREDITOS.md`.
-- Montanhas, matas e navios do mapa de longe: [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0.
-- Símbolos dos lugares, árvores, casas, castelos, bichos, rostos, vinhetas e a mesa de madeira: desenhados para este mapa (`ferramentas/arvores3d.py`, `simbolos2d.py`, `vinhetas.py`, `mesa.py`).
+- Montanhas, matas e navios do mapa de longe, quase todos os símbolos dos lugares, os pinheiros-negros, os salgueiros e as rochas: gravuras antigas recortadas por [K. M. Alexander](https://www.kmalexander.com/free-stuff/fantasy-map-brushes/), CC0 (conjuntos Hogenburg, Moronobu, Ishikawa, L'Isle e Vischer).
+- Parte das árvores e as árvores secas: modelos do [Quaternius](https://quaternius.com/packs/stylizednaturemegakit.html) (Stylized Nature MegaKit), CC0. Torre, castelo, vila de pedra e moinho: modelos de [Kay Lousberg](https://kaylousberg.itch.io/kaykit-medieval-hexagon) (KayKit Medieval Hexagon Pack), CC0. Todos contornados e pintados de novo (`ferramentas/desenhos/`).
+- Os outros símbolos, árvores, casas, castelos, bichos, rostos, vinhetas e a mesa de madeira: desenhados para este mapa (`ferramentas/arvores3d.py`, `simbolos2d.py`, `vinhetas.py`, `mesa.py`).
 - Personagens e parte dos lugares do mundo de exemplo: ilustrações do acervo do Fabrício, de outros artistas, com os direitos deles. A lista está em `docs/imagens.md`. As outras imagens dos lugares são fotos do próprio mapa.
 - Papel: [ambientCG](https://ambientcg.com), CC0.
 - Letras: Cartografa (Uncial Antiqua modificada, com k, P, t e g redesenhados) e Alegreya, licença OFL.

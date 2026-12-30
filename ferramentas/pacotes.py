@@ -1,6 +1,7 @@
 # Junta os arquivos do terreno de perto (níveis 8 a 10) em pacotes de quatro ladrilhos irmãos, com a altitude arredondada onde o olho não vê.
 # Uso: python3 ferramentas/pacotes.py            refaz data/p e data/pacotes.json a partir de data/{d,e,h,v}
-#      python3 ferramentas/pacotes.py ramo <sha> anota em data/pacotes.json de onde o servidor rápido (jsDelivr) lê os pacotes
+#      python3 ferramentas/pacotes.py ramos <sha do ramo terreno> <sha do ramo tinta>   anota em data/pacotes.json de onde o servidor rápido (jsDelivr) lê
+# Os ramos `terreno` (cópia de data/p) e `tinta` (cópia de data/tinta) existem só para o jsDelivr, que não atende repositório com mais de 50 MB. Mudou data/p ou data/tinta: refaça o ramo e rode `ramos` de novo
 # Pacote: 4 bytes com o tamanho do índice, o índice em JSON {"d/8/224_100": [início, tamanho], ...} e os arquivos em seguida. O contorno (v) vai comprimido com deflate.
 # O nome leva os 8 primeiros algarismos do SHA-256 do conteúdo: pacote novo, nome novo, e o navegador pode guardar o antigo para sempre.
 import glob, hashlib, io, json, os, re, struct, sys, zlib
@@ -41,8 +42,8 @@ def pacote(a):
 
 if __name__ == '__main__':
     P = f'{D}/p'; I = f'{D}/pacotes.json'
-    if sys.argv[1:2] == ['ramo']:
-        d = json.load(open(I)); d['rapido'] = f'https://cdn.jsdelivr.net/gh/fabricio1974/Minhacampanha@{sys.argv[2]}/'; json.dump(d, open(I, 'w'), separators=(',', ':')); sys.exit()
+    if sys.argv[1:2] == ['ramos']:
+        d = json.load(open(I)); d['rapido'], d['longe'] = [f'https://cdn.jsdelivr.net/gh/fabricio1974/Minhacampanha@{s}/' for s in sys.argv[2:4]]; json.dump(d, open(I, 'w'), separators=(',', ':')); sys.exit()
     L = sorted({(z, int(m[1]) >> 1, int(m[2]) >> 1) for z in N for k in 'dehv' for f in glob.glob(f'{D}/{k}/{z}/*') if (m := re.match(r'(\d+)_(\d+)\.', os.path.basename(f)))})
     os.makedirs(P, exist_ok=True); O = {}; antes = set(os.listdir(P)); tot = 0
     with ProcessPoolExecutor() as E:
@@ -50,4 +51,4 @@ if __name__ == '__main__':
             s = hashlib.sha256(b).hexdigest()[:8]; n = f'{z}-{X}_{Y}.{s}.bin'; tot += len(b); O[f'{z}/{X}_{Y}'] = [s, len(b)]
             if n not in antes: open(f'{P}/{n}', 'wb').write(b)
             antes.discard(n)
-    json.dump({'rapido': '', 'p': O}, open(I, 'w'), separators=(',', ':')); [os.remove(f'{P}/{n}') for n in antes]; print(len(L), 'pacotes,', round(tot / 1e6, 1), 'MB;', 'antigos trocados:', len(antes))
+    json.dump({'rapido': '', 'longe': '', 'p': O}, open(I, 'w'), separators=(',', ':')); [os.remove(f'{P}/{n}') for n in antes]; print(len(L), 'pacotes,', round(tot / 1e6, 1), 'MB;', 'antigos trocados:', len(antes))
