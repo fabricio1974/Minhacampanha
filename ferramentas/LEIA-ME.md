@@ -41,6 +41,14 @@ O jsDelivr entrega os pacotes mais depressa que o GitHub Pages, mas não atende 
 - `cena.html` e `tira.js` fotografam os modelos 3D; `pena.py` contorna e pinta.
 - `atlas_novo.py`: põe tudo em `assets/arvores.webp`, a partir de `arvores-base.webp` (o que sai de `arvores3d.py`).
 
+## Construções (`js/modelos.js`)
+
+Cada modelo é uma função. As casas são elásticas: `f(a, b)` é uma fração da frente ou do fundo mais uma sobra em passos, e `z(a, b, c)` é uma fração da parede, do telhado e uma sobra. Assim a mesma casa serve a qualquer terreno. Torres, templos e castelos são feitos em passos e recebem uma escala.
+
+- Para criar uma casa: escreva a função em `js/modelos.js` e ponha o nome, o peso e as cores na lista do povo em `js/vestir.js`.
+- Mudou uma torre, um templo ou um castelo? Rode `node ferramentas/alturas.mjs`, que mede os modelos para as sombras, e aumente `FEITIO.chao` em `js/pintor.js`.
+- `simbolos3d.mjs` e `colar_simbolos.py`: os símbolos do mapa de longe, fotografados dos mesmos modelos e colados em `assets/arvores.webp`.
+
 Os pacotes de origem não estão no repositório. Baixe-os nos endereços dos créditos do `README.md`.
 
 ## Lavouras, pastos e mina (`js/malha.js`, `js/cava.js`)

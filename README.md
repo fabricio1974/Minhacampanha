@@ -66,6 +66,11 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/cena.js` | Árvores, bichos e símbolos em pé, em WebGL |
 | `js/cidade.js` | Gerador de cidades, vilas e ruínas: distritos, quadras, casas, muralha, e o desenho visto de cima |
 | `js/predios.js` | As casas em 3D, presas ao terreno |
+| `js/modelos.js` | O acervo de construções: cerca de 140 modelos feitos em código (casas, torres, castelos, templos, muros, miudezas), por arquitetura |
+| `js/modelar.js` | As ferramentas de modelar: caixa, telhado, torno, cúpula, vão, chaminé, ameia |
+| `js/kit.js` | Desenha os modelos a tinta e aguada, com neve, noite e versão enxuta para quem está longe |
+| `js/vestir.js` | Escolhe o modelo de cada casa da planta e pinta a sombra dela no chão. A planta não muda |
+| `js/alturas.js` | Gerado: a altura dos modelos grandes, para as sombras (`ferramentas/alturas.mjs`) |
 | `js/predios-grego.js` | Torres, casas caiadas, cúpulas e barcos do Mediterrâneo |
 | `js/plantas.js` | O que cada tipo de lugar gera por padrão, e os usos dos distritos |
 | `js/terra.js` | Uso da terra: biomas, mata derrubada e queimada, e o desenho a pena de longe |
