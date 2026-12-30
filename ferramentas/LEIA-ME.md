@@ -43,3 +43,9 @@ O jsDelivr entrega os pacotes mais depressa que o GitHub Pages, mas não atende 
 
 Os pacotes de origem não estão no repositório. Baixe-os nos endereços dos créditos do `README.md`.
 
+## Lavouras, pastos e mina (`js/malha.js`, `js/cava.js`)
+
+- O campo é montado em quadras de 512 px do nível 11 (uns 16 km), uma vez por trabalhador, e o resultado serve a todos os níveis de zoom e às figuras (gado, casas, salgueiros). O selo da quadra (`seloQuadra`) junta o uso da terra, as estradas, as cidades e o relevo dela, e entra no nome do ladrilho guardado.
+- Mudou o jeito de lavrar, cercar ou pintar a mina? Suba `FEITIO.mundo` em `js/pintor.js`. Mudou a altura da mina? Suba também `FEITIO.chao`.
+- O perfil do Ícaro (`estilo: 'grego'`) continua com o desenho antigo de `js/terra.js` (`lavrar` e `cavar`).
+- O mapa de longe não usa nada disto: os ladrilhos assados continuam valendo.

@@ -15,7 +15,7 @@ Mapa interativo para planejar e mestrar uma campanha de D&D 5.5: um mundo inteir
 - **Luta**: junte o grupo, monstros, NPCs e figurantes; role a iniciativa, marque vida e condições, passe os turnos. Sair deixa a luta guardada.
 - **O grupo** (o botão da bandeira): as fichas dos jogadores, onde eles estão no mapa, o que há **por perto** para usar (ganchos, gente, lugares, monstros) e a **jornada**. "Viajar" desenha o caminho, passa o tempo, muda o clima e pode trazer encontros.
 - **Tempo** (a plaquinha embaixo do título): calendário próprio, clima de cada lugar, lua, compromissos. As estações mudam o mapa de perto: flores na primavera, copas vermelhas no outono, neve no inverno do norte e das serras. À noite escurece e as janelas acendem.
-- **Terra** desenha o uso da terra: arrozal, plantação, chá, pomar, pasto, mata plantada, mata derrubada, terra queimada, mina e salina. A mata some ali, o chão muda no mapa e de perto, e os arrozais viram terraços na encosta. Nos ajustes de uma cidade dá para escolher quanta lavoura existe em volta dela.
+- **Terra** desenha o uso da terra: arrozal, plantação, chá, pomar, pasto, mata plantada, mata derrubada, terra queimada, mina e salina. A mata some ali, o chão muda no mapa e de perto, e os arrozais viram terraços na encosta. Nos ajustes de uma cidade dá para escolher quanta lavoura existe em volta dela. De perto, as lavouras nascem das estradas, dos rios e do relevo: o arrozal fica na baixada perto da água, a roça e o pomar sobem a encosta em curva de nível, as cidades lavram mais longe ao longo da estrada. O pasto é cercado dos dois lados da estrada, com porteira, e aberto para o rio. A mina é escavada no terreno, em degraus.
 - **Ligações**: em qualquer texto, digite `[[` e escolha com o que ligar: lugar, NPC, personagem, música, nota, rota, tudo. A aba **Ligações** mostra o que cita e quem é citado, acha nomes escritos sem ligação e cria laços com nome ("deve uma fortuna"). Mudar um nome muda as ligações. `Ctrl+K` vai para qualquer coisa.
 - **Quadros** são telas infinitas: dois cliques criam uma carta, as bolinhas das bordas puxam setas, a roda anda, `Ctrl`+roda aproxima. Arraste coisas da campanha da lista "Da campanha".
 - **Organizações** ficam ao lado dos quadros: guildas, guardas, assassinos, cultos, famílias. Cada uma tem duas árvores. A de **comando** mostra quem obedece a quem, com postos vagos; a de **família** é genealógica, com casais, filhos e netos. Escolha um cartão para pôr subordinado, chefe, filho, par, pai ou irmão, ou arraste um cartão sobre o outro. **Ao quadro** leva a organização, ou a árvore inteira, para um quadro.
@@ -68,7 +68,9 @@ Depois abra `http://localhost:8000`. Abrir o `index.html` direto, com dois cliqu
 | `js/predios.js` | As casas em 3D, presas ao terreno |
 | `js/predios-grego.js` | Torres, casas caiadas, cúpulas e barcos do Mediterrâneo |
 | `js/plantas.js` | O que cada tipo de lugar gera por padrão, e os usos dos distritos |
-| `js/terra.js` | Uso da terra: talhões, terraços, pastos, minas, de longe e de perto |
+| `js/terra.js` | Uso da terra: biomas, mata derrubada e queimada, e o desenho a pena de longe |
+| `js/malha.js` | Lavouras e pastos de perto: estradas, rios, costa e cidade cortam o chão em pedaços; cada pedaço vira quadras, talhões, cercas, valas e caminhos |
+| `js/cava.js` | A mina: relevo em degraus de verdade, camadas de rocha, montes de estéril e o que se põe em cima |
 | `js/elos.js` | Quem se liga a quem, calculado a partir de tudo o que foi escrito |
 | `js/escrita.js` | Campos de texto com `[[ligações]]`, autocompletar e formatação |
 | `js/quadro.js` | Os quadros (telas infinitas) |

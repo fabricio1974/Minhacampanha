@@ -166,7 +166,7 @@ const LIMIAR = { 3: .88, 4: .84, 5: .78, 6: .71, 7: .66, 8: .62, 9: .58, 10: .55
 
 // ---------- domínios e rotas criados na campanha
 let MUNDO = { dominios: [], rotas: [], lugares: [], terras: [] };
-importScripts('./terra.js');
+importScripts('./terra.js', './malha.js', './cava.js');
 const merc = ([lo, la]) => { const r = la * Math.PI / 180; return [(lo + 180) / 360, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2]; };
 function suave(p, fechado, n = 3) { if (fechado) return catmull(p); for (let k = 0; k < n; k++) { const q = [], m = p.length; if (!fechado) q.push(p[0]);
     for (let i = 0; i < (fechado ? m : m - 1); i++) { const a = p[i], b = p[(i + 1) % m]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } if (!fechado) q.push(p[m - 1]); p = q; } return p; }
@@ -261,11 +261,11 @@ async function pintar({ z, x, y, u, cam }) {      // devolve a tela pintada; que
 // ---------- camada do mundo: reinos, monstros, perigos e rotas num véu transparente, para o resto não ser repintado
 async function pintarMundo({ z, x, y, u, cam, perto }) {
   const embaixo = perto && MUNDO.subsolo, D = embaixo ? [] : MUNDO.dominios.filter(d => cam[LIGA[d.tipo]] && naVista(d, z, x, y)), Rt = cam.rotas ? MUNDO.rotas.filter(r => naVista(r, z, x, y)) : [];
-  const campo = perto && z >= 10 && cam.lugares && cam.campos, lavra = !embaixo && cam.terras && z >= 5 && usoDaTerra(z, x, y, 24, 8, campo);
+  const campo = perto && z >= 10 && cam.lugares && cam.campos, roca = !embaixo && cam.terras && perto && z >= 9 && !!quadrasEm(z, x, y), cava = !embaixo && cam.terras && !PF.estilo && perto && z >= 9 && MUNDO.terras.some(t => t.tipo === 'mina' && naVista({ cx: t.cx.map(v => v / W11) }, z, x, y)), lavra = !embaixo && cam.terras && z >= 5 && usoDaTerra(z, x, y, 24, 8, campo);
   const cid = z >= 9 && cam.lugares && MUNDO.lugares.some(l => l.pl && l.pl.cx[0] * 2 ** z < x + 1 && l.pl.cx[2] * 2 ** z > x && l.pl.cx[1] * 2 ** z < y + 1 && l.pl.cx[3] * 2 ** z > y);
-  if (!D.length && !Rt.length && !lavra && !cid) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v; }
+  if (!D.length && !Rt.length && !lavra && !roca && !cava && !cid) { const v = new OffscreenCanvas(1, 1); v.getContext('2d'); return v; }
   const { S, c, g } = tela(u);
-  g.lineJoin = g.lineCap = 'round'; const p3 = perto && z >= 9; if (lavra) { if (p3) { await lavrar(g, z, x, y, u, S, campo, cam); if (cam.rios) await correntes(g, z, x, y, u, S); } else { const t = achar('v', z, x, y); if (t) { const V = await lerV(t), f = 1 << t.d; g.save(); g.clip(caminho(V.f, S * f / EXT, -(x - t.x * f) * S, -(y - t.y * f) * S, true), 'evenodd'); lavrarPena(g, z, x, y, u); g.restore(); } } }
+  g.lineJoin = g.lineCap = 'round'; const p3 = perto && z >= 9; if (p3 && !embaixo && cam.terras && !PF.estilo) await pintarCava(g, z, x, y, u, S); if (roca) await pintarCampo(g, z, x, y, u, S, campo); if (lavra) { if (p3) { await lavrar(g, z, x, y, u, S, campo, cam); if (cam.rios) await correntes(g, z, x, y, u, S); } else { const t = achar('v', z, x, y); if (t) { const V = await lerV(t), f = 1 << t.d; g.save(); g.clip(caminho(V.f, S * f / EXT, -(x - t.x * f) * S, -(y - t.y * f) * S, true), 'evenodd'); lavrarPena(g, z, x, y, u); g.restore(); } } }
   for (const d of D) if (d.mar) aguada(g, d, z, x, y, u, S, p3);
   const t = achar('v', z, x, y), T = D.filter(d => !d.mar);
   if (t && T.length) { const V = await lerV(t), f = 1 << t.d, k = S * f / EXT, ox = -(x - t.x * f) * S, oy = -(y - t.y * f) * S; g.save(); g.clip(caminho(V.f, k, ox, oy, true), 'evenodd'); for (const d of T) aguada(g, d, z, x, y, u, S, p3); for (const d of T) fronteira(g, d, z, x, y, u, S, p3); g.restore(); }
@@ -414,13 +414,16 @@ async function semear({ z, x, y, cam }) {
   for (const v of V.v || []) { g.beginPath(); g.arc((v[0] * f / EXT - (x - t.x * f)) * n, (v[1] * f / EXT - (y - t.y * f)) * n, px((v[2] === 3 ? 15 : 11) * 2 ** (z - 10)), 0, 7); g.fill(); }
   const D = g.getImageData(0, 0, n, n).data, livre = (X, Y) => D[((Y * u | 0) * n + (X * u | 0)) * 4] > 127, e9 = 2 ** (9 - z), gx = x * L, gy = y * L, som = r => l => l[Math.floor(r * l.length) % l.length], cm = 40075016.7 * Math.cos(Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + .5) / 2 ** z)))) / 2 ** z;
   const grego = PF.estilo === 'grego' && cam.florestas && cam.campos;
-  const uso = cam.terras && usoDaTerra(z, x, y), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true), A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b, ...FIG.salg || []]);
+  const uso = cam.terras && usoDaTerra(z, x, y, 24, 8, false, true), lav = z >= 10 && cam.campos && cam.lugares && cam.terras && usoDaTerra(z, x, y, 24, 8, true, true), e11 = 2 ** (11 - z), aberto = z < 10 && cam.terras && !MUNDO.subsolo && !PF.estilo && abertoEm(z, x, y), Qd = z >= 10 && cam.terras && !MUNDO.subsolo ? await quadrasDe(gx * e11 - 18, gy * e11 - 18, (gx + L) * e11 + 18, (gy + L) * e11 + 18) : [], minas = cam.terras && !MUNDO.subsolo && !PF.estilo ? await Promise.all(MUNDO.terras.filter(t => t.tipo === 'mina' && t.fim > 6 && naVista({ cx: t.cx.map(v => v / W11) }, z, x, y)).map(planoDaCava)) : [], A = [], ARV = new Set([...FIG.f, ...FIG.o, ...FIG.m, ...FIG.c, ...FIG.b, ...FIG.salg || []]);
   for (let j = Math.ceil((gy - CEL) / CEL); j <= (gy + L + CEL) / CEL; j++) for (let i = Math.ceil((gx - CEL) / CEL); i <= (gx + L + CEL) / CEL; i++) {
     if (z > 8 && !(i & 1) && !(j & 1)) continue;                          // já plantado no nível de cima
     const r1 = h2(i, j, 101 + z), r2 = h2(i, j, 202 + z), r3 = h2(i, j, 303 + z), r4 = h2(i, j, 404 + z), X = (i + (r1 - .5) * .84) * CEL - gx, Y = (j + (r2 - .5) * .84) * CEL - gy; if (X < 0 || Y < 0 || X >= L || Y >= L || !livre(X, Y)) continue;
     const e = eco(X, Y), brejo = e[2], tp = e[1], X9 = (gx + X) * e9, Y9 = (gy + Y) * e9, q0 = mata(e[0], X9, Y9), a = X / L, b = Y / L, h = alt(a, b), d = .012, inc = Math.hypot(alt(Math.min(1, a + d), b) - alt(Math.max(0, a - d), b), alt(a, Math.min(1, b + d)) - alt(a, Math.max(0, b - d))) / (2 * d * cm), S = som(r3); if (h < .5) continue; if (MUNDO.subsolo) { if (r3 < .13) O.push(a, b, h, r2 < .5 ? som(r1)(FIG.cogu) : r2 < .74 ? som(r1)(FIG.cris) : som(r1)(FIG.p), .7 + r4 * .7, 0, r4); continue; }
     const poe = (fig, tm, sb = 0) => ARV.has(fig) ? A.push([h2(i, j, 505 + z), a, b, h, fig, tm, sb, r4]) : O.push(a, b, h, fig, tm, sb, r4);
     if (grego) { if (matoGrego({ poe, som, r1, r2, r3, r4, X9, Y9, h, inc, q0, brejo, z, uso, X, Y, tp, lav })) continue; }
+    if (Qd.length) { const wx = (gx + X) * e11, wy = (gy + Y) * e11; let p = null; for (const q of Qd) if (wx > q.x0 - 18 && wx < q.x0 + 530 && wy > q.y0 - 18 && wy < q.y0 + 530 && (p = talhaoEm(q.G, wx, wy))) break; if (p && (!p.campo || cam.campos && cam.lugares)) { if (p.tipo === 'pasto' && z >= 11 && r3 > .88) poe(som(r1)(FIG.g), .44 + r4 * .15); continue; } }
+    if (aberto && aberto((gx + X) * e11, (gy + Y) * e11)) continue;
+    if (minas.length) { const wx = (gx + X) * e11, wy = (gy + Y) * e11; if (minas.some(C => distCava(C, wx, wy) > 0)) continue; }
     let bosque = false; if (uso) { const T = uso(X, Y); if (T) { if (T.tipo === 'bosque') bosque = r2 < .97; else { const dd = uso.d; if (dd > 2) { plantarUso(T, dd, { z, r1, r2, r3, r4, X9, Y9, h, som, inc, F: FIG, poe: (fig, tm, sb = 0) => O.push(a, b, h, fig, tm, sb, r4) }); continue; } } } }
     if (cam.florestas && h < 2550 && (bosque || q0 > (inc > .95 ? .16 : 0))) {
       const porte = .84 + r4 * .36, man = vn(X9 / 26, Y9 / 22, 9), rub = vn(X9 / 34, Y9 / 30, 15);
@@ -439,6 +442,8 @@ async function semear({ z, x, y, cam }) {
     else if ((inc > .75 || h > 2300) && r3 < .20 && z >= 10) poe(som(r1)(FIG.p), .62 + r4 * .4);
         else if (z >= 10 && h < 2300) { const pr = vn(X9 / 7, Y9 / 6, 19), su = vn(X9 / 4.4, Y9 / 3.9, 21), fl = vn(X9 / 2.6, Y9 / 2.3, 23); if (su > .74 && h < 1100 && r3 < .72) poe(som(r1)(FIG.u), .86 + r4 * .3); else if (fl > .83 && h < 700 && r3 < .6) poe(som(r1)(FIG.l), .62 + r4 * .22); else if (r3 < .06 + .26 * pr) poe(som(r1)(FIG.g), .66 + r4 * .24); else if (r3 > .968) poe(som(r2)(FIG.a), .7); else if (r3 > .958) poe(som(r2)(FIG.p), .5 + r4 * .3); else if (r3 > .949) poe(som(r2)(h > 1300 ? FIG.c : FIG.f), 1.02); }
   }
+  for (const C of minas) Qd.push({ O: C.figuras });
+  for (const q of Qd) for (const [n, [f, i], wx, wy, tm] of q.O) { if (n !== z) continue; const a = (wx / e11 - gx) / L, b = (wy / e11 - gy) / L; if (a < 0 || b < 0 || a >= 1 || b >= 1) continue; const F = FIG[f]; if (F) O.push(a, b, alt(a, b), F[i % F.length], tm, 0, h2(Math.round(wx), Math.round(wy), 174)); }
   // pomar: árvores em fila
   if (uso && z === 10 && uso.T.some(T => T.tipo === 'pomar')) { const ps = 9.5; for (let j = Math.ceil(gy / ps); j < (gy + L) / ps; j++) for (let i = Math.ceil(gx / ps); i < (gx + L) / ps; i++) { const X = i * ps - gx, Y = j * ps - gy; if (!livre(X, Y)) continue; const T = uso(X, Y); if (!T || T.tipo !== 'pomar' || uso.d < 8 || h2(i, j, 95) < .06) continue; const h = alt(X / L, Y / L); if (h > .5) O.push(X / L, Y / L, h, FIG.y[vn((gx + X) / 60, (gy + Y) / 60, 96) > .52 ? 1 : 0], .74 + h2(i, j, 97) * .14, 0, h2(i, j, 98)); } }
   const fu = []; if (cam.vulcoes && V.v && z === 9) for (const v of V.v) { const a = v[0] * f / EXT - (x - t.x * f), b = v[1] * f / EXT - (y - t.y * f); if (!v[3] || a < 0 || b < 0 || a >= 1 || b >= 1) continue; const h = alt(a, b), g_ = v[2] >= 2 ? 1.15 : .85; for (let i = 0; i < 7; i++) fu.push(a, b, h, FIG.s[(i + v[3]) % 2], g_ * (.85 + i * .30), (.02 + i * .175) * g_, 10 + i + h2(v[3], i, 9) * .9); }
@@ -468,12 +473,12 @@ async function sonda({ p: [lo, la] }) {
 }
 
 // quanto cada terreno refeito subiu ou desceu, numa grade larga: é o que a câmera precisa saber para passar por cima
-const desnivel = async () => (await Promise.all([...MUNDO.fases[0].filter(t => t.tipo !== 'mina'), ...MUNDO.fases[1].filter(t => Math.abs(t.sobe) > 30)].map(T => lembrar('desnivel' + MUNDO.fases.flat().filter(t => t.m[0] < T.m[2] && t.m[2] > T.m[0] && t.m[1] < T.m[3] && t.m[3] > T.m[1]).map(t => t.s).join() + T.s, () => desnivelDe(T)))));
+const desnivel = async () => (await Promise.all([...MUNDO.fases[0].filter(t => t.tipo !== 'mina' || !PF.estilo), ...MUNDO.fases[1].filter(t => Math.abs(t.sobe) > 30)].map(T => lembrar('desnivel' + MUNDO.fases.flat().filter(t => t.m[0] < T.m[2] && t.m[2] > T.m[0] && t.m[1] < T.m[3] && t.m[3] > T.m[1]).map(t => t.s).join() + T.s, () => desnivelDe(T)))));
 async function desnivelDe(T) { const n = 26, m = 14, [a, b, c, d] = [T.m[0] - m, T.m[1] - m, T.m[2] + m, T.m[3] + m], G = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const X = (a + (c - a) * i / (n - 1)) / 1024, Y = (b + (d - b) * j / (n - 1)) / 1024, x = Math.floor(X), y = Math.floor(Y), t = await lerAlt(10, x, y), r = await altCrua(10, x, y); if (!t || !r) continue; const o = ((Y - y) * 256 + 2 | 0) * 260 + ((X - x) * 256 + 2 | 0); G[j * n + i] = t.H[o] - r.H[o]; } return { cx: [a / W11, b / W11, c / W11, d / W11], n, G }; }
 
 // altitude para o relevo 3D: pontos nos cantos (como o MapLibre lê), com fração de metro
 async function erguer({ z, x, y }) {
-  const c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }), o = g.createImageData(256, 256), d = o.data, t = await lerAlt(z, x, y), h = t && new Uint16Array(t.H);
+  const c = new OffscreenCanvas(256, 256), g = c.getContext('2d', { willReadFrequently: true }), o = g.createImageData(256, 256), d = o.data, t = await lerAlt(z, x, y), h = t && new Int16Array(t.H);
   for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { const q = (j * 256 + i) * 4; let v = 32768; if (t) { const k = (j + 2) * 260 + i + 2, H = t.H; v += (H[k] + H[k - 1] + H[k - 260] + H[k - 261]) / 4; } d[q] = v >> 8; d[q + 1] = v & 255; d[q + 2] = (v % 1) * 256; d[q + 3] = 255; }
   g.putImageData(o, 0, 0); return { bm: c.transferToImageBitmap(), h };
 }
@@ -629,7 +634,7 @@ async function folhaDaCidade(m) {
 }
 const nitidezFolha = 1.5;
 // ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
-const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 8, mundo: 7 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
+const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 1, chao: 9, mundo: 8 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
 let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open(PF.gaveta + TINTA_V); for (const k of await caches.keys()) if (k.startsWith(PF.gaveta) && k !== PF.gaveta + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
 const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
@@ -638,7 +643,7 @@ function etiqueta({ modo, z, x, y, u, cam, perto }) {
   // o chão só depende do que muda o relevo; o mapa de longe, do uso da terra; a camada do mundo, de tudo
   const de = modo === 'chao' ? o => o.chao : modo === 'mapa' ? o => cam.terras && (o.g === 't' ? o.s : o.g === 'l' && z >= 8 && o.m) : o => z < 9 && o.longe || o.s;
   const e = modo === 'chao' && cam.est || '', q = (MUNDO.marcas || []).filter(o => { const b = modo === 'chao' ? o.cxc : o.cx; return de(o) && b[0] * n < x + 1 + f && b[2] * n > x - f && b[1] * n < y + 1 + f && b[3] * n > y - f; }).map(de).join('');
-  return { nome: `${modo}${FEITIO[modo]}${perto ? 'P' : ''}${MUNDO.subsolo && (perto || modo === 'chao') ? 'S' : ''}/${z}/${x}_${y}/${u}/${c}${e}/${q ? cifra(q) : 0}`, padrao: modo === 'mapa' && z <= RASO && c === PADRAO && (!q ? 'tinta' : R.prontos[`${z}/${x}_${y}`] === cifra(q) && 'tinta/exemplo') };
+  return { nome: `${modo}${FEITIO[modo]}${perto ? 'P' : ''}${MUNDO.subsolo && (perto || modo === 'chao') ? 'S' : ''}/${z}/${x}_${y}/${u}/${c}${e}/${q ? cifra(q) : 0}${modo === 'mundo' && perto && z >= 9 && cam.terras ? cifra(quadrasEm(z, x, y)) : ''}`, padrao: modo === 'mapa' && z <= RASO && c === PADRAO && (!q ? 'tinta' : R.prontos[`${z}/${x}_${y}`] === cifra(q) && 'tinta/exemplo') };
 }
 const semEspera = b => createImageBitmap(b, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
 // o mapa de longe já vem pintado: primeiro do servidor rápido; se ele demorar ou falhar, a cópia do próprio site entra na corrida
