@@ -12,7 +12,7 @@ def do3d(k,n,esc=1.): h,p=alto_de(k); i=Image.open(R+n+'.png').convert('RGBA'); 
 for k,n in [(1,'q_CommonTree_1'),(3,'q_CommonTree_5'),(5,'q_CommonTree_1'),(6,'q_CommonTree_3')]: do3d(k,n,1.12)
 do3d(9,'q_TwistedTree_3',1.05)
 for k,n in zip(range(14,20),['q_Pine_1','q_Pine_5','q_Pine_3','q_Pine_5','q_Pine_1','q_Pine_5']): do3d(k,n)
-do3d(64,'q_DeadTree_1'); do3d(65,'q_DeadTree_4'); do3d(51,'k_building_tower_B_red',1.02); do3d(103,'k_building_castle_blue',1.12)
+do3d(51,'k_building_tower_B_red',1.02); do3d(103,'k_building_castle_blue',1.12)
 # vila de pedra: igreja, sobrado e casa
 def junto(L,W=700,Hh=560):
     c=Image.new('RGBA',(W,Hh)); 
