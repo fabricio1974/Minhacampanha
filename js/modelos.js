@@ -265,6 +265,8 @@ export const MODELOS = {
   // térreos lisos, para as casas que levam outro andar ou uma cúpula por cima
   ilha_base: novo(m => { terraco(m, X0, X1, Y0, Y1, 0, H, parede, cal); portasIlha(m); m.so(() => { for (const s of ['l', 'o']) m.vao(s, s === 'l' ? X1 : X0, f(.1), z(.45), .9, 1.1, { m: azul }); escadaFora(m); }); }),
   egito_base: novo(m => { terraco(m, X0, X1, Y0, Y1, 0, H, parede, laje); portas(m, -.2, 1.6, 2.5, { arco: 1 }); janelas(m, [-.38, .12, .38], z(.58), .9, 1.25, { arco: 1 }); m.so(() => { for (const s of [-1, 1]) m.quad(pano2, P(f(.1), f(.5 * s, s * .05), z(0, 0, 2.9)), P(f(.44), f(.5 * s, s * .05), z(0, 0, 2.9)), P(f(.44), f(.5 * s, s * 1.5), z(0, 0, 2.3)), P(f(.1), f(.5 * s, s * 1.5), z(0, 0, 2.3))); }); }),
+  // cúpula de casa: tambor baixo e um remate
+  cupula_casa: novo(m => { m.torno(0, 0, [[1.04, 0, cal, 1], [1.04, .16, cal, 1], [1, .16, telha, 1], [.93, .48, telha], [.7, .78, telha], [.36, .96, telha], [.1, 1.02, telha], [0, 1.2, cal]], 12); }),
   // pavimento de cima, sozinho
   andar: novo(m => { terraco(m, X0, X1, Y0, Y1, 0, H, parede, laje); m.so(() => { for (const s of ['n', 's']) m.vao(s, 0, s === 'n' ? Y0 : Y1, z(.25), .9, 1.2, { quadro: cal }); }); }),
   // igreja bizantina: nave em cruz, tambor de janelas, abside, nártex e campanário. Escala 1: uns 22 passos

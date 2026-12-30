@@ -1,6 +1,7 @@
 // Desenha os modelos de modelos.js: um sombreador só, a tinta e aguada, para casas, torres, castelos e tudo o mais. Cada construção traz os mesmos 14 números da planta.
 import { empacotar, passoV } from './modelar.js';
 import { MODELOS } from './modelos.js';
+import { FACES } from './faces.js';
 const CAB = `#version 300 es
 precision highp float; precision highp int;
 `;
@@ -17,19 +18,30 @@ out vec3 l; out vec4 bo; out vec3 nm; out float nev; out float ph; flat out ivec
 void main(){ float s=c.x>0.?c.x:1.; vec3 v=vec3(f.x*b.x+p.x*s, f.y*b.y+p.y*s, f.z*b.z+f.w*b.w+p.z*s); bool pe=f.z==0.&&f.w==0.&&p.z<=.01&&d.x<=0.;
   l=v; if (pe) v.z-=E.z; v.z+=d.x; v.xy*=G; float cs=cos(a.w), sn=sin(a.w); gl_Position=M*vec4(a.xy+vec2(v.x*cs-v.y*sn, v.x*sn+v.y*cs), a.z*E.x+v.z*E.y, 1.);
   int mv=int(p.w+.5); if (mv==4||mv==5||mv==14||mv==26) gl_Position.z-=gl_Position.w*2.5e-5; bo=e; nm=n.xyz; mt=ivec4(int(p.w+.5), int(c.y+.5), int(c.z+.5), n.w>.5?1:0); ex=vec4(cs,sn,c.w,b.z); ph=f.z>0.&&f.w==0.?f.z:0.; nev=smoothstep(1.35,F.y,gl_Position.w/E.w)*.62; }`;
-const FS = CAB + `
+// ENXUTO: a mesma pintura sem o traço miúdo, para o que está longe ou para aparelho fraco
+const FS = leve => CAB + (leve ? '#define ENXUTO\n' : '') + `
 in vec3 l; in vec4 bo; in vec3 nm; in float nev; in float ph; flat in ivec4 mt; flat in vec4 ex; uniform vec3 C; uniform vec4 A; uniform float N; out vec4 o;
 const vec3 T[${TELHAS.length}] = vec3[${TELHAS.length}](${hex(TELHAS)}); const vec3 P[${PAREDES.length}] = vec3[${PAREDES.length}](${hex(PAREDES)});
 const vec3 TINTA = vec3(.20,.13,.075);
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+#ifdef ENXUTO
+#define vn(p) .5
+#else
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
+#endif
 float risco(float d, float w, float px){ return 1.-smoothstep(w, w+px, d); }
 void main(){
   vec3 dx=dFdx(l), dy=dFdy(l); float px=max(length(dx),length(dy)), ac=ex.z; vec3 n = mt.w==1 ? normalize(nm) : -normalize(cross(dx,dy)+vec3(0.,0.,1e-9)); if (mt.w==1 && dot(n,-cross(dx,dy))<0.) n=-n;
   float hz=length(n.xy); vec2 tg=hz>.05?vec2(-n.y,n.x)/hz:vec2(1.,0.); float u=dot(l.xy,tg), v=hz>.05?l.z/max(hz,.15):l.y, t=0., ace=0.; int m=mt.x;
   // distância até a beira da face, em passos
   float bd=1e9, bl=1e9; for (int i=0;i<4;i++) { float g=length(vec2(dFdx(bo[i]),dFdy(bo[i]))); if (g>1e-7) { float k=bo[i]/g*px; bd=min(bd,k); if (i==1||i==3) bl=min(bl,k); } }
-  float fino=clamp(1.7-px*2.1,0.,1.), medio=clamp(1.7-px*.9,0.,1.); vec3 c; float q=h(vec2(floor(u*1.7),ac*7.));
+  
+#ifdef ENXUTO
+  const float fino=0., medio=.35;
+#else
+  float fino=clamp(1.7-px*2.1,0.,1.), medio=clamp(1.7-px*.9,0.,1.);
+#endif
+  vec3 c; float q=h(vec2(floor(u*1.7),ac*7.));
   if (m==1||m==27) { // telha: fiadas quebradas, mais cerradas na sombra e no beiral
     c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.14*ac); if (m==27) c=vec3(.365,.565,.535)*(.95+.1*ac); float r=v/1.25, fi=floor(r), w=1.05, k=u/w+.5*mod(fi,2.)+ac, id=h(vec2(floor(k),fi)+ac); c*=.90+.20*id; c=mix(c,c*vec3(.86,.92,.80),smoothstep(.55,.85,vn(l.xy*.35+ac*9.))*.5);
     t=.50*risco(abs(fract(r)-.5)*-1.25+.625,.05,px)*step(.30,id)*fino; t=max(t,.42*risco(.5*w-abs(fract(k)-.5)*w,.04,px)*step(.45,h(vec2(floor(k),fi)*1.7+ac))*fino); }
@@ -64,18 +76,24 @@ void main(){
   // luz de noroeste: lado claro quente, lado da sombra em sépia frio, com hachura a pena
   vec3 g=vec3(n.x*ex.x-n.y*ex.y, n.x*ex.y+n.y*ex.x, n.z); float luz=.70+.40*max(0.,dot(g,vec3(-.52,-.44,.73)))+.20*max(0.,dot(g,vec3(-.70,.62,.35)))-.10*max(0.,g.x), som=clamp((.835-luz)*7.,0.,1.);
   if (m==13||m==18||m==25) som*=.45;
-  if (m!=4&&m!=14&&m!=26) { float w=1.0, d=abs(fract((u*.75+v)/w+.25*vn(vec2(u,v)*.5))-.5)*w; t=max(t,.24*som*risco(d,.05,px)*fino*step(.25,vn(vec2(u*.5,v*.5)+ac*3.))); c*=mix(vec3(1.03,1.,.95),vec3(.96,.92,.93),som); }
+  if (m!=4&&m!=14&&m!=26) { if (som*fino>.02) { float w=1.0, d=abs(fract((u*.75+v)/w+.25*vn(vec2(u,v)*.5))-.5)*w; t=max(t,.24*som*risco(d,.05,px)*fino*step(.25,vn(vec2(u*.5,v*.5)+ac*3.))); } c*=mix(vec3(1.03,1.,.95),vec3(.96,.92,.93),som); }
   float w=clamp(.10+.05*sin(u*1.7+v+ac*9.),.05,.2)*(m==4||m==2?.5:1.), lon=clamp(1.75-px*.55,.18,1.); t=max(t,(m==13||m==18?.55:.90)*(1.-.42*smoothstep(.9,2.4,px))*risco(max(0.,bd),w,max(px*1.05,.05))*lon);
   c=mix(c*(m==14||m==26?1.05:luz),TINTA,t*.88); if (A.x>0.&&m!=4) c=mix(c,vec3(.965,.962,.940),A.x*smoothstep(.35,.75,n.z)*(.80+.20*vn(l.xy))); c*=A.yzw;
   if (N>0.) { if (px>1.1&&(m==0||m==7)) ace=max(ace,clamp((px-1.1)/1.6,0.,1.)*step(.42,fract(ac*13.7))*.5); c=mix(c,vec3(1.,.80,.42),clamp(ace,0.,1.)*N); }
   o=vec4(mix(c,C,clamp(nev,0.,1.)),1.); }`;
 export const DE_KIT = 40;                                 // forma 40 em diante: modelo do kit
+// quantos pontos da tela um passo precisa ter para levar o modelo inteiro e para levar o traço miúdo, em cada nível de alívio do site (-1 mais detalhado, 0 automático, 2 mais leve)
+const CORTES = { '-1': [1.6, 1.1], 0: [2.4, 1.5], 1: [3.2, 2.2], 2: [5, 3.4] };
+// põe primeiro os triângulos com avesso conhecido, todos virados para o mesmo lado, e no fim os que valem dos dois lados: devolve [pontos, quantos são do primeiro tipo]
+const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function ordenar(L, faces) { const n = L.length / 3; if (!faces || faces.length !== Math.ceil(n / 3)) return [L, 0]; const A = [], B = []; for (let i = 0; i < n; i++) { const f = AL.indexOf(faces[i / 3 | 0]) >> i % 3 * 2 & 3, a = L[i * 3], b = L[i * 3 + 1], c = L[i * 3 + 2]; if (f === 1) A.push(a, b, c); else if (f === 2) A.push(a, c, b); else if (f) B.push(a, b, c); } return [A.concat(B), A.length]; }
 export function montarKit(gl) {
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
-  const U = Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])), moldes = new Map();
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, programa = leve => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS(leve))); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return { p, U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; };
+  const PINTURA = [programa(false), programa(true)], moldes = new Map();
+  // cada ponto entra uma vez só, e os triângulos o apontam: a placa de vídeo faz menos conta
   // cada modelo só é montado quando a primeira cidade que o usa aparece
-  const molde = i => { let m = moldes.get(i); if (!m) { const o = MODELOS[i](); m = {}; for (const k of ['perto', 'longe']) { const L = o[k], b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, empacotar(L), gl.STATIC_DRAW); m[k] = { b, n: L.length }; } moldes.set(i, m); } return m; };
-  const vao = (m, buf, desde) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, m.b); for (const [i, n, t, nz, o] of [[0, 4, gl.FLOAT, false, 0], [1, 4, gl.FLOAT, false, 16], [2, 4, gl.UNSIGNED_BYTE, true, 32], [3, 4, gl.BYTE, true, 36]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nz, passoV, o); gl.vertexAttribDivisor(i, 0); } gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (const [i, n, o] of [[4, 4, 0], [5, 4, 16], [6, 4, 32], [7, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o + desde * 56); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return v; };
+  const molde = i => { let m = moldes.get(i); if (!m) { const o = MODELOS[i](); m = {}; for (const k of ['perto', 'longe']) { const [L, um] = ordenar(o[k], FACES[i]?.[k === 'perto' ? 0 : 1]), V = new Map(), U = [], I = new Uint16Array(L.length); L.forEach((v, i) => { const c = v.join(); let j = V.get(c); if (j === undefined) { V.set(c, j = U.length); U.push(v); } I[i] = j; }); const b = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, empacotar(U), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); m[k] = { b, ib, n: L.length, um }; } moldes.set(i, m); } return m; };
+  const vao = (m, buf, desde) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bindBuffer(gl.ARRAY_BUFFER, m.b); for (const [i, n, t, nz, o] of [[0, 4, gl.FLOAT, false, 0], [1, 4, gl.FLOAT, false, 16], [2, 4, gl.UNSIGNED_BYTE, true, 32], [3, 4, gl.BYTE, true, 36]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nz, passoV, o); gl.vertexAttribDivisor(i, 0); } gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (const [i, n, o] of [[4, 4, 0], [5, 4, 16], [6, 4, 32], [7, 2, 48]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, o + desde * 56); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); return v; };
   return {
     // separa o que é do kit do que continua com as formas antigas: devolve [resto, kit]
     separar(dados, nomes) { const n = dados.length / 14, G = new Map(), R = []; for (let i = 0; i < n; i++) { const f = Math.round(dados[i * 14 + 13]) - DE_KIT; if (f < 0 || !MODELOS[nomes[f]]) R.push(i); else (G.get(f) || G.set(f, []).get(f)).push(i); } const junta = L => { const D = new Float32Array(L.length * 14); L.forEach((i, k) => D.set(dados.subarray(i * 14, i * 14 + 14), k * 14)); return D; }; if (!G.size) return [dados, null];
@@ -85,8 +103,11 @@ export function montarKit(gl) {
         return [...B.values()].flatMap(l => { const c = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; for (const i of l) { const r = Math.max(dados[i * 14 + 4], dados[i * 14 + 5]) * .75 + 3, d = dados[i * 14 + 2]; [dados[i * 14], dados[i * 14 + 1]].forEach((v, j) => { c[j * 2] = Math.min(c[j * 2], v - r); c[j * 2 + 1] = Math.max(c[j * 2 + 1], v + r); }); c[4] = Math.min(c[4], d); c[5] = Math.max(c[5], d); } L.push({ n: l.length, k, m, c }); k += l.length; return l; }); }); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, junta(ordem), gl.STATIC_DRAW); for (const e of L) { e.perto = vao(e.m.perto, buf, e.k); e.longe = vao(e.m.longe, buf, e.k); } return [junta(R), { buf, L }]; },
     soltar(o) { if (!o) return; gl.deleteBuffer(o.buf); for (const e of o.L) { gl.deleteVertexArray(e.perto); gl.deleteVertexArray(e.longe); } },
     // px: quantos pontos da tela vale um passo; de longe vão os modelos enxutos
-    desenhar(o, M, exagero, metro, wc, { F, nevoa, clima, noite = 0, grossa = 1, px = 9, fundo = 9 }) { if (!o) return 0; gl.useProgram(p); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); gl.uniform1f(U.N, noite); gl.uniform1f(U.G, grossa); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, fundo, wc); let t = 0; const V = []; for (const e of o.L) { const c = e.c, alto = 90 * metro * grossa; let a = 0, b = 0, d = 0, f = 0, g = 0, w0 = 1e30; for (let i = 0; i < 8; i++) { const x = c[i & 1] * (grossa > 1 ? 1.2 : 1), y = c[2 + (i >> 1 & 1)] * (grossa > 1 ? 1.2 : 1), z = i & 4 ? c[5] * exagero + alto : c[4] * exagero - fundo * 4 * metro, w = M[3] * x + M[7] * y + M[11] * z + M[15], X = M[0] * x + M[4] * y + M[8] * z + M[12], Y = M[1] * x + M[5] * y + M[9] * z + M[13]; if (X < -w) a++; if (X > w) b++; if (Y < -w) d++; if (Y > w) f++; if (w <= 0) g++; w0 = Math.min(w0, w); } if (a === 8 || b === 8 || d === 8 || f === 8 || g === 8) continue;
-      const k = w0 <= 0 || px * M[15] / w0 > 1.9 ? 'perto' : 'longe'; V.push([w0, e, k]); }
-      V.sort((a, b) => a[0] - b[0]); for (const [, e, k] of V) { gl.bindVertexArray(e[k]); gl.drawArraysInstanced(gl.TRIANGLES, 0, e.m[k].n, e.n); t += e.m[k].n / 3 * e.n; } gl.bindVertexArray(null); o.t = t; return t; },
+    desenhar(o, M, exagero, metro, wc, { F, nevoa, clima, noite = 0, grossa = 1, px = 9, fundo = 9, alivio = 0 }) { if (!o) return 0; const [meio, fim] = CORTES[alivio] || CORTES[0]; let t = 0; const V = []; for (const e of o.L) { const c = e.c, alto = 90 * metro * grossa; let a = 0, b = 0, d = 0, f = 0, g = 0, w0 = 1e30; for (let i = 0; i < 8; i++) { const x = c[i & 1] * (grossa > 1 ? 1.2 : 1), y = c[2 + (i >> 1 & 1)] * (grossa > 1 ? 1.2 : 1), z = i & 4 ? c[5] * exagero + alto : c[4] * exagero - fundo * 4 * metro, w = M[3] * x + M[7] * y + M[11] * z + M[15], X = M[0] * x + M[4] * y + M[8] * z + M[12], Y = M[1] * x + M[5] * y + M[9] * z + M[13]; if (X < -w) a++; if (X > w) b++; if (Y < -w) d++; if (Y > w) f++; if (w <= 0) g++; w0 = Math.min(w0, w); } if (a === 8 || b === 8 || d === 8 || f === 8 || g === 8) continue;
+      const q = w0 <= 0 ? 99 : px * M[15] / w0; V.push([w0, e, q > meio ? 'perto' : 'longe', q > fim ? 0 : 1]); }
+      V.sort((a, b) => a[3] - b[3] || a[0] - b[0]);
+      // primeiro as faces com avesso, sem desenhar as que estão de costas; depois o resto
+      const vira = M[0] * (M[5] * M[11] - M[9] * M[7]) - M[4] * (M[1] * M[11] - M[9] * M[3]) + M[8] * (M[1] * M[7] - M[5] * M[3]) < 0; gl.frontFace(vira ? gl.CCW : gl.CW); gl.cullFace(gl.BACK);
+      let usa = -1; for (const volta of [0, 1]) { volta ? gl.disable(gl.CULL_FACE) : gl.enable(gl.CULL_FACE); for (const [, e, k, leve] of V) { const m = e.m[k], de = volta ? m.um : 0, q = volta ? m.n - m.um : m.um; if (!q) continue; if (usa !== leve) { usa = leve; const { p, U } = PINTURA[leve]; gl.useProgram(p); gl.uniform2f(U.F, F[0], F[1]); gl.uniform3f(U.C, ...nevoa); gl.uniform4f(U.A, ...clima); gl.uniform1f(U.N, noite); gl.uniform1f(U.G, grossa); gl.uniformMatrix4fv(U.M, false, M); gl.uniform4f(U.E, exagero, metro, fundo, wc); } gl.bindVertexArray(e[k]); gl.drawElementsInstanced(gl.TRIANGLES, q, gl.UNSIGNED_SHORT, de * 2, e.n); t += q / 3 * e.n; } } gl.frontFace(gl.CCW); gl.bindVertexArray(null); o.t = t; return t; },
   };
 }

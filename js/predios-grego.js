@@ -30,7 +30,7 @@ void main(){
 }`;
 export const FS = `#version 300 es
 precision highp float; precision highp int;
-in vec4 uv; in float nev; in float luz; flat in ivec4 tipo; flat in float ac; in float alto; uniform vec3 C; out vec4 o;
+in vec4 uv; in float nev; in float luz; flat in ivec4 tipo; flat in float ac; in float alto; uniform vec3 C, A; out vec4 o;
 const vec3 T[8] = vec3[8](vec3(.785,.480,.315),vec3(.690,.415,.285),vec3(.835,.600,.420),vec3(.640,.590,.500),vec3(.955,.925,.850),vec3(.850,.735,.545),vec3(.330,.500,.600),vec3(.800,.610,.330));
 const vec3 P[8] = vec3[8](vec3(.900,.795,.605),vec3(.785,.725,.610),vec3(1.02,.985,.905),vec3(.845,.715,.510),vec3(.880,.735,.480),vec3(1.01,.965,.865),vec3(.470,.320,.200),vec3(.870,.690,.570));
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -75,7 +75,7 @@ void main(){
     }
     if (!red) t=max(t,.85*traco(min(min(u,L-u),max(0.,H-v)),.09,max(px,.05))*lon); else t=max(t,.7*traco(max(0.,H-v),.09,max(px,.05))*lon); c*=.84+.16*smoothstep(0.,2.2,v);
   }
-  c*=mix(vec3(1.02,.97,.88),vec3(1.),smoothstep(.66,.95,luz)); c=mix(min(c*luz,vec3(1.)),vec3(.17,.10,.05),t*.9); o=vec4(mix(c,C,clamp(nev,0.,1.)),1.);
+  c*=mix(vec3(1.02,.97,.88),vec3(1.),smoothstep(.66,.95,luz)); c=mix(min(c*luz,vec3(1.)),vec3(.17,.10,.05),t*.9); o=vec4(mix(c*A,C,clamp(nev,0.,1.)),1.);
 }`;
 // a segunda forma, redonda: [ângulo, 0, nível (0 chão, 1 alto da parede, 2 a 7 anéis da cúpula), face (20 parede, 21 cobertura)]
 export const LADOS = 16;

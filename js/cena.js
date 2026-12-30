@@ -31,7 +31,7 @@ void main(){ vec4 t = texture(T, uv, -.65); if (t.a < P.x || t.a >= P.y) discard
 // máscara de água por ladrilho de z10, pedida quando falta
 const AG = new Map(); function agua(X, Y) { const x = Math.floor(X * 1024), y = Math.floor(Y * 1024), k = `${x}_${y}`, m = AG.get(k); if (m === undefined) { AG.set(k, null); tarefa({ modo: 'agua', z: 10, x, y }).then(r => { AG.set(k, r.v); vista.mapa?.triggerRepaint(); }).catch(() => AG.delete(k)); if (AG.size > 90) AG.delete(AG.keys().next().value); } return m ? m[((Y * 1024 - y) * 256 | 0) * 256 + ((X * 1024 - x) * 256 | 0)] : 0; }
 export function criarCena(mundo) {
-  let predios = null; const cidades = new Map(); let LONGE = 3.3, corte = .35, mata = .4, ralo = .42, gl, mapa, prog, U, canto, atlas, FIG, G = [8, 8], pedindo = 0, din, dinVAO, nDin = 0, ultimo = 0; const T = new Map(); let geracao = 0, trocas = null, C = { estacao: -1, neve: 1e9, tom: [1, 1, 1], nevoa: [.855, .765, .585], noite: 0 };
+  let predios = null, alivio = 0; const cidades = new Map(); let LONGE = 3.3, corte = .35, mata = .4, ralo = .42, gl, mapa, prog, U, canto, atlas, FIG, G = [8, 8], pedindo = 0, din, dinVAO, nDin = 0, ultimo = 0; const T = new Map(); let geracao = 0, trocas = null, C = { estacao: -1, neve: 1e9, tom: [1, 1, 1], nevoa: [.855, .765, .585], noite: 0 };
   const mat = new Float32Array(16);
   function compor(M, X, Y, ex, ey, ez) { for (let i = 0; i < 4; i++) { mat[i] = M[i] * ex; mat[4 + i] = M[4 + i] * ey; mat[8 + i] = M[8 + i] * ez; mat[12 + i] = M[i] * X + M[4 + i] * Y + M[12 + i]; } return mat; }
   function vao(buf) { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, canto); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribDivisor(1, 1); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 28, 12); gl.vertexAttribDivisor(2, 1); gl.bindVertexArray(null); return v; }
@@ -77,7 +77,7 @@ export function criarCena(mundo) {
     id: 'cena', type: 'custom', renderingMode: '3d',
     async onAdd(m, g) { mapa = vista.mapa = m; gl = g;
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }; prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog)); U = Object.fromEntries(['M', 'Z', 'L', 'V', 'F', 'G', 'T', 'C', 'P', 'Q', 'R', 'N'].map(n => [n, gl.getUniformLocation(prog, n)]));
-      predios = montarPredios(gl); canto = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, canto); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, 0, .5, 0, -.5, 1, .5, 1]), gl.STATIC_DRAW); din = gl.createBuffer(); dinVAO = vao(din); 
+      predios = montarPredios(gl); predios.aliviar?.(alivio); canto = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, canto); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, 0, .5, 0, -.5, 1, .5, 1]), gl.STATIC_DRAW); din = gl.createBuffer(); dinVAO = vao(din); 
       const [bm, j] = await Promise.all([fetch(base + arte('arvores.webp')).then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })), fetch(base + arte('arvores.json')).then(r => r.json())]);
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       mapa.painter.context.setDirty(); FIG = j.q; G = [j.n, j.linhas]; atlas = t; if (FIG.nevf) trocas = tabelaDeTrocas(gl, FIG, j.n * j.linhas); mapa.triggerRepaint(); },
@@ -106,7 +106,7 @@ export function criarCena(mundo) {
     },
     // a estação (0 primavera, 1 verão, 2 outono, 3 inverno, -1 sem estações), a linha da neve e a luz da hora
     ambiente(x) { Object.assign(C, x); mapa?.triggerRepaint(); },
-    aliviar(n) { LONGE = n > 1 ? 2.3 : 3.3; corte = n > 1 ? .52 : .35; ralo = n > 1 ? .6 : n < 0 ? 0 : .42; mapa?.triggerRepaint(); },
+    aliviar(n) { alivio = n; predios?.aliviar?.(n); LONGE = n > 1 ? 2.3 : 3.3; corte = n > 1 ? .52 : .35; ralo = n > 1 ? .6 : n < 0 ? 0 : .42; mapa?.triggerRepaint(); },
     rarear(v) { mata = Math.max(0, Math.min(1, v)); mapa?.triggerRepaint(); },
     replantar() { geracao++; mapa?.triggerRepaint(); },
     cidade: id => cidades.get(id),
