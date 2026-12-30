@@ -629,3 +629,11 @@ body.jogadores{position:static;margin:0;height:100vh;overflow:hidden;padding:18p
 @media (max-height:700px) and (min-width:921px){.ferramentas{top:146px;padding:3px}.ferramentas button{padding:4px 2px 3px;font-size:14px}.ferramentas svg{width:19px;height:19px}.rodape-esq{left:112px}}
 @media (max-height:600px) and (min-width:921px){.ferramentas button{gap:0;padding:2px 2px;font-size:13px}}
 .folhinha.refaz canvas{opacity:.55}
+/* a masmorra vista por dentro */
+#dentro{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% 45%,#dcc89a,#c3a670)}
+#dentro .topo{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 4px}#dentro .topo b{display:block;font-size:24px;line-height:1.15}#dentro .topo small{color:var(--tinta2)}
+#dentro .topo .fechar{width:44px;height:44px;flex:none}
+#dentro .palco{position:relative;overflow:hidden;min-height:0}#dentro canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}#dentro canvas:active{cursor:grabbing}
+#dentro .placas{position:absolute;inset:0;pointer-events:none}#dentro .placas[hidden]{display:none}#dentro .placas span{position:absolute;left:0;top:0;padding:1px 8px 2px;border:1px solid var(--tinta);border-radius:3px;background:rgba(246,233,198,.92);font-size:14.5px;line-height:1.2;white-space:nowrap;box-shadow:0 1px 3px rgba(30,16,6,.4)}
+#dentro .pe{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;padding:8px 12px calc(12px + env(safe-area-inset-bottom))}#dentro .pe .linha{margin:0;flex-wrap:wrap;justify-content:center}#dentro .bt.mini{min-height:40px}#dentro .bt[aria-pressed=true]{background:var(--tinta);color:var(--claro)}
+@media (max-width:560px){#dentro .placas span{font-size:12px;padding:0 5px 1px}#dentro .topo b{font-size:20px}}
