@@ -1,7 +1,7 @@
 // Oficina de modelos: cada construção é montada aqui, peça por peça, e repetida pela placa de vídeo. Nada é baixado.
 // Um ponto é [fx, fy, fp, ft, x, y, z]: fração da frente, do fundo, da altura da parede e da altura do telhado, mais um tanto em passos.
 // Assim a mesma casa estica para qualquer terreno sem deformar a chaminé, a porta e o beiral.
-export const MAT = { parede: 0, telha: 1, viga: 2, pedra: 3, vao: 4, porta: 5, ouro: 6, enxaimel: 7, pano: 8, laje: 9, folha: 10, cumeeira: 11, palha: 12, gelo: 13, runa: 14, coluna: 15, azul: 16, vermelho: 17, neve: 18, chapeu: 19, lamela: 20, tronco: 21, telhaLisa: 22, pano2: 23, agua: 24, cal: 25, fogo: 26, telha2: 27, flor: 28, rochedo: 29, tinta: 30, copa: 31, casca: 32, copaVerde: 33, copaPinho: 34, copaRosa: 35, piso: 36, brilho: 37, sombra: 38 };
+export const MAT = { parede: 0, telha: 1, viga: 2, pedra: 3, vao: 4, porta: 5, ouro: 6, enxaimel: 7, pano: 8, laje: 9, folha: 10, cumeeira: 11, palha: 12, gelo: 13, runa: 14, coluna: 15, azul: 16, vermelho: 17, neve: 18, chapeu: 19, lamela: 20, tronco: 21, telhaLisa: 22, pano2: 23, agua: 24, cal: 25, fogo: 26, telha2: 27, flor: 28, rochedo: 29, tinta: 30, copa: 31, casca: 32, copaVerde: 33, copaPinho: 34, copaRosa: 35, piso: 36, brilho: 37, sombra: 38, chapeuVerde: 39 };
 const PI = Math.PI, C = Math.cos, S = Math.sin;
 const num = v => typeof v === 'number' ? [0, v] : v, alt = v => typeof v === 'number' ? [0, 0, v] : v;             // [fração, passos] e [fração da parede, do telhado, passos]
 export const P = (x, y, z) => { const a = num(x), b = num(y), c = alt(z); return [a[0], b[0], c[0], c[1], a[1], b[1], c[2]]; };

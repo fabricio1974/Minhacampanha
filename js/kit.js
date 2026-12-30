@@ -24,7 +24,8 @@ void main(){ float s=c.x>0.?c.x:1.; vec3 v=vec3(f.x*b.x+p.x*s, f.y*b.y+p.y*s, f.
   l=v; if (pe) v.z-=E.z; v.z+=d.x; v.xy*=G; float cs=cos(a.w), sn=sin(a.w); gl_Position=M*vec4(a.xy+vec2(v.x*cs-v.y*sn, v.x*sn+v.y*cs), a.z*E.x+v.z*E.y, 1.);
   int mv=int(p.w+.5); if (mv==4||mv==5||mv==14||mv==26||mv==37||mv==38) gl_Position.z-=gl_Position.w*2.5e-5; bo=e; nm=n.xyz; mt=ivec4(int(p.w+.5), int(c.y+.5), int(c.z+.5), n.w>.5?1:0); ex=vec4(cs,sn,c.w,b.z); ph=f.z>0.&&f.w==0.?f.z:0.; nev=smoothstep(1.35,F.y,gl_Position.w/E.w)*.62; }`;
 // ENXUTO: a mesma pintura sem o traço miúdo, para o que está longe ou para aparelho fraco
-const FS = leve => CAB + (leve ? '#define ENXUTO\n' : '') + `
+// NOVO: as matérias refeitas para o mapa principal; sem ele, a pintura de antes, que é a do mapa do Ícaro
+const FS = (leve, novo) => CAB + (leve ? '#define ENXUTO\n' : '') + (novo ? '#define NOVO\n' : '') + `
 in vec3 l; in vec4 bo; in vec3 nm; in float nev; in float ph; flat in ivec4 mt; flat in vec4 ex; uniform vec3 C; uniform vec4 A; uniform float N; out vec4 o;
 const vec3 T[${TELHAS.length}] = vec3[${TELHAS.length}](${hex(TELHAS)}); const vec3 P[${PAREDES.length}] = vec3[${PAREDES.length}](${hex(PAREDES)});
 const vec3 TINTA = vec3(.20,.13,.075);
@@ -37,7 +38,11 @@ float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h
 float risco(float d, float w, float px){ return 1.-smoothstep(w, w+px, d); }
 void main(){
   vec3 dx=dFdx(l), dy=dFdy(l); float px=max(length(dx),length(dy)), ac=ex.z; vec3 n = mt.w==1 ? normalize(nm) : -normalize(cross(dx,dy)+vec3(0.,0.,1e-9)); if (mt.w==1 && dot(n,-cross(dx,dy))<0.) n=-n;
-  float hz=length(n.xy); vec2 tg=hz>.05?vec2(-n.y,n.x)/hz:vec2(1.,0.); float u=dot(l.xy,tg), v=hz>.05?l.z/max(hz,.15):l.y, t=0., ace=0.; int m=mt.x;
+  float hz=length(n.xy); vec2 tg=hz>.05?vec2(-n.y,n.x)/hz:vec2(1.,0.);
+#ifdef NOVO
+  if (hz>.05) { vec3 fc=cross(dFdx(l),dFdy(l)); float k=length(fc.xy); if (k>1e-9&&k>.05*length(fc)) { fc/=k; tg=vec2(-fc.y,fc.x)*(dot(fc.xy,n.xy)<0.?-1.:1.); } }   // o rumo da fiada segue a face, não a curva: torre redonda no meio do modelo também ganha tijolo
+#endif
+  float u=dot(l.xy,tg), v=hz>.05?l.z/max(hz,.15):l.y, t=0., ace=0.; int m=mt.x;
   // distância até a beira da face, em passos
   float bd=1e9, bl=1e9; for (int i=0;i<4;i++) { float g=length(vec2(dFdx(bo[i]),dFdy(bo[i]))); if (g>1e-7) { float k=bo[i]/g*px; bd=min(bd,k); if (i==1||i==3) bl=min(bl,k); } }
   
@@ -61,11 +66,19 @@ void main(){
     // vãos pequenos nas paredes compridas, longe dos cantos
     if (m!=3&&k!=13&&ph>0.&&hz>.9) { float w=3.1, i=floor(u/w), an=floor(l.z/3.9), z=mod(l.z,3.9), k2=abs(fract(u/w)-.5)*w; float ja=step(k2,.50)*step(1.25,z)*step(z,2.75)*step(1.6,bl)*step(l.z,ex.w-.7)*step(.40,h(vec2(i+13.*(floor(n.x*1.2+.5)+3.*floor(n.y*1.2+.5)),an+ac*17.))); c=mix(c,vec3(.27,.19,.135),ja*.9*clamp(1.9-px,0.,1.)); ace=ja*step(.45,h(vec2(i*3.1,ac*7.+an))); t*=1.-ja; }
     c*=mix(1.,.80,smoothstep(.70,1.,ph)); c=mix(c,c*vec3(.84,.80,.68),(1.-smoothstep(0.,2.6,l.z))*.75); }
-  else if (m==29) { float k=vn(vec2(u*.35,l.z*.22)+ac*9.), r=vn(vec2(u*.22,l.z*.5)+ac*21.); c=mix(vec3(.500,.475,.420),vec3(.700,.665,.575),k)*(.92+.14*ac); t=.55*risco(abs(r-.5)*2.6,.035,px)*step(.35,vn(l.xz*.4+3.))*medio; c=mix(c,vec3(.480,.530,.330),smoothstep(.50,.95,vn(vec2(u*.4,l.z*.18)+ac*5.)*.75+.45*(1.-smoothstep(0.,ex.w*.35,l.z)))*(l.z<-.01?0.:.6)); }
+#ifdef NOVO
+  else if (m==29) { float k=vn(vec2(u*.35,l.z*.22)+ac*9.), r=vn(vec2(u*.22,l.z*.5)+ac*21.); c=mix(vec3(.500,.475,.420),vec3(.700,.665,.575),k)*(.92+.14*ac); t=.34*risco(abs(r-.5)*2.6,.03,px)*step(.55,vn(l.xz*.4+3.))*medio; c=mix(c,vec3(.480,.530,.330),smoothstep(.50,.95,vn(vec2(u*.4,l.z*.18)+ac*5.)*.75+.45*(1.-smoothstep(0.,ex.w*.35,l.z)))*(l.z<-.01?0.:.6)); }
+#else
+  else if (m==29) { float k=vn(vec2(u*.35,l.z*.22)+ac*9.), r=vn(vec2(u*.22,l.z*.5)+ac*21.); c=mix(vec3(.500,.475,.420),vec3(.700,.665,.575),k)*(.92+.14*ac); t=.55*risco(abs(r-.5)*2.6,.035,px)*step(.35,vn(l.xz*.4+3.))*medio; c=mix(c,vec3(.480,.530,.330),smoothstep(.50,.95,vn(vec2(u*.4,l.z*.18)+ac*5.)*.75+.45*(1.-smoothstep(0.,ex.w*.35,l.z)))*.6); }
+#endif
   else if (m==2||m==21) { c=vec3(.440,.300,.190)*(.88+.24*ac); if (m==21) { c=vec3(.545,.385,.250); float r=l.z/1.0; c*=.86+.24*h(vec2(floor(r),ac)); t=.5*risco(.5-abs(fract(r)-.5),.06,px)*fino; } }
   else if (m==4) { c=vec3(.235,.165,.115); ace=step(.35,h(vec2(floor(l.x*.7)+floor(l.z*.4)*7.,ac*19.+floor(l.y*.7)))); }
   else if (m==5) { c=vec3(.455,.290,.175)*(.9+.2*ac); t=.5*risco(abs(fract(u/.55)-.5)*.55,.03,px)*fino; }
+#ifdef NOVO
   else if (m==6) { c=vec3(.845,.665,.300)*(.92+.2*max(0.,n.z)); if (hz>.05&&n.z>.2) { vec2 g=l.xy*1.5; g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c*=.86+.24*s; t=.42*risco(abs(length(f)-.40),.05,px*1.5)*step(.35,s)*fino; } }
+#else
+  else if (m==6) { c=vec3(.845,.665,.300)*(.92+.2*max(0.,n.z)); }
+#endif
   else if (m==8||m==23) { int k=mt.y; vec3 a=T[clamp(k,0,${TELHAS.length - 1})]; c=m==8?a:mix(a,vec3(.93,.87,.74),.75); c*=.92+.14*vn(vec2(u*.4,v*.8)+ac*3.); t=.22*risco(abs(vn(vec2(u*.9,v*.16)+ac*13.)-.5)*2.,.05,px)*fino; }
   else if (m==9) { c=mix(P[clamp(mt.z,0,${PAREDES.length - 1})],vec3(.80,.72,.57),.35)*(.93+.10*ac)*1.04; c*=.93+.12*vn(l.xy*.5+ac*7.); t=.11*risco(abs(vn(l.xy*.8+ac*11.)-.5)*2.,.03,px)*fino; c*=.86+.14*smoothstep(.1,1.3,bd); }
   else if (m==10||m==28) { float k=vn(l.xy*1.3+l.z*1.1+ac*9.); c=m==28?mix(vec3(.640,.480,.560),vec3(.850,.700,.735),k):mix(vec3(.425,.470,.300),vec3(.610,.630,.405),k); vec2 g=vec2(u*1.1,v*1.2); vec2 r=fract(g)-.5; float s=h(floor(g)+ac); t=.45*step(.55,s)*risco(abs(length(r+vec2(0.,.25))-.42),.05,px)*step(-.05,r.y)*fino; }
@@ -73,8 +86,17 @@ void main(){
   else if (m==18) { c=vec3(.935,.955,.955); c*=.95+.06*vn(l.xy*.5); c=mix(c,vec3(.72,.83,.89),(1.-smoothstep(.0,1.2,bd))*.25); }
   else if (m==14) { c=mix(vec3(.50,.70,.66),vec3(.72,.92,.84),.5+.5*sin(ac*20.)); ace=1.; }
   else if (m==15) { c=vec3(.930,.890,.800)*(.96+.06*ac); t=.32*risco(abs(fract(u/.5)-.5)*.5,.02,px)*fino; }
+#ifdef NOVO
+  else if (m==16) c=vec3(.360,.520,.600)*(.95+.1*ac); else if (m==17) c=vec3(.690,.300,.215)*(.95+.1*ac); else if (m==24) c=vec3(.560,.665,.650); else if (m==26) { c=mix(vec3(.93,.55,.22),vec3(.99,.84,.45),clamp(l.z*.2,0.,1.)); if (l.z>5.&&n.z>.08) { float b=vn(vec2(u*1.6,l.z*.7)+ac*7.); c=mix(c,vec3(.89,.46,.17),smoothstep(.38,.80,b)*.55); } ace=1.; }
+#else
   else if (m==16) c=vec3(.360,.520,.600)*(.95+.1*ac); else if (m==17) c=vec3(.690,.300,.215)*(.95+.1*ac); else if (m==24) c=vec3(.560,.665,.650); else if (m==26) { c=mix(vec3(.93,.55,.22),vec3(.99,.84,.45),clamp(l.z*.2,0.,1.)); ace=1.; }
+#endif
+#ifdef NOVO
   else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=l.xy/3.2+vec2(ac*5.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
+#else
+  else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=vec2(atan(l.y,l.x)*2.2+ac*5.,v/3.1); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
+#endif
+  else if (m==39) { c=vec3(.365,.565,.535)*(.95+.1*ac); vec2 g=l.xy/4.4+vec2(ac*7.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.640,.770,.690),(1.-smoothstep(.0,.05+px*.1,length(f*vec2(1.,.85))-.16-.14*s))*step(.50,s)*step(.2,n.z)*.85); c*=.80+.28*smoothstep(-.1,.8,n.z)-.06*vn(l.xy*.8); }
   else if (m==20) { c=vec3(.900,.815,.660)*.86; t=.42*risco(abs(fract(atan(l.y,l.x)*7.)-.5)*.6,.03,px)*fino; }
   else if (m==30) c=vec3(.250,.170,.105);
   else if (m==38) { vec2 w=vec2(l.x*ex.x-l.y*ex.y,l.x*ex.y+l.y*ex.x); if (px<.40) { float r=abs(fract((w.x*.75+w.y*.66)/.82+.22*vn(w*.3))-.5); if (r<.30+.10*vn(l.xy*.7)) discard; } else if (mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; c=vec3(.455,.345,.215); }
@@ -91,7 +113,7 @@ void main(){
   vec3 g=vec3(n.x*ex.x-n.y*ex.y, n.x*ex.y+n.y*ex.x, n.z); float luz=.70+.40*max(0.,dot(g,vec3(-.52,-.44,.73)))+.20*max(0.,dot(g,vec3(-.70,.62,.35)))-.10*max(0.,g.x), som=clamp((.835-luz)*7.,0.,1.);
   if (m==13||m==18||m==25) som*=.45;
   if (m!=4&&m!=14&&m!=26&&m!=30&&m!=31&&m<33) { if (som*fino>.02) { float w=1.0, d=abs(fract((u*.75+v)/w+.25*vn(vec2(u,v)*.5))-.5)*w; t=max(t,.24*som*risco(d,.05,px)*fino*step(.25,vn(vec2(u*.5,v*.5)+ac*3.))); } c*=mix(vec3(1.03,1.,.95),vec3(.96,.92,.93),som); }
-  float w=clamp(.10+.05*sin(u*1.7+v+ac*9.),.05,.2)*(m==4||m==2?.5:1.), lon=clamp(1.75-px*.55,.18,1.); if (m!=30&&m!=31&&(m<33||m==36)) t=max(t,(m==13||m==18?.55:.90)*(1.-.42*smoothstep(.9,2.4,px))*risco(max(0.,bd),w,max(px*1.05,.05))*lon);
+  float w=clamp(.10+.05*sin(u*1.7+v+ac*9.),.05,.2)*(m==4||m==2?.5:1.), lon=clamp(1.75-px*.55,.18,1.); if (m!=30&&m!=31&&(m<33||m==36||m==39)) t=max(t,(m==13||m==18?.55:.90)*(1.-.42*smoothstep(.9,2.4,px))*risco(max(0.,bd),w,max(px*1.05,.05))*lon);
   c=mix(c*(m==14||m==26||m==31||m==30||(m>32&&m<36)||m==38?1.05:luz),TINTA,t*.88); if (A.x>0.&&m!=4&&m!=30&&m!=38) c=mix(c,vec3(.965,.962,.940),A.x*smoothstep(.35,.75,n.z)*(.80+.20*vn(l.xy))); { vec3 noite=mix(c,vec3(dot(c,vec3(.32,.55,.13))),.35)*vec3(.40,.43,.50)+vec3(.028,.047,.11); c=mix(c*A.yzw,noite,min(1.,N*1.1)); }
   if (N>0.) { if (m==0||m==3||m==7||m==25||m==9||m==21) c+=vec3(.62,.36,.12)*N*(1.-smoothstep(0.,8.,l.z))*(.35+.65*step(.4,fract(ac*7.3)))*.75*step(.1,hz); if (px>1.1&&(m==0||m==7||m==21)) ace=max(ace,clamp((px-1.1)/1.6,0.,1.)*step(.30,fract(ac*13.7))*.72); c=mix(c,vec3(1.,.80,.42),clamp(ace,0.,1.)*N); }
   o=vec4(mix(c,C,clamp(nev,0.,1.)),1.); }`;
@@ -101,8 +123,8 @@ const CORTES = { '-1': [1.6, 1.1], 0: [2.4, 1.5], 1: [3.2, 2.2], 2: [5, 3.4] };
 // põe primeiro os triângulos com avesso conhecido, todos virados para o mesmo lado, e no fim os que valem dos dois lados: devolve [pontos, quantos são do primeiro tipo]
 const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function ordenar(L, faces) { const n = L.length / 3; if (L.some(v => v[15])) { const A = [], B = []; for (let i = 0; i < n; i++) { const [a, b, c] = L.slice(i * 3, i * 3 + 3); a[15] === 1 ? A.push(a, b, c) : a[15] === 2 ? A.push(a, c, b) : B.push(a, b, c); } return [A.concat(B), A.length]; } if (!faces || faces.length !== Math.ceil(n / 3)) return [L, 0]; const A = [], B = []; for (let i = 0; i < n; i++) { const f = AL.indexOf(faces[i / 3 | 0]) >> i % 3 * 2 & 3, a = L[i * 3], b = L[i * 3 + 1], c = L[i * 3 + 2]; if (f === 1) A.push(a, b, c); else if (f === 2) A.push(a, c, b); else if (f) B.push(a, b, c); } return [A.concat(B), A.length]; }
-export function montarKit(gl) {
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, programa = leve => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS(leve))); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return { p, U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; };
+export function montarKit(gl, novo = false) {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, programa = leve => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS(leve, novo))); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return { p, U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; };
   const PINTURA = [programa(false), programa(true)], moldes = new Map();
   // cada ponto entra uma vez só, e os triângulos o apontam: a placa de vídeo faz menos conta
   // cada modelo só é montado quando a primeira cidade que o usa aparece
