@@ -112,4 +112,4 @@ export function magiasDe(k, n, ficha, dados) {
   return { truques: (L[0] || []).slice(0, g.truques), por, arcanos: arc, sempre: S };
 }
 /* nível sugerido pelo peso da pessoa na história */
-export const PESOS = { comum: ['Gente comum', 0], figurante: ['Figurante armado', 3], conhecido: ['Conhecido na vila', 3], capitao: ['Capitão, mestre de ofício', 6], notavel: ['Nome conhecido no reino', 9], lider: ['Líder ou campeão', 13], senhor: ['Senhor de um reino', 15], lenda: ['Lenda viva', 18] };
+export const PESOS = { comum: ['Gente comum', 0], figurante: ['Figurante armado', 3], conhecido: ['Conhecido na vila', 3], capitao: ['Capitão, mestre de ofício', 6], notavel: ['Nome conhecido no reino', 9], lider: ['Líder ou campeão', 13], senhor: ['Senhor feudal', 15], lenda: ['Lenda viva', 18] };
