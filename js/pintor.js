@@ -178,7 +178,7 @@ function prepararMundo(m) {
   const marcaDoLugar = l => { const { q, pl: p, cid: c } = l; if (!p) return { g: 'l', cx: roda(q, l.raio * 84 / W11), s: cifra(JSON.stringify(['l', l.p, l.lado, l.z, l.raio, l.lavoura])), m: cifra(JSON.stringify([l.p, l.raio, l.lavoura])) };
     const jeito = [p.chao, l.lavoura, c.campos === false, c.tipo === 'ruina', !!c.baixo, c.estilo === 'tendas', c.estilo === 'oriental'], T = MUNDO.fases[1].find(t => t.id === l.id);
     return { g: 'l', cx: roda(p.q, p.alcance * p.e * (l.lavoura === 2 ? 2.7 : 2)), s: cifra(JSON.stringify(['c', p.chave, l.lavoura, rotasPerto(l), moldesDe(l), l.lado, l.z])), longe: cifra(JSON.stringify([jeito, l.lado, l.z])), m: cifra(JSON.stringify(jeito)), chao: T && T.s, cxc: T && T.m.map(v => v / W11) }; };
-  MUNDO.marcas = [...m.dominios.map(d => marca('d', d.leve ? [d.tipo, d.cor, d.mar, d.pts, d.leve] : [d.tipo, d.cor, d.mar, d.pts], d.pts.map(merc))), ...m.rotas.map(r => marca('r', r.ouvi ? [r.tipo, r.pts, 1] : [r.tipo, r.pts, r.estilo, r.alt], r.pts.map(merc))), ...(m.terras || []).map(t => { const f = MUNDO.fases.flat().find(f => f.id === t.id); return { ...marca('t', [t.tipo, t.pts, t.alt], t.pts.map(merc)), chao: f && f.s, cxc: f && f.m.map(v => v / W11) }; }), ...MUNDO.lugares.map(marcaDoLugar)];
+  MUNDO.marcas = [...m.dominios.map(d => marca('d', d.leve ? [d.tipo, d.cor, d.mar, d.pts, d.leve] : [d.tipo, d.cor, d.mar, d.pts], d.pts.map(merc))), ...m.rotas.map(r => marca('r', r.ouvi ? [r.tipo, r.pts, 1] : [r.tipo, r.pts, r.estilo, r.alt], r.pts.map(merc))), ...(m.terras || []).map(t => { const f = MUNDO.fases.flat().find(f => f.id === t.id); return { ...marca('t', t.tipo === 'flutuante' && f ? [t.tipo, t.pts, t.alt, f.s] : [t.tipo, t.pts, t.alt], t.pts.map(merc)), chao: f && f.s, cxc: f && f.m.map(v => v / W11) }; }), ...MUNDO.lugares.map(marcaDoLugar)];
 }
 const naVista = (o, z, x, y) => { const n = 2 ** z, f = .2; return o.cx[0] * n < x + 1 + f && o.cx[2] * n > x - f && o.cx[1] * n < y + 1 + f && o.cx[3] * n > y - f; };
 // recorta o contorno numa caixa em volta do ladrilho: a sombra da aguada é pintada fora da folha, e um reino muito maior que o ladrilho apareceria preto por cima
@@ -449,8 +449,6 @@ async function semear({ z, x, y, cam }) {
     else if ((inc > .75 || h > 2300) && r3 < .20 && z >= 10) poe(som(r1)(FIG.p), .62 + r4 * .4);
         else if (z >= 10 && h < 2300) { const pr = vn(X9 / 7, Y9 / 6, 19), su = vn(X9 / 4.4, Y9 / 3.9, 21), fl = vn(X9 / 2.6, Y9 / 2.3, 23); if (su > .74 && h < 1100 && r3 < .72) poe(som(r1)(FIG.u), .86 + r4 * .3); else if (fl > .83 && h < 700 && r3 < .6) poe(som(r1)(FIG.l), .62 + r4 * .22); else if (r3 < .025 + .46 * liso(.50, .78, pr)) poe(som(r1)(FIG.g), .66 + r4 * .24); else if (r3 > .968) poe(som(r2)(FIG.a), .7); else if (r3 > .958) poe(som(r2)(FIG.p), .5 + r4 * .3); else if (r3 > .949) poe(som(r2)(h > 1300 ? FIG.c : FIG.f), 1.02); }
   }
-  // as lascas de morro que boiam, cada uma com a sua cova (ou só a sombra) no chão
-  if (!PF.estilo && cam.terras && !MUNDO.subsolo) for (const T of MUNDO.terras) if (T.tipo === 'flutuante' && naVista({ cx: T.cx.map(v => v / W11) }, z, x, y)) for (const o of lascasDe(T)) { if (o.n !== z) continue; const a = (o.x / e11 - gx) / L, b = (o.y / e11 - gy) / L; if (a < 0 || b < 0 || a >= 1 || b >= 1) continue; const h = alt(a, b), f = o.f; O.push(a, b, h, o.cova ? FIG.cova[(o.x | 0) % 3] : FIG.somb[0], o.tm * (o.cova ? .96 : .9), 0, .0305, a, b, h, f < 8 ? FIG.lasca[f] : FIG.solta[f - 8], o.tm, o.sb, f ? o.w : .0605); }
   for (const C of minas) Qd.push({ O: C.figuras });
   for (const q of Qd) for (const [n, [f, i], wx, wy, tm] of q.O) { if (n !== z) continue; const a = (wx / e11 - gx) / L, b = (wy / e11 - gy) / L; if (a < 0 || b < 0 || a >= 1 || b >= 1) continue; const F = FIG[f]; if (F) O.push(a, b, alt(a, b), F[i % F.length], tm, 0, h2(Math.round(wx), Math.round(wy), 174)); }
   // pomar: árvores em fila
@@ -663,7 +661,7 @@ async function folhaDaCidade(m) {
 }
 const nitidezFolha = 1.5;
 // ---------- gaveta: ladrilho já pintado fica guardado no navegador e, na vez seguinte, só é lido
-const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 6, chao: 17, mundo: 15, luz: 2 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
+const TINTA_V = 1, RASO = 7, FEITIO = { mapa: 6, chao: 18, mundo: 16, luz: 2 };                                // mude TINTA_V sempre que o desenho mudar, e asse de novo data/tinta (ferramentas/assar.js)
 let gaveta = null; const abrirGaveta = () => gaveta ??= (async () => { try { const g = await caches.open(PF.gaveta + TINTA_V); for (const k of await caches.keys()) if (k.startsWith(PF.gaveta) && k !== PF.gaveta + TINTA_V) caches.delete(k); return g; } catch { return null; } })();
 const cifra = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 const DA_BASE = ['altitude', 'relevo', 'montanhas', 'vulcoes', 'rios', 'florestas', 'campos', 'terras'], DO_MUNDO = ['reinos', 'monstros', 'perigos', 'rotas', 'terras', 'lugares', 'campos', 'rios'], PADRAO = [0, 1, 1, 1, 1, 1, 1, 1].join('');
@@ -690,6 +688,9 @@ let arquivando = false; async function arquivar() { if (arquivando) return; arqu
 // joga fora os desenhos de feitio antigo e, passando da conta, os mais velhos
 let postos = 0; async function varrer(max = 1600) { const G = await abrirGaveta(); if (!G) return; const k = [], velho = u => { const m = u.match(/gaveta\/(mapa|chao|mundo|luz)(\d+)/); return !m || +m[2] !== FEITIO[m[1]]; }; for (const q of await G.keys()) velho(q.url) ? await G.delete(q) : k.push(q); for (const q of k.slice(0, Math.max(0, k.length - max))) await G.delete(q); }
 
+// as ilhas das Terras Soltas, para a cena em 3D: posição e largura no mundo, contorno, e a altura do chão em volta
+async function ilhasDoCeu() { const L_ = []; if (PF.estilo) return L_; for (const T of MUNDO.terras) if (T.tipo === 'flutuante') for (const o of lascasDe(T)) { const H = []; for (let k = 0; k < (o.cova ? 12 : 1); k++) { const a = k * .5236, X = (o.x + (o.cova ? Math.cos(a) * o.l * .6 : 0)) / 1024, Y = (o.y + (o.cova ? Math.sin(a) * o.l * .46 : 0)) / 1024, t = await lerAlt(10, Math.floor(X), Math.floor(Y)); if (t) H.push(t.H[((Y % 1) * 256 + 1.5 | 0) * 260 + ((X % 1) * 256 + 1.5 | 0)]); } const hb = H.length ? H.reduce((a, b) => a + b, 0) / H.length : 0; let pf = 0; if (comRio(o) && o.cova) { const X = (o.x + QUEDA[0] * o.l) / 1024, Y = (o.y + QUEDA[1] * .9 * o.l) / 1024, t = await lerAlt(10, Math.floor(X), Math.floor(Y)); if (t) pf = Math.max(0, hb - t.H[((Y % 1) * 256 + 1.5 | 0) * 260 + ((X % 1) * 256 + 1.5 | 0)]); } L_.push({ pf, x: o.x / W11, y: o.y / W11, l: o.l / W11, tm: o.tm, n: o.n, f: o.f, s: o.s, bo: o.bo, cova: o.cova, h: hb }); } return L_; }
+
 let pronto = null;
 onmessage = async ({ data: m }) => {
   if (m.tipo === 'iniciar') { if (m.perfil) PF = m.perfil; if (m.teto) TETO = m.teto; COMUNS = m.comuns || {}; importScripts(PF.estilo === 'grego' ? './cidade-grego.js' : './cidade.js', './alturas.js', './vestir.js'); pronto = iniciar(m.base); pronto.catch(e => postMessage({ erro: String(e) })); return; }
@@ -703,6 +704,7 @@ onmessage = async ({ data: m }) => {
     if (m.modo === 'obra') { const r = await obra(m); postMessage({ id: m.id, r }, r ? [r.v.buffer, r.r.buffer, r.a.buffer] : []); return; }
     if (m.modo === 'etiqueta') { postMessage({ id: m.id, v: etiqueta({ ...m, modo: m.de }).nome }); return; }
     if (m.modo === 'sonda') { postMessage({ id: m.id, v: await sonda(m) }); return; }
+    if (m.modo === 'lascas') { postMessage({ id: m.id, v: await ilhasDoCeu() }); return; }
     if (m.modo === 'desnivel') { postMessage({ id: m.id, v: await desnivel() }); return; }
     if (m.modo === 'folha') { const bm = await folhaDaCidade(m); postMessage({ id: m.id, bm }, bm ? [bm] : []); return; }
     if (m.modo === 'agua') { const v = await molhado(m); postMessage({ id: m.id, v }, [v.buffer]); return; }
