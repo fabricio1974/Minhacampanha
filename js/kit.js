@@ -92,11 +92,11 @@ void main(){
   else if (m==16) c=vec3(.360,.520,.600)*(.95+.1*ac); else if (m==17) c=vec3(.690,.300,.215)*(.95+.1*ac); else if (m==24) c=vec3(.560,.665,.650); else if (m==26) { c=mix(vec3(.93,.55,.22),vec3(.99,.84,.45),clamp(l.z*.2,0.,1.)); ace=1.; }
 #endif
 #ifdef NOVO
-  else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=l.xy/3.2+vec2(ac*5.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
+  else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=l.xy/3.2+vec2(ac*5.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c*=.86+.26*vn(l.xy*.55+ac*9.); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.42,n.z)); c*=.84+.22*smoothstep(-.1,.8,n.z); t=.34*risco(abs(vn(vec2(atan(n.y,n.x)*5.,l.z*.2))-.5)*2.,.04,px)*step(n.z,.62)*medio; }
 #else
   else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=vec2(atan(l.y,l.x)*2.2+ac*5.,v/3.1); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
 #endif
-  else if (m==39) { c=vec3(.365,.565,.535)*(.95+.1*ac); vec2 g=l.xy/4.4+vec2(ac*7.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.640,.770,.690),(1.-smoothstep(.0,.05+px*.1,length(f*vec2(1.,.85))-.16-.14*s))*step(.50,s)*step(.2,n.z)*.85); c*=.80+.28*smoothstep(-.1,.8,n.z)-.06*vn(l.xy*.8); }
+  else if (m==39) { c=vec3(.365,.565,.535)*(.95+.1*ac); vec2 g=l.xy/4.4+vec2(ac*7.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.640,.770,.690),(1.-smoothstep(.0,.05+px*.1,length(f*vec2(1.,.85))-.16-.14*s))*step(.50,s)*step(.42,n.z)*.85); c*=(.72+.26*smoothstep(-.1,.8,n.z))*(.90+.26*vn(l.xy*.55+ac*9.)); t=.34*risco(abs(vn(vec2(atan(n.y,n.x)*5.,l.z*.2))-.5)*2.,.04,px)*step(n.z,.62)*medio; }
   else if (m==20) { c=vec3(.900,.815,.660)*.86; t=.42*risco(abs(fract(atan(l.y,l.x)*7.)-.5)*.6,.03,px)*fino; }
   else if (m==30) c=vec3(.250,.170,.105);
   else if (m==38) { vec2 w=vec2(l.x*ex.x-l.y*ex.y,l.x*ex.y+l.y*ex.x); if (px<.40) { float r=abs(fract((w.x*.75+w.y*.66)/.82+.22*vn(w*.3))-.5); if (r<.30+.10*vn(l.xy*.7)) discard; } else if (mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; c=vec3(.455,.345,.215); }
