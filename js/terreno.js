@@ -1,7 +1,7 @@
 // O terreno de perto vem em pacotes: cada um traz quatro ladrilhos vizinhos, com relevo, mata e contorno.
 // O pacote baixado fica guardado neste computador. Quando nada mais está pedindo, o resto do país vem em segundo plano, do lugar em que se está para fora.
 import { P, deDados } from './perfil.js';
-const casa = new URL('../', import.meta.url).href + deDados + 'data/', GAVETA = P.gaveta + 'terreno';
+const casa = new URL('../', import.meta.url).href + deDados + 'data/', GAVETA = 'terreno-' + P.gaveta;      // o nome não pode começar como o da gaveta dos desenhos: o pintor joga fora as versões antigas dela
 const lista = P.pacotes ? fetch(casa + 'pacotes.json').then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
 let I = null, G = null; const tem = new Map(), vindo = new Map(), pedidos = new Map(), falhou = new Map(), guardados = new Set();   // tem: nome → pacote na mão; guardados: os que já estão neste computador
 let chamar = () => {}, urgentes = () => [], foco = [.9, .4], fundo = 0, comecou = 0, raio = Infinity, ouvinte = null, bytes = 0, total = 0;
@@ -28,7 +28,7 @@ function baixar(n) { return new Promise((ok, erro) => { const ordem = I.rapido &
   larga(0); }); }
 /* ---------- pegar: da mão, da gaveta ou da internet */
 async function pegar(n) { if (guardados.has(n) && G) { const r = await G.match(chave(n)).catch(() => null); if (r) return r.blob(); guardados.delete(n); bytes -= I.p[n][1]; }
-  naRede++; let b; try { b = await baixar(n); } finally { naRede--; } if (G) G.put(chave(n), new Response(b)).then(() => { guardados.add(n); bytes += I.p[n][1]; ouvinte?.(); }, e => { if (e?.name === 'QuotaExceededError') raio = 0; }); return b; }
+  naRede++; let b; try { b = await baixar(n); } finally { naRede--; } if (G && !guardados.has(n)) { guardados.add(n); bytes += I.p[n][1]; G.put(chave(n), new Response(b)).then(() => ouvinte?.(), () => { guardados.delete(n); bytes -= I.p[n][1]; raio = 0; }); } return b; }      // não coube no disco: para de trazer o que ninguém pediu
 function buscar(n, deFundo) { const p = pegar(n).then(b => { tem.set(n, b); falhou.delete(n); if (tem.size > 120) tem.delete(tem.keys().next().value); return b; }, () => { falhou.set(n, (falhou.get(n) || 0) + 1); if (falhou.get(n) > 1) setTimeout(() => falhou.delete(n), 20000); return null; }).then(b => { vindo.delete(n); if (deFundo) fundo--; for (const f of pedidos.get(n) || []) if (b || naMao(n)) f(b); if (b || naMao(n)) pedidos.delete(n); chamar(); girar(); return b; }); vindo.set(n, p); return p; }
 // um trabalhador pede um pacote que ninguém previu (a borda do ladrilho vizinho, por exemplo)
 export async function pacote(n) { await pronto; if (!I?.p[n]) return null; const b = tem.get(n); if (b) { tem.delete(n); tem.set(n, b); return b; } if (naMao(n)) return null; return new Promise(ok => { pedidos.set(n, [...pedidos.get(n) || [], ok]); girar(); }); }
