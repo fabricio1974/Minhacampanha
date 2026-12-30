@@ -22,14 +22,18 @@ void main(){
   float a = 0.; vec2 des = vec2(0.); if (s.w >= 10.) { float i = floor(s.w)-10.; des = vec2(.018*i, 0.)*i*t; a = i; }   // fumaça deriva com o vento
   t *= f; vec4 e = c + Z*(t*.55*r); vec2 d = vec2(q.x*t, (q.y-.065)*t + s.z*L.y*k*f*3.) + des;
   gl_Position = vec4(c.xy + d*V*c.w, clamp(e.z/e.w,-1.,1.)*c.w, c.w);
-  jan = vec3(q.x+.5, q.y, abs(s.w-.404) < .0005 ? 1. : 0.);
+  jan = vec3(q.x+.5, q.y, abs(s.w-.404) < .0005 ? 1. : abs(s.w-.0205) < .00001 || abs(s.w-.1005) < .00001 ? 2. : abs(s.w-.0605) < .00001 ? 3. : abs(s.w-.0305) < .00001 ? 4. : 0.);
   float n = s.x; if (Q.y >= 0.) { vec4 m = texelFetch(R, ivec2(int(n+.5), int(Q.y+.5)), 0)*255.; n = floor((p.z + (fract(s.w*13.)-.5)*160. > Q.x ? m.g : m.r) + .5); } float col = mod(n,G.x), lin = floor(n/G.x); float vira = s.w < 1. && fract(s.w*7.) > .5 ? -1. : 1.; uv = (vec2(col + q.x*vira + .5, lin + 1. - q.y))/G.xy; nev = smoothstep(1.35,F.y,r)*.62 ; ton = .93 + .13*fract(s.w); som = s.w >= 10. ? (.92 - a*.135) : 1.;
 }`, FS = `#version 300 es
 precision mediump float;
 in vec2 uv; in float nev; in float ton; in float som; in vec3 jan; uniform float E; uniform sampler2D T; uniform vec3 C; uniform vec3 P; uniform vec3 N; out vec4 o;
 void main(){ vec4 t = texture(T, uv, -.65); if (t.a < P.x || t.a >= P.y) discard; vec3 c = P.z > 0. ? mix(t.rgb, vec3(.968,.945,.880), .62) : t.rgb*ton; c *= N;
   // símbolo de lugar habitado, à noite: janelinhas acesas e luz subindo do chão
-  if (E > .02 && jan.z > .5) { vec2 h = vec2(jan.x*17., jan.y*15.), i = floor(h); float s = fract(sin(dot(i,vec2(12.98,78.23)))*43758.5), v = fract(s*71.7), y0 = fract(s*37.3), l = dot(t.rgb,vec3(.3,.6,.1)); vec2 f = abs(fract(h)-.5-(vec2(v,y0)-.5)*.44); float a = step(.76,s)*(.55+.45*v)*step(f.x,.10+.09*y0)*step(f.y,.16+.13*v)*step(.07,jan.y)*step(jan.y,.62)*smoothstep(.10,.26,l)*step(.9,t.a); c = mix(c, vec3(1.,.77,.36), a*E); c += vec3(.42,.24,.08)*E*(1.-smoothstep(.02,.30,jan.y))*l; }
+  // a flor que escuta acende o miolo à noite
+  if (E > .02 && jan.z > 3.5) c = c*1.25 + vec3(.035,.045,.07)*E;                       // cova ao luar
+  else if (E > .02 && jan.z > 2.5) { float q = length((jan.xy-vec2(.463,.728))*vec2(1.,1.1)); c += t.rgb*vec3(1.,.62,.26)*E*1.5*exp(-q*q*60.); c = mix(c, vec3(1.,.80,.44), E*(1.-smoothstep(.012,.026,q))); }   // a lanterna do portal
+  else if (E > .02 && jan.z > 1.5) { float q = smoothstep(.10,.26,t.r-t.g)*step(.42,t.r); c = mix(c, vec3(1.,.74,.40), q*E*.92); c += vec3(.46,.33,.16)*E*smoothstep(.56,.74,t.g)*step(.80,t.r); }
+  else if (E > .02 && jan.z > .5) { vec2 h = vec2(jan.x*17., jan.y*15.), i = floor(h); float s = fract(sin(dot(i,vec2(12.98,78.23)))*43758.5), v = fract(s*71.7), y0 = fract(s*37.3), l = dot(t.rgb,vec3(.3,.6,.1)); vec2 f = abs(fract(h)-.5-(vec2(v,y0)-.5)*.44); float a = step(.76,s)*(.55+.45*v)*step(f.x,.10+.09*y0)*step(f.y,.16+.13*v)*step(.07,jan.y)*step(jan.y,.62)*smoothstep(.10,.26,l)*step(.9,t.a); c = mix(c, vec3(1.,.77,.36), a*E); c += vec3(.42,.24,.08)*E*(1.-smoothstep(.02,.30,jan.y))*l; }
   o = vec4(mix(c, C, clamp(nev,0.,1.)), P.x > .4 ? 1. : t.a*som); }`;
 
 // máscara de água por ladrilho de z10, pedida quando falta

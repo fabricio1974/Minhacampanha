@@ -38,7 +38,7 @@ for (const [, l] of CAMADAS) for (const [k, , v] of l) cam[k] = M().camadas[k] ?
 /* ================= oficina: trabalhadores que pintam ================= */
 protocolos(maplibregl);
 const RAIO = { capital: 4.7, cidade: 3.5, vila: 2.4, porto: 2.4, fortaleza: 2.6, mansao: 2.3, templo: 2.5, santuario: 1.7, torre: .9, ponte: 1.5, acampamento: 2, arvore: 1.9, ruina: 2.4, masmorra: 1.6, covil: 1.7, cratera: 2.5, batalha: 1.8, cemiterio: 1.9, marco: 1, farol: 1, gruta: 1.6, navio: .1 };   // clareira em volta de cada lugar, em árvores
-let subsolo = false, obras = [], teto = 0; const FAZ_RELEVO = new Set(['pico', 'gigantes', 'flutuante', 'fogo']);
+let subsolo = false, obras = [], teto = 0; const FAZ_RELEVO = new Set(['pico', 'gigantes', 'flutuante', 'fogo', 'feerico']);
 const caixaMerc = (pts, f = 0) => { const q = pts.map(merc), c = [Math.min(...q.map(p => p[0])), Math.min(...q.map(p => p[1])), Math.max(...q.map(p => p[0])), Math.max(...q.map(p => p[1]))]; return [c[0] - f, c[1] - f, c[2] + f, c[3] + f]; };
 const soma = s => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i) | 0; return h; }, cruzam = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 const caixaDaCidade = l => { const { pts, raio } = l.cid; if (pts?.length > 2) { const c = caixaMerc(pts), f = Math.max(c[2] - c[0], c[3] - c[1]) * .55; return [c[0] - f, c[1] - f, c[2] + f, c[3] + f]; } return caixaMerc([l.d.p], raio * 8 * 2.1 / (40075016.7 * Math.cos(l.d.p[1] * Math.PI / 180))); };
