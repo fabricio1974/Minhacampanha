@@ -1,6 +1,10 @@
 // Desenha os modelos de modelos.js: um sombreador só, a tinta e aguada, para casas, torres, castelos e tudo o mais. Cada construção traz os mesmos 14 números da planta.
 import { empacotar, passoV } from './modelar.js';
 import { MODELOS } from './modelos.js';
+import './castelos.js';
+import './arvores3d.js';
+import './lugares3d.js';
+import './masmorra.js';
 import { FACES } from './faces.js';
 const CAB = `#version 300 es
 precision highp float; precision highp int;
@@ -8,7 +12,8 @@ precision highp float; precision highp int;
 // telhados e paredes: as mesmas numerações de predios.js; a partir de 24 (telhado) e 14 (parede), as cores gregas
 const hex = l => l.map(h => `vec3(${[1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3))})`).join();
 export const TELHAS = ['#c2a266', '#75818c', '#ad6a4c', '#96704d', '#5f6b79', '#ae5a42', '#56868a', '#c9a052', '#667a8b', '#ba7352', '#eef2f0', '#5a9696', '#8a7ba0', '#bd93a0', '#b5523f', '#5f8394', '#cf9f42', '#a39080', '#dcc59a', '#978459', '#7b9f95', '#cbae80', '#a86548', '#b98a4e',
-  '#c07a55', '#a8694b', '#cd9470', '#a39882', '#f1e8d6', '#d8bc8d', '#5a87a0', '#c99d58'];
+  '#c07a55', '#a8694b', '#cd9470', '#a39882', '#f1e8d6', '#d8bc8d', '#5a87a0', '#c99d58',
+  /* copas, de 32 em diante: pinho, cedro, carvalho, faia, salgueiro, cerejeira, bordo, ouro, ferrugem, feérica, neve, cinza */ '#4d6a47', '#3f5c48', '#6d8748', '#8ca155', '#a3ad66', '#dfa3ae', '#bb5534', '#d2a03e', '#a8764a', '#b394c6', '#dfe7e2', '#80786a'];
 export const PAREDES = ['#ecdcbb', '#a27c57', '#bdb09a', '#a59f90', '#a5503a', '#f1e8d6', '#cdc0a4', '#d9b987', '#6a5a51', '#c9dbe0', '#eedfbf', '#8a6343', '#e2d6cc', '#a89c8a',
   '#dcc398', '#c4b69b', '#f3ecdd', '#d2b283', '#dcba7e', '#f1e9d8', '#7c5638', '#dcb294', '#8f7a66', '#b09a80', '#9c7b62'];
 const VS = CAB + `
@@ -17,7 +22,7 @@ uniform mat4 M; uniform vec4 E; uniform vec2 F; uniform float G;
 out vec3 l; out vec4 bo; out vec3 nm; out float nev; out float ph; flat out ivec4 mt; flat out vec4 ex;   // l: o ponto na casa, em passos; ph: altura dentro da parede
 void main(){ float s=c.x>0.?c.x:1.; vec3 v=vec3(f.x*b.x+p.x*s, f.y*b.y+p.y*s, f.z*b.z+f.w*b.w+p.z*s); bool pe=f.z==0.&&f.w==0.&&p.z<=.01&&d.x<=0.;
   l=v; if (pe) v.z-=E.z; v.z+=d.x; v.xy*=G; float cs=cos(a.w), sn=sin(a.w); gl_Position=M*vec4(a.xy+vec2(v.x*cs-v.y*sn, v.x*sn+v.y*cs), a.z*E.x+v.z*E.y, 1.);
-  int mv=int(p.w+.5); if (mv==4||mv==5||mv==14||mv==26) gl_Position.z-=gl_Position.w*2.5e-5; bo=e; nm=n.xyz; mt=ivec4(int(p.w+.5), int(c.y+.5), int(c.z+.5), n.w>.5?1:0); ex=vec4(cs,sn,c.w,b.z); ph=f.z>0.&&f.w==0.?f.z:0.; nev=smoothstep(1.35,F.y,gl_Position.w/E.w)*.62; }`;
+  int mv=int(p.w+.5); if (mv==4||mv==5||mv==14||mv==26||mv==37||mv==38) gl_Position.z-=gl_Position.w*2.5e-5; bo=e; nm=n.xyz; mt=ivec4(int(p.w+.5), int(c.y+.5), int(c.z+.5), n.w>.5?1:0); ex=vec4(cs,sn,c.w,b.z); ph=f.z>0.&&f.w==0.?f.z:0.; nev=smoothstep(1.35,F.y,gl_Position.w/E.w)*.62; }`;
 // ENXUTO: a mesma pintura sem o traço miúdo, para o que está longe ou para aparelho fraco
 const FS = leve => CAB + (leve ? '#define ENXUTO\n' : '') + `
 in vec3 l; in vec4 bo; in vec3 nm; in float nev; in float ph; flat in ivec4 mt; flat in vec4 ex; uniform vec3 C; uniform vec4 A; uniform float N; out vec4 o;
@@ -56,7 +61,7 @@ void main(){
     // vãos pequenos nas paredes compridas, longe dos cantos
     if (m!=3&&k!=13&&ph>0.&&hz>.9) { float w=3.1, i=floor(u/w), an=floor(l.z/3.9), z=mod(l.z,3.9), k2=abs(fract(u/w)-.5)*w; float ja=step(k2,.50)*step(1.25,z)*step(z,2.75)*step(1.6,bl)*step(l.z,ex.w-.7)*step(.40,h(vec2(i+13.*(floor(n.x*1.2+.5)+3.*floor(n.y*1.2+.5)),an+ac*17.))); c=mix(c,vec3(.27,.19,.135),ja*.9*clamp(1.9-px,0.,1.)); ace=ja*step(.45,h(vec2(i*3.1,ac*7.+an))); t*=1.-ja; }
     c*=mix(1.,.80,smoothstep(.70,1.,ph)); c=mix(c,c*vec3(.84,.80,.68),(1.-smoothstep(0.,2.6,l.z))*.75); }
-  else if (m==29) { float k=vn(vec2(u*.35,l.z*.22)+ac*9.), r=vn(vec2(u*.22,l.z*.5)+ac*21.); c=mix(vec3(.500,.475,.420),vec3(.700,.665,.575),k)*(.92+.14*ac); t=.55*risco(abs(r-.5)*2.6,.035,px)*step(.35,vn(l.xz*.4+3.))*medio; c=mix(c,vec3(.480,.530,.330),smoothstep(.50,.95,vn(vec2(u*.4,l.z*.18)+ac*5.)*.75+.45*(1.-smoothstep(0.,ex.w*.35,l.z)))*.6); }
+  else if (m==29) { float k=vn(vec2(u*.35,l.z*.22)+ac*9.), r=vn(vec2(u*.22,l.z*.5)+ac*21.); c=mix(vec3(.500,.475,.420),vec3(.700,.665,.575),k)*(.92+.14*ac); t=.55*risco(abs(r-.5)*2.6,.035,px)*step(.35,vn(l.xz*.4+3.))*medio; c=mix(c,vec3(.480,.530,.330),smoothstep(.50,.95,vn(vec2(u*.4,l.z*.18)+ac*5.)*.75+.45*(1.-smoothstep(0.,ex.w*.35,l.z)))*(l.z<-.01?0.:.6)); }
   else if (m==2||m==21) { c=vec3(.440,.300,.190)*(.88+.24*ac); if (m==21) { c=vec3(.545,.385,.250); float r=l.z/1.0; c*=.86+.24*h(vec2(floor(r),ac)); t=.5*risco(.5-abs(fract(r)-.5),.06,px)*fino; } }
   else if (m==4) { c=vec3(.235,.165,.115); ace=step(.35,h(vec2(floor(l.x*.7)+floor(l.z*.4)*7.,ac*19.+floor(l.y*.7)))); }
   else if (m==5) { c=vec3(.455,.290,.175)*(.9+.2*ac); t=.5*risco(abs(fract(u/.55)-.5)*.55,.03,px)*fino; }
@@ -69,16 +74,25 @@ void main(){
   else if (m==14) { c=mix(vec3(.50,.70,.66),vec3(.72,.92,.84),.5+.5*sin(ac*20.)); ace=1.; }
   else if (m==15) { c=vec3(.930,.890,.800)*(.96+.06*ac); t=.32*risco(abs(fract(u/.5)-.5)*.5,.02,px)*fino; }
   else if (m==16) c=vec3(.360,.520,.600)*(.95+.1*ac); else if (m==17) c=vec3(.690,.300,.215)*(.95+.1*ac); else if (m==24) c=vec3(.560,.665,.650); else if (m==26) { c=mix(vec3(.93,.55,.22),vec3(.99,.84,.45),clamp(l.z*.2,0.,1.)); ace=1.; }
-  else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=vec2(atan(l.y,l.x)*2.2+ac*5.,v/3.1); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
+  else if (m==19) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.12*ac); vec2 g=l.xy/3.2+vec2(ac*5.,ac*3.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float s=h(floor(g)+ac); c=mix(c,vec3(.930,.885,.760),(1.-smoothstep(.0,.06+px*.1,length(f*vec2(1.,.9))-.14-.13*s))*step(.52,s)*step(.2,n.z)); c*=.90+.16*smoothstep(-.1,.8,n.z); }
   else if (m==20) { c=vec3(.900,.815,.660)*.86; t=.42*risco(abs(fract(atan(l.y,l.x)*7.)-.5)*.6,.03,px)*fino; }
+  else if (m==30) c=vec3(.250,.170,.105);
+  else if (m==38) { float k=px*1.6; if (px<.45) { float r=abs(fract((l.x*.42+l.y*.9)/1.05+.10*vn(l.xy*.4))-.5); if (r<.27+.06*vn(l.xy*.8)) discard; } else if (mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; c=vec3(.330,.235,.140); }
+  else if (m==36||m==37) { // chão de masmorra: lajotas, com a malha de quadrados do jogo (4 passos); 37 é o clarão de uma tocha
+    vec2 g=l.xy/2.+vec2(.5*mod(floor(l.y/2.),2.),0.); float id=h(floor(g)+floor(ac*31.)); c=mix(P[clamp(mt.z,0,${PAREDES.length - 1})],vec3(.60,.55,.47),.55)*(.80+.22*id); c*=.90+.16*vn(l.xy*.35+ac*7.); vec2 f=min(fract(g),1.-fract(g))*2., q=min(fract(l.xy/4.),1.-fract(l.xy/4.))*4.; t=max(.30*risco(min(f.x,f.y),.04,px)*step(.30,id)*fino,.55*risco(min(q.x,q.y),.05,px)*medio);
+    if (m==37) { vec2 b=vec2(bo.w,bo.x)-.5; float d=length(b)*2.+.05*sin(atan(b.y,b.x)*7.+ac*9.); if (d>1.) discard; c=mix(c,vec3(.98,.76,.42),(1.-d)*(1.-d)*.75+.10*step(d,.62)); ace=(1.-d)*.55; } }
+  else if (m==31||m>32) { // copa: três tons de aguada com a beira quebrada, e riscos curtos de folha onde a luz vira
+    vec2 g=l.xy*vec2(.62,.58)+l.z*vec2(.41,-.47)+ac*19.; float k=vn(g*1.35)*.65+vn(g*3.1)*.35, z=dot(vec3(n.x*ex.x-n.y*ex.y,n.x*ex.y+n.y*ex.x,n.z),vec3(-.44,-.38,.81))+(k-.5)*.95; c=(m==33?vec3(.445,.550,.300):m==34?vec3(.300,.425,.290):m==35?vec3(.880,.650,.695):T[clamp(mt.y,0,${TELHAS.length - 1})])*(.92+.16*ac); c=z<.02?c*vec3(.66,.70,.72):z<.52?c*.90:mix(c,vec3(.93,.90,.66),.26);
+    t=max(.62*risco(abs(z-.02)*1.5,.03,px*.8)*step(.42,vn(g*2.3+7.)),.34*risco(abs(z-.52)*1.6,.02,px*.8)*step(.60,vn(g*2.6+3.)))*medio; }
+  else if (m==32) { c=vec3(.470,.345,.235)*(.88+.24*ac); t=.42*risco(abs(vn(vec2(u*1.9,v*.45)+ac*13.)-.5)*1.6,.04,px)*fino; }
   else c=vec3(.7);
   if (m==0&&mt.z==8) c=mix(c,vec3(.665,.580,.490),(1.-smoothstep(.12,.50,bd))*.55*medio);
   // luz de noroeste: lado claro quente, lado da sombra em sépia frio, com hachura a pena
   vec3 g=vec3(n.x*ex.x-n.y*ex.y, n.x*ex.y+n.y*ex.x, n.z); float luz=.70+.40*max(0.,dot(g,vec3(-.52,-.44,.73)))+.20*max(0.,dot(g,vec3(-.70,.62,.35)))-.10*max(0.,g.x), som=clamp((.835-luz)*7.,0.,1.);
   if (m==13||m==18||m==25) som*=.45;
-  if (m!=4&&m!=14&&m!=26) { if (som*fino>.02) { float w=1.0, d=abs(fract((u*.75+v)/w+.25*vn(vec2(u,v)*.5))-.5)*w; t=max(t,.24*som*risco(d,.05,px)*fino*step(.25,vn(vec2(u*.5,v*.5)+ac*3.))); } c*=mix(vec3(1.03,1.,.95),vec3(.96,.92,.93),som); }
-  float w=clamp(.10+.05*sin(u*1.7+v+ac*9.),.05,.2)*(m==4||m==2?.5:1.), lon=clamp(1.75-px*.55,.18,1.); t=max(t,(m==13||m==18?.55:.90)*(1.-.42*smoothstep(.9,2.4,px))*risco(max(0.,bd),w,max(px*1.05,.05))*lon);
-  c=mix(c*(m==14||m==26?1.05:luz),TINTA,t*.88); if (A.x>0.&&m!=4) c=mix(c,vec3(.965,.962,.940),A.x*smoothstep(.35,.75,n.z)*(.80+.20*vn(l.xy))); { vec3 noite=mix(c,vec3(dot(c,vec3(.32,.55,.13))),.35)*vec3(.40,.43,.50)+vec3(.028,.047,.11); c=mix(c*A.yzw,noite,min(1.,N*1.1)); }
+  if (m!=4&&m!=14&&m!=26&&m!=30&&m!=31&&m<33) { if (som*fino>.02) { float w=1.0, d=abs(fract((u*.75+v)/w+.25*vn(vec2(u,v)*.5))-.5)*w; t=max(t,.24*som*risco(d,.05,px)*fino*step(.25,vn(vec2(u*.5,v*.5)+ac*3.))); } c*=mix(vec3(1.03,1.,.95),vec3(.96,.92,.93),som); }
+  float w=clamp(.10+.05*sin(u*1.7+v+ac*9.),.05,.2)*(m==4||m==2?.5:1.), lon=clamp(1.75-px*.55,.18,1.); if (m!=30&&m!=31&&(m<33||m==36)) t=max(t,(m==13||m==18?.55:.90)*(1.-.42*smoothstep(.9,2.4,px))*risco(max(0.,bd),w,max(px*1.05,.05))*lon);
+  c=mix(c*(m==14||m==26||m==31||m==30||(m>32&&m<36)||m==38?1.05:luz),TINTA,t*.88); if (A.x>0.&&m!=4&&m!=30&&m!=38) c=mix(c,vec3(.965,.962,.940),A.x*smoothstep(.35,.75,n.z)*(.80+.20*vn(l.xy))); { vec3 noite=mix(c,vec3(dot(c,vec3(.32,.55,.13))),.35)*vec3(.40,.43,.50)+vec3(.028,.047,.11); c=mix(c*A.yzw,noite,min(1.,N*1.1)); }
   if (N>0.) { if (m==0||m==3||m==7||m==25||m==9||m==21) c+=vec3(.62,.36,.12)*N*(1.-smoothstep(0.,8.,l.z))*(.35+.65*step(.4,fract(ac*7.3)))*.75*step(.1,hz); if (px>1.1&&(m==0||m==7||m==21)) ace=max(ace,clamp((px-1.1)/1.6,0.,1.)*step(.30,fract(ac*13.7))*.72); c=mix(c,vec3(1.,.80,.42),clamp(ace,0.,1.)*N); }
   o=vec4(mix(c,C,clamp(nev,0.,1.)),1.); }`;
 export const DE_KIT = 40;                                 // forma 40 em diante: modelo do kit
@@ -86,7 +100,7 @@ export const DE_KIT = 40;                                 // forma 40 em diante:
 const CORTES = { '-1': [1.6, 1.1], 0: [2.4, 1.5], 1: [3.2, 2.2], 2: [5, 3.4] };
 // põe primeiro os triângulos com avesso conhecido, todos virados para o mesmo lado, e no fim os que valem dos dois lados: devolve [pontos, quantos são do primeiro tipo]
 const AL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-function ordenar(L, faces) { const n = L.length / 3; if (!faces || faces.length !== Math.ceil(n / 3)) return [L, 0]; const A = [], B = []; for (let i = 0; i < n; i++) { const f = AL.indexOf(faces[i / 3 | 0]) >> i % 3 * 2 & 3, a = L[i * 3], b = L[i * 3 + 1], c = L[i * 3 + 2]; if (f === 1) A.push(a, b, c); else if (f === 2) A.push(a, c, b); else if (f) B.push(a, b, c); } return [A.concat(B), A.length]; }
+function ordenar(L, faces) { const n = L.length / 3; if (L.some(v => v[15])) { const A = [], B = []; for (let i = 0; i < n; i++) { const [a, b, c] = L.slice(i * 3, i * 3 + 3); a[15] === 1 ? A.push(a, b, c) : a[15] === 2 ? A.push(a, c, b) : B.push(a, b, c); } return [A.concat(B), A.length]; } if (!faces || faces.length !== Math.ceil(n / 3)) return [L, 0]; const A = [], B = []; for (let i = 0; i < n; i++) { const f = AL.indexOf(faces[i / 3 | 0]) >> i % 3 * 2 & 3, a = L[i * 3], b = L[i * 3 + 1], c = L[i * 3 + 2]; if (f === 1) A.push(a, b, c); else if (f === 2) A.push(a, c, b); else if (f) B.push(a, b, c); } return [A.concat(B), A.length]; }
 export function montarKit(gl) {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }, programa = leve => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS(leve))); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); return { p, U: Object.fromEntries(['M', 'E', 'F', 'C', 'A', 'N', 'G'].map(n => [n, gl.getUniformLocation(p, n)])) }; };
   const PINTURA = [programa(false), programa(true)], moldes = new Map();
