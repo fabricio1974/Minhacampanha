@@ -10,7 +10,7 @@ const hex = l => l.map(h => `vec3(${[1, 3, 5].map(i => (parseInt(h.slice(i, i + 
 export const TELHAS = ['#c2a266', '#75818c', '#ad6a4c', '#96704d', '#5f6b79', '#ae5a42', '#56868a', '#c9a052', '#667a8b', '#ba7352', '#eef2f0', '#5a9696', '#8a7ba0', '#bd93a0', '#b5523f', '#5f8394', '#cf9f42', '#a39080', '#dcc59a', '#978459', '#7b9f95', '#cbae80', '#a86548', '#b98a4e',
   '#c07a55', '#a8694b', '#cd9470', '#a39882', '#f1e8d6', '#d8bc8d', '#5a87a0', '#c99d58'];
 export const PAREDES = ['#ecdcbb', '#a27c57', '#bdb09a', '#a59f90', '#a5503a', '#f1e8d6', '#cdc0a4', '#d9b987', '#6a5a51', '#c9dbe0', '#eedfbf', '#8a6343', '#e2d6cc', '#a89c8a',
-  '#dcc398', '#c4b69b', '#f3ecdd', '#d2b283', '#dcba7e', '#f1e9d8', '#7c5638', '#dcb294'];
+  '#dcc398', '#c4b69b', '#f3ecdd', '#d2b283', '#dcba7e', '#f1e9d8', '#7c5638', '#dcb294', '#8f7a66', '#b09a80', '#9c7b62'];
 const VS = CAB + `
 layout(location=0) in vec4 f; layout(location=1) in vec4 p; layout(location=2) in vec4 e; layout(location=3) in vec4 n; layout(location=4) in vec4 a; layout(location=5) in vec4 b; layout(location=6) in vec4 c; layout(location=7) in vec2 d;
 uniform mat4 M; uniform vec4 E; uniform vec2 F; uniform float G;
@@ -48,7 +48,7 @@ void main(){
   else if (m==22) { c=T[clamp(mt.y,0,${TELHAS.length - 1})]*(.93+.14*ac); c*=.94+.12*vn(vec2(u*1.3,v*.35)+ac*9.); t=.22*risco(abs(fract(v/2.4+.12*sin(u))-.5)*2.4-1.1,.0,px)*fino; }
   else if (m==12) { c=mix(vec3(.80,.66,.42),T[clamp(mt.y,0,${TELHAS.length - 1})],.35)*(.92+.14*ac); float k=u/.42, i=floor(k), y=v/2.6+h(vec2(i,ac))*3.; c*=.90+.20*h(vec2(i,floor(y))); t=.46*risco(abs(fract(k)-.5)*.42,.02,px)*step(.55,h(vec2(i,floor(y))+3.))*fino; t=max(t,.30*risco(abs(fract(v/2.6)-.5)*2.6-1.18,.02,px)*medio); }
   else if (m==11) c=T[clamp(mt.y,0,${TELHAS.length - 1})]*.80;
-  else if (m==0||m==3||m==7||m==25) { int k=mt.z; c = m==3 ? mix(vec3(.700,.655,.565),P[clamp(k,0,${PAREDES.length - 1})],.35) : m==25 ? vec3(.925,.880,.780) : m==7 ? mix(vec3(.915,.850,.715),P[clamp(k,0,${PAREDES.length - 1})],.25) : P[clamp(k,0,${PAREDES.length - 1})]; c*=.95+.09*ac; bool pd=m==3||m==0&&(k==2||k==3||k==6||k==8||k==13||k==14||k==15), md=m==0&&(k==1||k==11||k==20);
+  else if (m==0||m==3||m==7||m==25) { int k=mt.z; c = m==3 ? mix(vec3(.700,.655,.565),P[clamp(k,0,${PAREDES.length - 1})],.35) : m==25 ? vec3(.925,.880,.780) : m==7 ? mix(vec3(.915,.850,.715),P[clamp(k,0,${PAREDES.length - 1})],.25) : P[clamp(k,0,${PAREDES.length - 1})]; c*=.95+.09*ac; bool pd=m==3||m==0&&(k==2||k==3||k==6||k==8||k==13||k==14||k==15||k>=22), md=m==0&&(k==1||k==11||k==20);
     float g=k==13&&m==0?2.3:1.; if (pd) { float fi=floor(l.z/(1.05*g)); vec2 s=vec2(u/(1.9*g)+.5*mod(fi,2.)+.3*h(vec2(fi,ac)),l.z/(1.05*g)); float id=h(floor(s)+ac); c*=.88+.20*id; t=.42*risco(min(min(fract(s.x),1.-fract(s.x))*1.9,min(fract(s.y),1.-fract(s.y))*1.05)*g,.035*g,px)*step(.38,id)*clamp(1.7-px*2./g,0.,1.); }
     else if (md) { float r=l.z/.85; c*=.90+.18*h(vec2(floor(r),ac)); t=.46*risco(.425-abs(fract(r)-.5)*.85,.04,px)*fino; }
     else if (m==7) { float w=2.3, r=abs(fract(u/w+.5)-.5)*w; t=.0; float vig=max(risco(r,.16,px),0.); float di=abs(fract((u+l.z*(fract(u/w/2.)>.5?.9:-.9))/w)-.5)*w; vig=max(vig,risco(di,.12,px)*step(.5,h(vec2(floor(u/w+.5),ac*5.)))); c=mix(c,vec3(.42,.28,.17),vig*.85*medio); }

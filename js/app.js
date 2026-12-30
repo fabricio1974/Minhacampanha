@@ -83,7 +83,7 @@ function camadasVista() {
   for (const k of ['largo', 'chao', 'veu']) mapa.setPaintProperty(k, 'raster-opacity', a ? ['step', ['zoom'], 0, CHAO - .04, 1] : 1);
   for (const k of ['mapa', 'mundo']) mapa.setPaintProperty(k, 'raster-opacity', a ? some : 1); for (const k of ['mundo', 'veu']) mapa.setLayoutProperty(k, 'visibility', temMundo ? 'visible' : 'none');
 }
-const cena = criarCena({ get lugares() { return lugares; }, get obras() { return obras.filter(o => cam[o.g]); }, get subsolo() { return subsolo; }, visivel: l => aqui(l), get teto() { return teto; }, aoErguer: (id, c) => { montarBairros(id, c); coube(id, c); } });
+const cena = criarCena({ get lugares() { return lugares; }, get terras() { return M().terras; }, get obras() { return obras.filter(o => cam[o.g]); }, get subsolo() { return subsolo; }, visivel: l => aqui(l), get teto() { return teto; }, aoErguer: (id, c) => { montarBairros(id, c); coube(id, c); } });
 cena.rarear((M().camadas.arvores ?? 40) / 100);
 camera = montarCamera(mapa, { aoTrocar: v => { $('#bt-3d').setAttribute('aria-pressed', v); corpo.classList.toggle('em3d', v); if (v && !M().viu3d) { M().viu3d = 1; D.salvar(false, { calado: true }); avisar(DEDO ? 'Gire e incline com dois dedos.' : 'Arraste com o botão direito para girar e inclinar.'); } arrumarJa(); } });
 montarLetras(mapa);
