@@ -11,7 +11,7 @@ const FS = CAB + `in vec3 vn, vc, vw, vr; in vec2 vu; flat in int vm; flat in fl
 const vec3 T=vec3(.17,.11,.07);
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float vno(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float risco(float d,float w,float px){ return 1.-smoothstep(w,w+px,d); }
-void main(){ float px=max(length(dFdx(vr)),length(dFdy(vr)))+1e-5; if (alfa<.999) { ivec2 g=ivec2(gl_FragCoord.xy)&3; int b=((g.x&1)*2+((g.x^g.y)&1)*3&3)*4+(((g.x>>1)&1)*2+(((g.x^g.y)>>1)&1)*3&3); if ((float(b)+.5)/16.>alfa) discard; }
+void main(){ float px=max(length(dFdx(vr)),length(dFdy(vr)))+1e-5; if (alfa<.999) { ivec2 g=ivec2(gl_FragCoord.xy)&3; ivec2 l=g&1, k=g>>1; int b=4*(2*(l.x^l.y)+l.y)+2*(k.x^k.y)+k.y; if ((float(b)+.5)/16.>alfa) discard; }
   if (modo>2.5) { if (fract((gl_FragCoord.x+gl_FragCoord.y)/(luzq*5.))>.5) discard; o=vec4(tinge,1.); return; }
   if (modo>1.5) { float r=abs(fract((vw.x*.75+vw.y*.66)/.20+.22*vno(vw.xy*.8))-.5); if (px<.05?r<.24+.10*vno(vw.xy*1.7):mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5) discard; o=vec4(.42,.33,.21,1.); return; }
   if (modo>.5) { o=vec4(mix(T,vec3(1.,.9,.6),brilha*.6),1.); return; }

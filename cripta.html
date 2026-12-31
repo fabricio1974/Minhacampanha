@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>A Cripta do Rei sem Dia</title>
-<meta name="description" content="Uma cripta jogável por turnos, com o Ícaro.">
+<title>As masmorras do Ícaro</title>
+<meta name="description" content="Masmorras jogáveis por turnos, com o Ícaro.">
 <meta name="theme-color" content="#5b4630">
 <link rel="icon" href="assets/marcos/santuario.webp">
 <link rel="stylesheet" href="css/cripta.css">
@@ -16,11 +16,12 @@
 <div id="rotulos" aria-hidden="true"></div>
 
 <header id="heroi" hidden>
-  <img src="mundos/icaro/imgs/icaro-asas-inteira.webp" alt="" width="58" height="58">
+  <i class="rosto" aria-hidden="true"></i>
   <div class="dados-heroi">
     <b>Ícaro</b>
     <div class="vida" role="img" aria-label="Pontos de vida"><i></i><span></span></div>
     <div class="pinos"></div>
+    <div class="estados"></div>
   </div>
 </header>
 <ol id="ordem" hidden aria-label="Ordem da luta"></ol>
@@ -37,9 +38,8 @@
 <main id="abertura">
   <div class="titulo">
     <p class="sobre">Minha Campanha</p>
-    <h1>A Cripta do Rei sem Dia</h1>
-    <p>Embaixo da escada há mortos que não ficam deitados, um enigma e um tesouro trancado com a chave do rei.</p>
-    <button class="bt cheio" id="bt-entrar" disabled>Abrindo a cripta…</button>
+    <h1>As masmorras do Ícaro</h1>
+    <div id="aventuras"><button class="bt cheio" disabled>Abrindo…</button></div>
     <p class="miudo">Aventura à parte: nada daqui muda a ficha nem a campanha.</p>
   </div>
 </main>

@@ -1,6 +1,7 @@
 // A primeira cripta: a planta 514 do gerador, com o que o jogo põe por cima. Aventura à parte, sem ligação com a campanha.
-export const CRIPTA = {
-  nome: 'A Cripta do Rei sem Dia', semente: 514, tema: 'cripta', planta: { L: 23, A: 19, n: 6 },
+export const CRIPTA = { id: 'cripta', nome: 'A Cripta do Rei sem Dia', resumo: 'Mortos que não ficam deitados, um enigma e um tesouro trancado com a chave do rei.', entrar: 'A escada desce para o escuro. Toque no chão para andar.', chegada: 'A escada desce para o escuro.',
+  salaFala: { templo: ['Um santuário. As lajes furadas cospem fogo, ora umas, ora outras.', 6], fosso: ['Um fosso de estacas toma quase a sala inteira.', 5], sepulcro: ['O salão do rei.', 4] }, acendeFala: { aurora: 'O sol nascendo se acende.', dia: 'O sol a pino se acende.', noite: 'A lua se acende.' }, faseFala: 'O rei cai. E se levanta.', chaveFala: 'Entre os ossos do rei está uma chave em forma de coroa.', caiuFala: 'Os mortos voltam para as lajes. Você pode voltar ao começo desta luta, já refeito dos piores ferimentos.', fimTitulo: 'O tesouro é seu', fimFala: 'Ícaro sai com a coroa do rei debaixo do braço.',
+  semente: 514, tema: 'cripta', planta: { L: 23, A: 19, n: 6 },
   comeco: [17, 16], olha: 0,
   salas: { entrada: 1, sepulcro: 2, cripta: 3, templo: 4, fosso: 5, tesouro: 6 },
   livres: [[16, 9], [14, 10], [16, 10], [3, 11], [5, 11], [3, 12], [5, 12], [3, 13], [4, 13], [5, 13], [2, 11], [6, 11], [4, 12], [12, 10], [17, 15], [17, 16], [20, 16]],
