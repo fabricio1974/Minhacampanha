@@ -4,3 +4,6 @@
   - Lorc: fire-bottle, bubbling-flask, spider-web, scorpion-tail, potion-ball, feather, bull-horns, beast-eye, magnifying-glass, crown-coin, medal
   - Delapouite: bellows, powder-bag, viking-shield, primitive-necklace, power-ring, round-star, peach
 - `vinte.webp` e `pessegueiro.webp`: retratos feitos a partir dos modelos 3D do próprio jogo.
+- `adega.dat`: miniaturas de Lorc e Delapouite, da mesma coleção e licença (CC BY 3.0), também coloridas e contornadas para este jogo; os retratos vêm dos modelos 3D do próprio jogo e das ilustrações da campanha.
+  - Lorc: tied-scroll, crown-coin, jeweled-chalice, pouring-chalice, spiked-fence, bandage-roll
+  - Delapouite: coins, two-coins, waterskin, sickle, honey-jar, rope-coil, powder-bag, old-lantern, war-pick
