@@ -1,13 +1,13 @@
 // A Taverna do Casco Pendurado: seis duelos, um de cada vez, na ordem que ele quiser, e a revanche em dupla no fim. Aqui fica só a mecânica; nomes, falas e imagens chegam cifrados quando a aventura abre.
 // ?v=: troque o número aqui, em aventuras.js e no nome do pacote a cada publicação, para o navegador não misturar versões
-import { planta } from './duelistas-planta.js?v=2';
-import { JogoDuelistas, SEIS } from './duelistas-regras.js?v=2';
-import { CenaDuelistas } from './duelistas-cena.js?v=2';
-import { montarCartas } from './duelistas-cartas.js?v=2';
+import { planta } from './duelistas-planta.js?v=3';
+import { JogoDuelistas, SEIS } from './duelistas-regras.js?v=3';
+import { CenaDuelistas } from './duelistas-cena.js?v=3';
+import { montarCartas } from './duelistas-cartas.js?v=3';
 import { Incursao, contar } from './incursao.js?v=3';
 import { HEROI, MORTOS } from './regras.js';
 import { ITENS } from './itens.js';
-const inc = new Incursao('duelistas', 'assets/jogo/duelistas-1.dat'), pedra = (eco, mais = {}, gota) => ({ fundo: { pedra: 1, ...mais }, eco, ...(gota ? { pingos: { gota } } : {}) }); let T = null, sai = null;
+const inc = new Incursao('duelistas', 'assets/jogo/duelistas-2.dat'), pedra = (eco, mais = {}, gota) => ({ fundo: { pedra: 1, ...mais }, eco, ...(gota ? { pingos: { gota } } : {}) }); let T = null, sai = null;
 const PODERES = { du_brasa: { icone: 'poder', uso: 'acao', cargas: 1, volta: 'luta', alvo: 'inimigo', alcance: 4, area: 1, salva: ['des', 15], dano: [5, 6, 0, 'fogo'] }, du_matilha: { icone: 'grupo', uso: 'reacao', cargas: 2, volta: 'luta', quando: 'acertado', reduz: [1, 10, 5] }, du_serpente: { icone: 'poder', uso: 'bonus', cargas: 2, volta: 'luta', alvo: 'casa', alcance: 6, teleporta: 1, cor: '#7cc4ff' }, du_venda: { icone: 'marca', uso: 'livre', cargas: 2, volta: 'luta', vantagem: 1 }, du_manto: { icone: 'duas', uso: 'ataque', cargas: 1, volta: 'luta', alvo: 'inimigo', alcance: 1, dano: [4, 8, 5, 'cortante'] } };
 export const DUELISTAS = { id: 'duelistas', nome: 'A Taverna do Casco Pendurado', resumo: 'Seis duelos, na ordem que você quiser. Um bilhete manda Ícaro buscar o manto dele, e a casa inteira quer acertar contas.', selo: 'Fora da campanha: nada muda na ficha. O resultado fica guardado.', mochilaPropria: true,
   chegada: '', caiuFala: '', textos: null, volta: null, ui: null, arte: {}, itens: {}, quadros: {}, salaFala: {}, pistas: [], Jogo: JogoDuelistas, Cena: CenaDuelistas, npcs: [], poderes: PODERES, armas: {},
@@ -16,7 +16,7 @@ export const DUELISTAS = { id: 'duelistas', nome: 'A Taverna do Casco Pendurado'
   lutas: { ferro: { sala: 3, gatilho: 'pedido', heroi: [30, 6], quem: [['ferro', 34, 6]] }, brasa: { sala: 1, gatilho: 'pedido', heroi: [8, 6], quem: [['brasa', 3, 4]] }, matilha: { sala: 4, gatilho: 'pedido', heroi: [8, 18], quem: [['matilha', 4, 17], ['lobo', 5, 16], ['lobo', 5, 20], ['lobo', 7, 21]] }, serpente: { sala: 5, gatilho: 'pedido', heroi: [16, 18], quem: [['serpente', 21, 18], ['raio', 19, 20]] }, venda: { sala: 6, gatilho: 'pedido', heroi: [30, 18], quem: [['venda', 34, 18]] }, manto: { sala: 7, gatilho: 'pedido', heroi: [15, 32], quem: [['manto', 22, 32]] },
     par1: { sala: 2, gatilho: 'pedido', heroi: [19, 8], quem: [['ferro', 16, 4], ['brasa', 23, 5]] }, par2: { sala: 2, gatilho: 'pedido', heroi: [19, 8], quem: [['serpente', 16, 4], ['venda', 23, 5]] }, par3: { sala: 2, gatilho: 'pedido', heroi: [19, 8], quem: [['manto', 23, 4], ['matilha', 15, 4], ['lobo', 16, 7]] } },
   get entrar() { return this.volta_ ? `De volta: ${this.volta_}.` : ''; }, get caderno() { return () => { const b = globalThis.document?.querySelector('#bt-caderno em'); if (b) b.textContent = globalThis.cripta.jogo.pistas.length; }; },
-  async preparar() { for (const f of ['incursao', 'duelistas']) if (!document.querySelector(`link[href^="css/${f}.css"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `css/${f}.css` + (f === 'duelistas' ? '?v=2' : '') }));
+  async preparar() { for (const f of ['incursao', 'duelistas']) if (!document.querySelector(`link[href^="css/${f}.css"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `css/${f}.css` + (f === 'duelistas' ? '?v=3' : '') }));
     const r = await inc.abrir(); T = r.pacote; const H = r.heroi; let pocoes = 0; for (const i of H.bolsa || []) if (/po[cç][aã]o de cura/i.test(String(i.nome || i))) pocoes += Number(i.n ?? i.qtd ?? 1) || 1;
     for (const k of ['pvMax', 'ca', 'ini', 'desl', 'ataque', 'dano', 'cdManobra', 'atletismo']) if (Number.isFinite(H[k])) HEROI[k] = H[k]; HEROI.pv = HEROI.pvMax; Object.assign(HEROI.salva, H.salva); Object.assign(HEROI.recursos, H.recursos, { pocao: pocoes, descanso: 1 }); HEROI.bolsa = [];
     for (const k in T.nomes) if (MORTOS[k]) { MORTOS[k].nome = T.nomes[k][0]; MORTOS[k].diz = T.nomes[k][1]; this.arte[k] = { img: T.imagens[T.nomes[k][3]], nome: T.nomes[k][0], frase: T.nomes[k][2] }; }
