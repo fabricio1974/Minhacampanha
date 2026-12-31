@@ -22,6 +22,7 @@ export function montarMapa(semente, tema = 'cripta', o = {}) {
     if (!(t[0][15]) && t[0][7] !== MAT.brilho && z1 > .6 && Math.min(...zs) < 4) { for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3], [.5, .5, 0], [0, .5, .5], [.5, 0, .5]]) { const x = t[0][4] * a + t[1][4] * b + t[2][4] * c, y = t[0][5] * a + t[1][5] * b + t[2][5] * c, z = zs[0] * a + zs[1] * b + zs[2] * c, [X, Y] = casa(x, y); if (!g(X, Y)) continue; const [mx, my] = meio(X, Y); if (Math.max(Math.abs(x - mx), Math.abs(y - my)) < 1.2 && z < 5) ALT[i_(X, Y)] = Math.max(ALT[i_(X, Y)], z); } } }
   // chão por sala
   for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) if (g(x, y)) { const r = R[i_(x, y)]; let x1 = x; while (g(x1 + 1, y) && R[i_(x1 + 1, y)] === r) x1++; const m = pecas[r], q = (a, b) => P(X0 + a * Q, Y0 + b * Q, 0); m.quad(MAT.piso, q(x, y), q(x1 + 1, y), q(x1 + 1, y + 1), q(x, y + 1), [0, 0, 0, 0]); x = x1; }
+  for (const [r, m] of p.extra || []) pecas[r].perto.push(...m.perto);
   for (const m of pecas) m.longe = m.perto;
   const chao = new Uint8Array(L * A); for (let i = 0; i < L * A; i++) if (G[i]) chao[i] = G[i] > 0 && ALT[i] > 1 ? 2 : 1;        // 1 livre, 2 ocupado, 3 fosso
   for (const d of passagens) chao[i_(d.x, d.y)] = 1; for (const [x, y] of o.livres || []) chao[i_(x, y)] = 1; for (const [x, y] of o.ocupadas || []) chao[i_(x, y)] = 2; for (const [x, y] of o.fosso || []) chao[i_(x, y)] = 3;
