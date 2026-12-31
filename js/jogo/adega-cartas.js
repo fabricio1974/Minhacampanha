@@ -1,5 +1,5 @@
 // Os cartões da Adega que Desce: conversa, retrato na chegada e os três enigmas de perto. Usa o mesmo cartão da página (#cartao). Nenhum texto da história mora aqui.
-import { BRACO, PIPAS, PEDRAS, CARGA, CACHOS } from './adega-regras.js';
+import { BRACO, PIPAS, PEDRAS, CARGA, CACHOS } from './adega-regras.js?v=3';
 const el = (t, a = {}, ...f) => { const e = document.createElement(t); for (const k in a) { const v = a[k]; if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'classe') e.className = v; else e.setAttribute(k, v === true ? '' : v); } e.append(...f.flat().filter(x => x != null && x !== false)); return e; };
 const svg = (s, c = '') => { const e = document.createElement('div'); e.className = c; e.innerHTML = s; return e; }, bt = (t, f, cheio) => el('button', { classe: 'bt' + (cheio ? ' cheio' : ''), onclick: f }, t), titulo = t => el('h2', { id: 'cartao-t' }, t);
 const ESPERA = 60, vago = async () => { const c = document.querySelector('#cartao'); while (!c.hidden) await new Promise(r => setTimeout(r, ESPERA)); return c; };
