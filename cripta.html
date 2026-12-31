@@ -34,8 +34,12 @@
 
 <div id="rodape" hidden>
   <p id="fala" role="status" aria-live="polite"></p>
+  <button id="ultima" hidden aria-controls="registro" aria-expanded="false" title="Abrir o registro das rolagens"></button>
+  <div id="turno" hidden aria-label="O que resta neste turno"></div>
   <div id="barra"></div>
 </div>
+
+<aside id="registro" hidden aria-label="Registro das rolagens"><header><h2>Rolagens</h2><button id="fecha-registro" aria-label="Fechar o registro">Fechar</button></header><ol></ol></aside>
 
 <main id="abertura">
   <div class="titulo">
