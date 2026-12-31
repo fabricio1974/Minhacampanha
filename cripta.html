@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Cripta do Rei sem Dia</title>
+<meta name="description" content="Uma cripta jogável por turnos, com o Ícaro.">
+<meta name="theme-color" content="#5b4630">
+<link rel="icon" href="assets/marcos/santuario.webp">
+<link rel="stylesheet" href="css/cripta.css">
+<link rel="preload" href="assets/fontes/cartografa.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body class="abre">
+<canvas id="tela" tabindex="0" aria-label="A cripta, vista de cima. Toque no chão para andar e num inimigo para atacar."></canvas>
+<div class="moldura" aria-hidden="true"></div>
+<div id="rotulos" aria-hidden="true"></div>
+
+<header id="heroi" hidden>
+  <img src="mundos/icaro/imgs/icaro.webp" alt="" width="58" height="58">
+  <div class="dados-heroi">
+    <b>Ícaro</b>
+    <div class="vida" role="img" aria-label="Pontos de vida"><i></i><span></span></div>
+    <div class="pinos"></div>
+  </div>
+</header>
+<ol id="ordem" hidden aria-label="Ordem da luta"></ol>
+<nav id="cantos" hidden>
+  <button id="bt-som" aria-pressed="true" title="Som"></button>
+  <button id="bt-ajuda" title="Como se joga"></button>
+</nav>
+
+<div id="rodape" hidden>
+  <p id="fala" role="status" aria-live="polite"></p>
+  <div id="barra"></div>
+</div>
+
+<main id="abertura">
+  <div class="titulo">
+    <p class="sobre">Minha Campanha</p>
+    <h1>A Cripta do Rei sem Dia</h1>
+    <p>Embaixo da escada há mortos que não ficam deitados, um enigma e um tesouro trancado com a chave do rei.</p>
+    <div class="visuais" role="group" aria-label="Visual do Ícaro"></div>
+    <button class="bt cheio" id="bt-entrar" disabled>Abrindo a cripta…</button>
+    <p class="miudo">Aventura à parte: nada daqui muda a ficha nem a campanha.</p>
+  </div>
+</main>
+<div id="cartao" hidden role="dialog" aria-modal="true" aria-labelledby="cartao-t"><div class="papel"></div></div>
+<noscript>O jogo precisa de JavaScript.</noscript>
+<script type="module" src="js/jogo/tela.js"></script>
+</body>
+</html>
