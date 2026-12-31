@@ -9,3 +9,5 @@
   - Delapouite: coins, two-coins, waterskin, sickle, honey-jar, rope-coil, powder-bag, old-lantern, war-pick
 - `bicho/`: retratos feitos a partir dos modelos 3D do próprio jogo.
 - `arte/`: as ilustrações de onde saíram os seis bichos mais novos da arena. São de seus autores, guardadas no banco de imagens da campanha; as assinaturas estão como vieram. A do colosso é da Kobold Press.
+- `p1.bin`: miniaturas de Delapouite, da mesma coleção e licença (CC BY 3.0), coloridas e contornadas para este jogo; as ilustrações são de seus autores, guardadas no banco de imagens da campanha.
+  - Delapouite: chelsea-boot, shirt-button
