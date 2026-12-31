@@ -5,9 +5,9 @@ import { BICHOS } from './corpos.js';
 import { JEITOS } from './poses.js';
 import { NV, M, cor } from './massa.js';
 import { guarda } from './guarda.js';
-import { portas, contador } from './portas.js';
-import { RACHADAS } from './adega-regras.js';
-import { laje_, alavanca, pesoPedra, tampaSarc, reiPedra, EIXO, GANCHO, inclina, vinho } from './adega-planta.js';
+import { portas, contador } from './portas.js?v=3';
+import { RACHADAS } from './adega-regras.js?v=3';
+import { laje_, alavanca, pesoPedra, tampaSarc, reiPedra, EIXO, GANCHO, inclina, vinho } from './adega-planta.js?v=3';
 const S = Math.sin, C = Math.cos, PI = Math.PI, suave = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 // a sombra comum, com cor de vinho e um cacho no lugar do peito
 const vulto = () => { const m = sombra(); for (let i = 0; i < m.V.length; i += NV) { const [r, g, b] = m.V.slice(i + 6, i + 9), l = (r + g + b) / 3; if (l < .62) { m.V[i + 6] = l * 1.42 + .05; m.V[i + 7] = l * .62; m.V[i + 8] = l * 1.18 + .03; } } for (const [x, z] of [[-.16, 3.42], [.02, 3.46], [.18, 3.40], [-.08, 3.24], [.11, 3.23], [.02, 3.05]]) m.bola([x, .30, z], [.095, .08, .095], { n: 8, k: 5, o: ['peito'], mat: M.luz, c: cor('#b277d6'), contorno: .5 }); return m; };

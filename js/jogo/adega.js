@@ -1,12 +1,13 @@
 // A Adega que Desce: masmorra da campanha. Aqui fica só a mecânica e a planta; nomes, falas, textos e retratos chegam do banco quando a aventura abre, para não estragar a surpresa de quem lê o código.
-import { planta } from './adega-planta.js';
-import { JogoAdega } from './adega-regras.js';
-import { CenaAdega, VISUAL } from './adega-cena.js';
-import { montarCartas } from './adega-cartas.js';
-import { Incursao, contar } from './incursao.js';
+// ?v=: troque o número aqui, em aventuras.js, adega-cena.js, adega-cartas.js e no nome do pacote a cada publicação, para o navegador não misturar versões
+import { planta } from './adega-planta.js?v=3';
+import { JogoAdega } from './adega-regras.js?v=3';
+import { CenaAdega, VISUAL } from './adega-cena.js?v=3';
+import { montarCartas } from './adega-cartas.js?v=3';
+import { Incursao, contar } from './incursao.js?v=3';
 import { HEROI, MORTOS } from './regras.js';
 import { ITENS } from './itens.js';
-const SALAS = 'ABCDEFGHIJKL', inc = new Incursao('adega'), fala = t => { const f = globalThis.document?.querySelector('#fala'); if (f) f.textContent = t; };
+const SALAS = 'ABCDEFGHIJKL', inc = new Incursao('adega', 'assets/jogo/adega-3.dat'), fala = t => { const f = globalThis.document?.querySelector('#fala'); if (f) f.textContent = t; };
 const pedra = (eco, mais = {}, pingos) => ({ fundo: { pedra: 1, ...mais }, eco, ...(pingos ? { pingos: { gota: pingos } } : {}) });
 let T = null, sai = null;
 // quem pode acabar lutando, contra ou a favor. Ficam fora da planta (some) até a hora; quem conversa é a gente de adega-regras.js
@@ -25,8 +26,7 @@ export const ADEGA = { id: 'adega', nome: 'A Adega que Desce', resumo: 'Masmorra
   baus: [{ id: 'd', x: 39, y: 10, giro: 0, da: { pocao: 2 } }, { id: 'f', x: 39, y: 19, giro: 0, da: { pocao: 1 } }, { id: 'l', x: 38, y: 36, giro: 0, da: { pocao: 2 } }],
   sons: { 1: { fundo: { folhas: 1 }, eco: .15 }, 2: pedra(.5, {}, 7), 3: pedra(.7, { fogo: .5 }), 4: pedra(.8, { poco: .6 }, 6), 5: pedra(.85, { fogo: .5 }, 9), 6: pedra(.3, { fogo: 1 }), 7: pedra(.7, { fogo: .6 }), 8: pedra(.7, { fogo: .5 }, 5), 9: { fundo: { poco: 1, agua: .5 }, eco: 1, pingos: { gota: 4 } }, 10: pedra(.6, { fogo: .7 }), 11: pedra(1, { fogo: .6 }, 10), 12: pedra(.6, { fogo: .4 }) },
   lutas: { passagem: { sala: 5, gatilho: 'pedido', quem: [['guarda', 32, 16]] }, mesa: { sala: 7, gatilho: 'dentro', quem: [['vulto', 5, 18], ['vulto', 11, 18], ['vulto', 9, 13]], onda: { rodada: 4, quem: [['vulto', 5, 14], ['vulto', 12, 15]] } }, sentinelas: { sala: 10, gatilho: 'pedido', quem: [['portas', 25, 23], ['portas', 29, 23]] }, trono: { sala: 11, gatilho: 'pedido', quem: [['guarda', 27, 35]] }, contadores: { sala: 12, gatilho: 'pedido', quem: [['contador', 39, 34], ['contador', 41, 34], ['contador', 40, 32]] }, acamp: { sala: 6, gatilho: 'pedido', quem: [['npc', 'espiao', 40, 18]], fuga: { para: [36, 16] } }, emboscada: { sala: 12, gatilho: 'pedido', quem: [['npc', 'espiao', 38, 32]] }, irmao: { sala: 12, gatilho: 'pedido', quem: [['npc', 'filho', 36, 34]] } },
-  // no lugar da frase de entrada: quem parou no meio escolhe se continua
-  get entrar() { if (!this.retomou) return T.entrar; const r = this.retomou; this.retomou = null; setTimeout(async () => { const v = await this.ui.retomada(r.sala, r.dita); if (v === 'novo') { await inc.fechar('abandonada', r.resumo, r.registro); location.reload(); } }, 350); return ''; },
+  get entrar() { return this.volta_ ? `De volta: ${this.volta_}.` : T.entrar; },
   async preparar() { if (!globalThis.document.querySelector('link[href="css/incursao.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/incursao.css'; document.head.append(l); }
     const r = await inc.abrir(); T = r.pacote; const H = r.heroi, B = H.bolsa || [], ids = T.daFicha || [], bolsa = []; let pocoes = 0; for (const i of B) { const n = String(i.nome || i).toLowerCase(), q = Number(i.n ?? i.qtd ?? 1) || 1; if (/po[cç][aã]o de cura/.test(n)) { pocoes += q; continue; } const id = ids.find(([, p]) => n.includes(p))?.[0]; if (id && !bolsa.some(b => b.id === id)) bolsa.push({ id, n: q }); } if (!bolsa.some(b => b.id === 'lamina')) bolsa.push({ id: 'lamina', n: 1 });
     for (const k of ['pv', 'pvMax', 'ca', 'ini', 'desl', 'ataque', 'dano', 'cdManobra', 'atletismo']) if (Number.isFinite(H[k])) HEROI[k] = H[k]; Object.assign(HEROI.salva, H.salva); Object.assign(HEROI.recursos, H.recursos, { pocao: pocoes, descanso: 1 }); HEROI.bolsa = bolsa;
@@ -34,7 +34,10 @@ export const ADEGA = { id: 'adega', nome: 'A Adega que Desce', resumo: 'Masmorra
     const arte = {}; for (const [k, a] of Object.entries(T.arte)) { const img = T.imagens?.[a.img || a.icone]; arte[k] = { ...a, img, busto: T.imagens?.[a.busto] }; if (a.uso) continue; if (a.tipo === 'item') this.itens['ad_' + k] = { nome: a.nome, curto: a.curto || '', diz: a.frase, img }; else this.arte[k] = { img, nome: a.nome, frase: a.frase }; }
     for (const n of LUTADORES) Object.assign(n, { nome: T.arte[n.id].nome, retrato: arte[n.id].img, gritos: T.gritos?.[n.id] }); for (const [L, k] of [[PODERES, 'ad_'], [ARMAS, 'ad_']]) for (const id in L) { const a = T.arte[id.slice(k.length)]; Object.assign(L[id], { nome: a.nome, curto: a.curto, diz: a.frase, img: arte[id.slice(k.length)].img }); }
     this.textos = T; this.pistas = T.pistas; this.salaFala = T.salaFala; this.chegada = T.chegada; this.caiuFala = T.caiuFala; for (const b of this.baus) Object.assign(b, T.baus[b.id]); for (const [k, l] of Object.entries(this.lutas)) { l.fala = T.lutas[k]; if (l.onda) l.onda.fala = T.lutas[k + '2']; }
-    const som = n => globalThis.cripta?.cena?.som(n); this.ui = montarCartas({ T, arte, sons: som, boca: v => globalThis.cripta?.cena?.fala(v) }); this.retomou = null; this.volta = r.volta?.estado || null; if (this.volta) { const a = this.volta.a, x = contarSeguro(r.volta.registro); this.retomou = { sala: T.salas[a.salas.at(-1)], dita: `${a.salas.length} de ${SALAS.length} lugares vistos, ${this.volta.h.pv} de ${this.volta.h.pvMax} de vida.`, resumo: x.resumo, registro: x.registro }; }
+    const som = n => globalThis.cripta?.cena?.som(n); this.ui = montarCartas({ T, arte, sons: som, boca: v => globalThis.cripta?.cena?.fala(v) }); this.volta = r.volta?.estado || null;
+    // uma partida ficou pela metade: a pergunta vem antes de montar o jogo, para começar de novo ser começar mesmo
+    if (this.volta) { const a = this.volta.a, x = { resumo: largou(r.volta.resumo), registro: r.volta.registro || {} }; const v = await this.ui.retomada(T.salas[a.salas.at(-1)], `${a.salas.length} de ${SALAS.length} lugares vistos, ${this.volta.h.pv} de ${this.volta.h.pvMax} de vida.`); if (v !== 'continua') { await inc.fechar('abandonada', x.resumo, x.registro, this.volta); this.volta = null; } }
+    this.volta_ = this.volta && T.salas[this.volta.a.salas.at(-1)];
     inc.mudou = s => { let p = document.querySelector('.situacao'); if (s === 'ok') return p?.remove(); if (!p) document.body.append(p = Object.assign(document.createElement('p'), { className: 'situacao' })); p.textContent = 'Sem conexão. Está guardado neste aparelho.'; }; if (!sai) { sai = 1; addEventListener('pagehide', () => { const j = globalThis.cripta?.jogo; if (j?.a && j.modo === 'explora' && j.marco) ADEGA.salvar(j); }); } },
   nomeItem: k => ITENS[k]?.nome,
   // cada ponto salvo das regras vira uma gravação da incursão
@@ -43,7 +46,8 @@ export const ADEGA = { id: 'adega', nome: 'A Adega que Desce', resumo: 'Masmorra
   ouvir(e) { if (e.t === 'fere' && e.quem.tipo === 'vulto' && e.fraco && e.quem.pv > 0) { fala('A luz queima a sombra.'); return true; } if (e.t === 'vence' && ['mesa', 'trono', 'passagem'].includes(e.luta)) return true; return false; },
   acoes: j => j.acoes(),
   async fim(venceu, { recomecar, cartao, el, bt, titulo, jogo: j }) { const linha = (...b) => el('div', { classe: 'linha' }, ...b), conta = t => el('p', { classe: 'conta' }, t);
-    if (!venceu) { const de = await cartao(sai => [titulo('Ícaro caiu'), el('p', {}, T.caiuFala), linha(bt('Tentar de novo', () => sai(true), true), bt('Começar de novo', () => sai(false)))]); if (!de) { const c = contar(j, T, j.a.h0); await inc.fechar('abandonada', c.resumo, c.registro); } return recomecar(de); }
+    if (!venceu) { const de = await cartao(sai => [titulo('Ícaro caiu'), el('p', {}, T.caiuFala), linha(bt('Tentar de novo', () => sai(true), true), bt('Começar de novo', () => sai(false)))]); if (!de) { const c = contar(j, T, j.a.h0); await inc.fechar('abandonada', largou(c.resumo), c.registro, j.marco && JSON.parse(j.marco)); } return recomecar(de); }
     const { resumo, registro: R } = contar(j, T, j.a.h0), guardou = inc.fechar('terminada', resumo, R), f = T.fins[j.a.fim] || T.fins.silencio, E = j.epilogo(), L = R.itens.ganhos.map(i => i.nome + (i.n > 1 ? ` (${i.n})` : '')); const ok = await Promise.race([guardou, new Promise(r => setTimeout(() => r(null), 6000))]);
     const de = await cartao(sai => [titulo(f[0]), el('p', {}, f[1]), E.length ? el('ul', { classe: 'epilogo' }, E.map(l => el('li', {}, l))) : null, el('h3', {}, 'O que Ícaro leva'), el('p', {}, L.length ? L.join(', ') + '.' : 'Só a história.'), conta(`${R.salas.vistas.length} de ${SALAS.length} lugares, ${R.pistas.length} de ${T.pistas.length} pistas, ${j.h.pv} de ${j.h.pvMax} de vida${R.quedas.length ? `, ${R.quedas.length} ${R.quedas.length === 1 ? 'queda' : 'quedas'}` : ''}.`), conta(ok ? 'Guardado no registro da campanha. A ficha continua como estava.' : 'Sem conexão agora. Fica guardado neste aparelho e vai para a campanha quando a internet voltar.'), linha(bt('Outra aventura', () => sai(1), true), bt('Jogar esta de novo', () => sai(0)))], false, 'largo'); if (de) return location.reload(); await recomecar(false); } };
-function contarSeguro(registro) { return { registro: registro || {}, resumo: 'Incursão deixada pela metade: ele preferiu começar de novo.' }; }
+// o que ele já tinha feito continua escrito, mesmo que tenha preferido começar de novo
+function largou(resumo) { const t = 'Deixada pela metade: ele preferiu começar de novo.'; return resumo?.startsWith(t) ? resumo : t + (resumo ? '\n' + resumo : ''); }

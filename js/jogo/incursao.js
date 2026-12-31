@@ -7,13 +7,13 @@ async function pede(nome, corpo, { solta = false, espera = 15000 } = {}) { const
 const b64 = B => { let s = ''; for (let i = 0; i < B.length; i += 8192) s += String.fromCharCode(...B.subarray(i, i + 8192)); return btoa(s); };
 async function abrirPacote({ arquivo, chave }) { const r = await fetch(arquivo); if (!r.ok) throw new Error('pacote ' + r.status); const D = new Uint8Array(await r.arrayBuffer()), K = await crypto.subtle.importKey('raw', Uint8Array.from(atob(chave), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']), B = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: D.subarray(0, 12) }, K, D.subarray(12))), n = new DataView(B.buffer).getUint32(0, true), T = JSON.parse(new TextDecoder().decode(B.subarray(4, 4 + n))); for (const k in T.imagens) { const [o, l] = T.imagens[k]; T.imagens[k] = 'data:image/webp;base64,' + b64(B.subarray(4 + n + o, 4 + n + o + l)); } return T; }
 export class Incursao {
-  constructor(masmorra) { this.masmorra = masmorra; this.id = null; this.fila = null; this.relogio = 0; this.tentou = 0; this.situacao = 'ok'; this.mudou = () => {}; }
+  constructor(masmorra, arquivo) { this.masmorra = masmorra; this.arquivo = arquivo; this.id = null; this.fila = null; this.relogio = 0; this.tentou = 0; this.situacao = 'ok'; this.mudou = () => {}; }
   // busca a masmorra, os números da ficha e, se houver, a incursão que ficou pela metade
-  async abrir() { const guardada = casa.ler('incursao_' + this.masmorra); let r; try { r = await pede('rpg_masmorra_abrir', { p_masmorra: this.masmorra, p_incursao: guardada }); if (r?.pacote?.arquivo) r.pacote = await abrirPacote(r.pacote); } catch (e) { throw new Error(e.status || e.name !== 'TypeError' ? 'Esta masmorra não abriu agora. Tente de novo daqui a pouco.' : 'Esta masmorra precisa de internet para abrir. Confira a conexão e tente de novo.', { cause: e }); }
+  async abrir() { const guardada = casa.ler('incursao_' + this.masmorra); let r; try { r = await pede('rpg_masmorra_abrir', { p_masmorra: this.masmorra, p_incursao: guardada }); if (r?.pacote?.arquivo) r.pacote = await abrirPacote({ ...r.pacote, arquivo: this.arquivo || r.pacote.arquivo }); } catch (e) { throw new Error(e.status || e.name !== 'TypeError' ? 'Esta masmorra não abriu agora. Tente de novo daqui a pouco.' : 'Esta masmorra precisa de internet para abrir. Confira a conexão e tente de novo.', { cause: e }); }
     if (!r?.pacote || !r.heroi) throw new Error('Esta masmorra ainda não está pronta para abrir.');
     let volta = r.incursao?.status === 'andando' && r.incursao.estado ? r.incursao : null; const presa = this.presa();
     // sobrou algo que não chegou ao banco: vai agora, e o que estava pela metade vale mais que o do banco
-    if (presa) { this.fila = presa; await this.mandar(); if (presa.p_status !== 'andando') volta = null; else if (presa.p_id === guardada && presa.p_estado && r.incursao?.status !== 'terminada' && r.incursao?.status !== 'abandonada') volta = { id: guardada, estado: presa.p_estado, registro: presa.p_registro }; }
+    if (presa) { this.fila = presa; await this.mandar(); if (presa.p_status !== 'andando') volta = null; else if (presa.p_id === guardada && presa.p_estado && r.incursao?.status !== 'terminada' && r.incursao?.status !== 'abandonada') volta = { id: guardada, estado: presa.p_estado, registro: presa.p_registro, resumo: presa.p_resumo }; }
     this.id = volta ? volta.id : novoId(); casa.por('incursao_' + this.masmorra, this.id); if (!this.ouve) { this.ouve = 1; globalThis.addEventListener?.('online', () => this.tentar(0)); globalThis.addEventListener?.('pagehide', () => this.sair()); }
     return { ...r, volta }; }
   presa() { try { const p = JSON.parse(casa.ler('fila_' + this.masmorra)); return p?.p_id && p.p_masmorra === this.masmorra ? p : null; } catch { return null; } }
@@ -24,7 +24,7 @@ export class Incursao {
   diz(s) { if (s !== this.situacao) { this.situacao = s; this.mudou(s); } }
   sair() { const f = this.fila; if (!f) return; const t = JSON.stringify(f).length; pede('rpg_incursao_gravar', t < 60000 ? f : { ...f, p_estado: null }, { solta: true }).catch(() => {}); }
   // fecha esta e deixa pronta uma nova
-  async fechar(status, resumo, registro) { await this.gravar(status, resumo, registro, null, true); const ok = !this.fila; this.id = novoId(); casa.por('incursao_' + this.masmorra, this.id); return ok; } }
+  async fechar(status, resumo, registro, estado = null) { await this.gravar(status, resumo, registro, estado, true); const ok = !this.fila; this.id = novoId(); casa.por('incursao_' + this.masmorra, this.id); return ok; } }
 /* ---------- o que aconteceu, em dados e em português ---------- */
 const lista = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L.at(-1), vezes = n => n === 1 ? '1 vez' : n + ' vezes';
 // j: o jogo. T: os textos da masmorra. h0: como Ícaro entrou. Tudo sai do estado das regras, nada é adivinhado
