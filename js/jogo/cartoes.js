@@ -6,15 +6,17 @@ import { MAESTRIAS, PERICIAS } from './arsenal.js';
 import { GRUPOS } from './arena.js';
 import { desenho } from './icones.js';
 import { abrirLupa } from './lupa.js';
-const CHAVES = Object.keys(ITENS), RETRATOS = Object.keys(GRUPOS);
+const CHAVES = Object.keys(ITENS), FOLHA = 'esqueleto arqueiro carnical sombra armadura cao aranha escorpiao cubo geleia morcegos gargula cranio lanterna mimico verme estalagmite minotauro soprador rei'.split(' '), RETRATOS = [...FOLHA, ...Object.keys(GRUPOS).filter(k => !FOLHA.includes(k))];
+// o retratinho de um bicho: um pedaço da folha dos vinte primeiros, ou um arquivo só dele
+export function retratinho(f, k) { const i = FOLHA.indexOf(k); if (i >= 0) f.style.backgroundPosition = `${i % 5 * 25}% ${Math.floor(i / 5) * 33.333}%`; else { f.style.backgroundImage = `url("assets/jogo/bicho/${k}.webp")`; f.style.backgroundSize = 'cover'; f.style.backgroundPosition = 'center'; } return f; }
 const LENTE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6M10 7.500v5M7.500 10h5"/></svg>';
 export function montarCartoes({ el, bt, titulo, cartao, guarda, sons, G, fala, mirar, atualizar, pintarCaderno }) {
   const html = (t, c, s) => { const e = el(t, { classe: c }); e.innerHTML = s; return e; }, ic = (n, t = 24) => html('span', 'icone', desenho(n, t)), icone_ = n => ic(n, 20), sinal = n => n < 0 ? '− ' + -n : '+ ' + n;
   /* ---------- figuras ---------- */
   // itens da aventura (av.itens) valem tanto quanto os do jogo; av.arte troca a figura de qualquer um
-  const item = k => G().AV.itens?.[k] || ITENS[k] || G().jogo?.armaDe(k) || G().jogo?.poder(k) || { nome: k, curto: '', diz: '' }, arte = k => G().AV.arte?.[k], foto = (src, c = '') => el('img', { classe: 'arte ' + c, src, alt: '', draggable: 'false' });
+  const item = k => G().AV.itens?.[k] || ITENS[k] || G().jogo?.armaDe(k) || G().jogo?.poder(k) || { nome: k, curto: '', diz: '' }, arte = k => G().AV.arte?.[k] || (MORTOS[k]?.arte ? { img: MORTOS[k].arte } : null), foto = (src, c = '') => el('img', { classe: 'arte ' + c, src, alt: '', draggable: 'false' });
   const figura = (k, c = '') => { const a = arte(k)?.img || item(k).img; if (a) return foto(a, c); const i = CHAVES.indexOf(k), f = el('i', { classe: 'item ' + c }); if (i < 0) return html('i', 'item vazio ' + c, desenho(G().jogo?.armaDe(k)?.icone || G().jogo?.poder(k)?.icone || 'marca', 40)); f.style.backgroundPosition = `${i % 6 * 20}% ${Math.floor(i / 6) * 50}%`; return f; };
-  const retrato = (k, c = '') => { const f = el('i', { classe: 'retrato ' + c }), i = RETRATOS.indexOf(k), a = arte(k)?.img; if (k === 'icaro') f.classList.add('icaro'); else if (i >= 0) f.style.backgroundPosition = `${i % 5 * 25}% ${Math.floor(i / 5) * 33.333}%`; else if (a) { f.style.backgroundImage = `url("${a}")`; f.style.backgroundSize = 'cover'; } else f.classList.add(k === 'pessegueiro' ? 'arvore' : 'sem'); return f; };
+  const retrato = (k, c = '') => { const f = el('i', { classe: 'retrato ' + c }), a = arte(k)?.img; if (k === 'icaro') f.classList.add('icaro'); else if (RETRATOS.includes(k)) retratinho(f, k); else if (a) { f.style.backgroundImage = `url("${a}")`; f.style.backgroundSize = 'cover'; } else f.classList.add(k === 'pessegueiro' ? 'arvore' : 'sem'); return f; };
   // o rosto de uma pessoa: a imagem dela, ou a inicial do nome
   const rostoDe = (n, c = '') => { const a = n.retrato || arte(n.id)?.img, f = el('i', { classe: 'retrato gente ' + c }, a ? null : n.nome[0]); if (a) f.style.backgroundImage = `url("${a}")`; return f; };
   // a figura vira botão: um toque abre em tamanho grande

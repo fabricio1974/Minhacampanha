@@ -7,3 +7,5 @@
 - `adega.dat`: miniaturas de Lorc e Delapouite, da mesma coleção e licença (CC BY 3.0), também coloridas e contornadas para este jogo; os retratos vêm dos modelos 3D do próprio jogo e das ilustrações da campanha.
   - Lorc: tied-scroll, crown-coin, jeweled-chalice, pouring-chalice, spiked-fence, bandage-roll
   - Delapouite: coins, two-coins, waterskin, sickle, honey-jar, rope-coil, powder-bag, old-lantern, war-pick
+- `bicho/`: retratos feitos a partir dos modelos 3D do próprio jogo.
+- `arte/`: as ilustrações de onde saíram os seis bichos mais novos da arena. São de seus autores, guardadas no banco de imagens da campanha; as assinaturas estão como vieram. A do colosso é da Kobold Press.
