@@ -4,7 +4,6 @@ import { Massa, M, cor, acaso } from './massa.js';
 import { FERAS } from './feras.js';
 import { arvore, armarArvore, bote, susto, suave } from './arvore.js';
 import { pessegueiro } from './pessegueiro.js';
-import { FERAS } from './feras.js';
 import { corvo } from './almas.js';
 const PI = Math.PI, C = Math.cos, S = Math.sin, OSSO = cor('#ded0ac'), PRETO = cor('#1e1510'), esc = (c, k) => c.map(v => Math.min(1, v * k)), mist = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const olho = (m, p, r, c, o, liso = 1) => { m.bola(p, [r, r * .8, r], { n: 8, k: 6, o: [o], mat: M.luz, c: cor(c), contorno: liso ? .5 : 0 }); }, dente = (m, a, b, r, o, c = OSSO) => m.tubo([a, b], t => r * (1 - t * .92), { n: 5, o: [o], mat: M.osso, c, contorno: .3 }), par = f => { f(-1, 'D'); f(1, 'E'); };
