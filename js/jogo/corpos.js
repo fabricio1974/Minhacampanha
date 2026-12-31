@@ -1,6 +1,7 @@
 // Os bichos: corpos que não são de gente, cada um com os seus ossos (arvore.js) e o seu jeito de se mexer. Todos olham para +y; 4 passos são um quadrado.
 // anima(a): a = { s: segundos, f: fase do passo, anda: 0 ou 1, luta, atk: andamento do golpe ou null, nome: golpe, dor, cai, nasce, q: a criatura das regras }
 import { Massa, M, cor, acaso } from './massa.js';
+import { FERAS } from './feras.js';
 import { arvore, armarArvore, bote, susto, suave } from './arvore.js';
 import { pessegueiro } from './pessegueiro.js';
 import { FERAS } from './feras.js';
