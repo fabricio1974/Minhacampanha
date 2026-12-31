@@ -1,0 +1,5 @@
+// As aventuras que aparecem na abertura, nesta ordem. Uma aventura nova entra com um import e um nome na lista.
+import { POMAR } from './pomar.js';
+import { CRIPTA } from './cripta1.js';
+import { ARENA } from './arena.js';
+export const AVENTURAS = [POMAR, CRIPTA, ARENA];
