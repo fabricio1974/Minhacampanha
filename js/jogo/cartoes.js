@@ -16,8 +16,8 @@ export function montarCartoes({ el, bt, titulo, cartao, guarda, sons, G, fala, m
   const vistos = () => new Set(guarda.ler('vistos', '').split(',').filter(Boolean)), lembrar = k => { const V = vistos(); if (V.has(k)) return false; V.add(k); guarda.por('vistos', [...V].join(',')); return true; };
   const ficha = k => { const a = arte(k), M = MORTOS[k]; return { nome: a?.nome || M?.nome || k, frase: a?.frase || M?.diz || '', img: a?.img }; };
   const cartaoDe = (k, novo, fim = 'Lutar') => cartao(sai => { const f = ficha(k); return [el('div', { classe: 'encontro' }, f.img ? foto(f.img, 'grande') : retrato(k, 'grande'), el('div', {}, novo && el('p', { classe: 'conta' }, 'Primeiro encontro'), titulo(f.nome), el('p', { classe: 'inscricao' }, f.frase), el('div', { classe: 'linha' }, bt(novo ? fim : 'Voltar', () => sai(), true))))]; }, false, 'largo apresenta');
-  // na primeira vez que alguém aparece: com arte ganha o cartão; sem arte, só entra no bestiário. força: mostra mesmo já visto
-  async function apresentar(tipos, fim) { for (const k of new Set(tipos)) { const nova = lembrar(k); if (nova && arte(k)?.img) { sons.tocar('folha'); await cartaoDe(k, true, fim); } } }
+  // na primeira vez que alguém aparece: ganha o cartão, com a arte dele ou o retrato do modelo; criatura sem nenhum dos dois só entra no bestiário. força: mostra mesmo já visto
+  async function apresentar(tipos, fim) { for (const k of new Set(tipos)) { const nova = lembrar(k); if (nova && (arte(k)?.img || RETRATOS.includes(k) || k === 'pessegueiro')) { sons.tocar('folha'); await cartaoDe(k, true, fim); } } }
   /* ---------- mochila ---------- */
   let escolhido = null;
   const conta = () => { const j = G().jogo; return USAVEIS.reduce((s, k) => s + (j.bolsa[k] || 0), 0) + j.h.pocao; };

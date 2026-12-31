@@ -6,11 +6,23 @@ export const NV = 17;                                       // números por pont
 const PI = Math.PI, C = Math.cos, S = Math.sin;
 export const cor = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const acaso = s => { let h = Math.imul(s * 97 + 13, 2654435761) >>> 0; const r = () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; r.ent = (a, b) => a + (b - a) * r(); return r; };
+// peça grande com poucos lados ganha anéis e colunas no meio, em curva: a beirada deixa de parecer facetada. Os pontos dados não saem do lugar
+const LADO = .125, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+function curva(a, b, p, q) { const l = dist(a, b) * .13, d = [0, 1, 2].map(k => (a[k] + b[k] - p[k] - q[k]) / 16), t = Math.hypot(...d), f = t > l ? l / t : 1; return [0, 1, 2].map(k => (a[k] + b[k]) / 2 + d[k] * f); }
+function presa(a, b) { if (a[0] === b[0] && (a[1] || a[0]) === (b[1] || b[0])) return [a[0], a[1], ((a[2] || 0) + (b[2] || 0)) / 2]; const W = {}; for (const v of [a, b]) { const w = v[1] ? v[2] || 0 : 0; W[v[0]] = (W[v[0]] || 0) + (1 - w) / 2; if (w) W[v[1]] = (W[v[1]] || 0) + w / 2; } const [x, y] = Object.entries(W).sort((m, n) => n[1] - m[1]); return y ? [x[0], y[0], y[1] / (x[1] + y[1])] : [x[0]]; }
+const meio = (a, b, p, q, o, c, u) => ({ ...a, p: curva(a.p, b.p, p.p, q.p), o: presa(a.o || o, b.o || o), c: a.c || b.c ? (a.c || c).map((v, i) => (v + (b.c || c)[i]) / 2) : undefined, uv: u });
+function amaciar(P, volta, o, c) { if (P[0][0].n) return P; for (let vez = 0; vez < 2; vez++) { let ni = P.length, nj = P[0].length, sj = 0, si = 0; if (ni < 3 && nj < 5) return P; const uv = (v, i, j, n) => v.uv || [j / n, i];
+    if (P.some(L => L.some(v => !v.uv))) P = P.map((L, i) => L.map((v, j) => ({ ...v, uv: uv(v, i, j, nj) })));
+    for (const L of P) { let s = 0; for (let j = 0; j < (volta ? nj : nj - 1); j++) s += dist(L[j].p, L[(j + 1) % nj].p); sj = Math.max(sj, s / nj); } const vao = P.map((L, i) => i ? L.reduce((s, v, j) => s + dist(v.p, P[i - 1][j].p), 0) / nj : 0); si = Math.max(...vao);
+    const fj = (sj > LADO || nj < 14 && sj > .055 && !vez) && nj >= 5 && nj < 40, fi = si > LADO * 1.35 && ni >= 4; if (!fj && !fi) return P;
+    if (fj) P = P.map(L => { const N = [], g = j => volta ? L[(j + nj) % nj] : L[Math.max(0, Math.min(nj - 1, j))]; for (let j = 0; j < nj; j++) { N.push(L[j]); if (!volta && j === nj - 1) break; const u = L[j].uv, w = j === nj - 1 ? u.map((x, k) => x + (x - L[j - 1].uv[k]) / 2) : u.map((x, k) => (x + L[j + 1].uv[k]) / 2); N.push(meio(L[j], g(j + 1), g(j - 1), g(j + 2), o, c, w)); } return N; });
+    if (fi) { const N = [], g = i => P[Math.max(0, Math.min(ni - 1, i))]; for (let i = 0; i < ni; i++) { N.push(P[i]); if (i < ni - 1 && vao[i + 1] > LADO * 1.35) N.push(P[i].map((v, j) => meio(v, P[i + 1][j], g(i - 1)[j], g(i + 2)[j], o, c, v.uv.map((x, k) => (x + P[i + 1][j].uv[k]) / 2)))); } P = N; } } return P; }
 export class Massa {
-  constructor(ossos) { this.ossos = ossos; this.V = []; this.I = []; this.n = 0; }
+  constructor(ossos, liso = true) { this.ossos = ossos; this.liso = liso; this.V = []; this.I = []; this.n = 0; }
   osso(b) { const i = this.ossos.indexOf(b); if (i < 0) throw new Error('osso ' + b); return i; }
   // grade de pontos: P[i][j] = { p, o: [a, b, peso], c, uv }. volta: a última coluna liga na primeira
-  grade(P, { mat = M.pano, c = [1, 1, 1], volta = true, contorno = 1, vira = false, o = null, dupla = false } = {}) {
+  grade(P, { mat = M.pano, c = [1, 1, 1], volta = true, contorno = 1, vira = false, o = null, dupla = false, liso = true } = {}) {
+    if (liso && this.liso) P = amaciar(P, volta, o, c);
     const ni = P.length, nj = P[0].length, base = this.n, sorte = (base * .6180339) % 1, em = (i, j) => P[Math.max(0, Math.min(ni - 1, i))][volta ? (j + nj) % nj : Math.max(0, Math.min(nj - 1, j))].p;
     // o meio da peça diz para que lado é "fora"
     for (let i = 0; i < ni; i++) for (let j = 0; j < nj; j++) { const v = P[i][j]; let n = cruz(tira(em(i, j + 1), em(i, j - 1)), tira(em(i + 1, j), em(i - 1, j))); if (tam(n) < 1e-7) { const k = i < ni / 2 ? 1 : -1; n = cruz(tira(em(i + k, j + 1), em(i + k, j - 1)), tira(em(i + 1, j), em(i - 1, j))); if (tam(n) < 1e-7) n = tira(em(i, j), em(i + k, j)); } n = norma(n); if (vira) n = vezes(n, -1); if (v.n) n = v.n; const cc = v.c || c, [a, b, w] = v.o || o, uv = v.uv || [j / nj, i]; this.V.push(...v.p, ...n, ...cc, ...uv, this.osso(a), this.osso(b || a), w || 0, v.mat ?? mat, v.k ?? contorno, sorte); this.n++; }
