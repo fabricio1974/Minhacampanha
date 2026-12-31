@@ -59,7 +59,7 @@ export const NASCENTE = { id: 'nascente', nome: 'Véspera em Vrysoula', resumo: 
     for (const n of GENTE) { const g = T.gente[n.id]; Object.assign(n, { nome: g.nome, arte: g.img, foco: g.foco, zoom: g.zoom, retrato: g.img, falas: falas(g) }); }
     Object.assign(this, { textos: T, pistas: T.pistas, capa: T.capa, salaArte: T.salaArte, chegada: T.chegada, caiuFala: T.caiuFala }); for (const [k, l] of Object.entries(this.lutas)) l.fala = T.lutas[k]; this.ui = montarUi(); },
   nomeItem: k => ITENS[k]?.nome,
-  salvar(j) { if (!j.a) return; const { resumo, registro } = conta(j); inc.gravar('andando', resumo, registro, null); },
+  salvar(j) { if (!j.a || /[?&]vitrine=/.test(globalThis.location?.search || '')) return; const { resumo, registro } = conta(j); inc.gravar('andando', resumo, registro, null); },
   aviso(e, j) { if (e.t === 'fim' && !e.venceu) this.salvar(j); },
   async fim(venceu, { recomecar, cartao, el, bt, titulo, jogo: j, contar }) { const linha = (...b) => el('div', { classe: 'linha' }, ...b), miudo = t => el('p', { classe: 'conta' }, t);
     if (!venceu) { const de = await cartao(sai => [titulo('Ícaro caiu'), el('p', {}, T.caiu[j.luta] || T.caiuFala), linha(bt('Tentar de novo', () => sai(true), true), bt('Começar de novo', () => sai(false)))]); if (!de) { const c = conta(j); await inc.fechar('abandonada', largou(c.resumo), c.registro, null); return recomecar(false); } const turba = j.luta === 'turba'; await recomecar(true); if (turba) { delete j.f.turba; await j.meiaNoite(); } return; }
