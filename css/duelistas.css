@@ -1,0 +1,4 @@
+/* cartões da Taverna do Casco Pendurado */
+#cartao.duelo .cena{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover;object-position:50% 40%;border:2px solid var(--tinta);border-radius:9px;margin:0 0 14px;box-shadow:0 3px 12px rgba(40,22,8,.35)}#cartao.duelo .epilogo{margin:10px 0 12px;padding-left:18px}#cartao.duelo .epilogo li{margin:0 0 5px}
+#cartao.duelo .respostas{display:grid;gap:8px}#cartao.duelo .respostas .bt{text-align:left;min-height:46px;height:auto;line-height:1.25;padding:9px 14px}
+@media (max-width:640px){#cartao.duelo .cena{max-height:36vh}}
