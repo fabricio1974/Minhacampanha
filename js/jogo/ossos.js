@@ -1,13 +1,14 @@
 // O esqueleto de quem anda na cripta e as poses. Braços e pernas procuram o ponto que a mão ou o pé tem de alcançar; a arma manda nas mãos.
-import { un, mul, mover, girar, ponto, rumo, soma, tira, norma, vezes, cruz, tam, entre, eixos, inversa, pontoi } from './mat4.js';
+import { un, mul, mover, girar, ponto, rumo, soma, tira, norma, vezes, cruz, tam, entre, eixos, inversa, pontoi, escalar } from './mat4.js';
 export const OSSOS = ['raiz', 'quadril', 'coluna', 'peito', 'pescoco', 'cabeca', 'bracoD', 'antebracoD', 'maoD', 'bracoE', 'antebracoE', 'maoE', 'coxaD', 'canelaD', 'peD', 'coxaE', 'canelaE', 'peE', 'arma', 'capa1', 'capa2', 'capa3', 'asaD1', 'asaD2', 'asaD3', 'asaE1', 'asaE2', 'asaE3', 'escudo', 'pano'];
 // lugares das juntas com o corpo de pé, braços caídos. D é a direita do boneco, que fica no -x
 export const J = { quadril: [0, 0, 2.42], coluna: [0, 0, 2.80], peito: [0, 0, 3.22], pescoco: [0, -.02, 3.92], cabeca: [0, .02, 4.08], ombro: [.58, -.02, 3.68], cotovelo: [.58, -.02, 2.92], punho: [.58, -.02, 2.20], coxa: [.23, 0, 2.38], joelho: [.23, 0, 1.30], tornozelo: [.23, 0, .24], capa1: [0, -.24, 3.66], capa2: [0, -.30, 2.70], capa3: [0, -.32, 1.75], asa1: [.16, -.26, 3.42], asa2: [1.25, -.36, 4.40], asa3: [2.25, -.40, 3.95] };
 // nas poses, x positivo dobra para a frente
 const dobra = ([x, y, z]) => girar([-x, y, z]);
 const lado = (p, s) => [p[0] * s, p[1], p[2]], L_BRACO = .76, L_ANTE = .72, L_COXA = 1.08, L_CANELA = 1.06;
+// testa: tamanho da cabeça (criança tem a cabeça maior para o corpo)
 /* a pose é um saco de números: tudo o que falta vem de BASE. Alvos de mão e pé em coordenadas da raiz (o boneco olha para +y) */
-export const BASE = { alto: 0, sobe: 0, quadril: [0, 0, 0], desvio: [0, 0, 0], coluna: [0, 0, 0], peito: [0, 0, 0], cabeca: [0, 0, 0], peD: [-.24, .02, .24], peE: [.24, .02, .24], pontaD: 0, pontaE: 0, giroPeD: .12, giroPeE: -.12, arma: [-.72, .34, 1.9], rumo: [0, .02, 1], maoD: null, maoE: null, pegaD: 0, pegaE: null, soltaE: [.74, .10, 2.26], soltaD: [-.74, .10, 2.26], cotoD: [-.55, -.8, -.35], cotoE: [.55, -.8, -.35], joelho: 1, capa: [.04, .05, .05], asas: 0, bate: 0, escudo: null, deita: [0, 0, 0], tam: 1, pano: 0 };
+export const BASE = { alto: 0, sobe: 0, quadril: [0, 0, 0], desvio: [0, 0, 0], coluna: [0, 0, 0], peito: [0, 0, 0], cabeca: [0, 0, 0], peD: [-.24, .02, .24], peE: [.24, .02, .24], pontaD: 0, pontaE: 0, giroPeD: .12, giroPeE: -.12, arma: [-.72, .34, 1.9], rumo: [0, .02, 1], maoD: null, maoE: null, pegaD: 0, pegaE: null, soltaE: [.74, .10, 2.26], soltaD: [-.74, .10, 2.26], cotoD: [-.55, -.8, -.35], cotoE: [.55, -.8, -.35], joelho: 1, capa: [.04, .05, .05], asas: 0, bate: 0, escudo: null, deita: [0, 0, 0], tam: 1, pano: 0, testa: 1 };
 export const mistura = (a, b, t) => { if (t <= 0) return a; if (t >= 1) return b; const o = {}; for (const k in BASE) { const x = a[k] ?? BASE[k], y = b[k] ?? BASE[k]; o[k] = typeof x === 'number' && typeof y === 'number' ? x + (y - x) * t : Array.isArray(x) && Array.isArray(y) ? entre(x, y, t) : t < .5 ? x : y; } return o; };
 export const completa = p => ({ ...BASE, ...p });
 // membro de dois ossos: do ombro A ao alvo T, com o cotovelo apontado para polo. Devolve as duas matrizes, com o osso caindo para -z
@@ -18,7 +19,7 @@ for (const [q, s] of [['D', -1], ['E', 1]]) for (const [n, p] of [['braco', J.om
 export function armar(pose, X, saida = new Float32Array(OSSOS.length * 16)) {
   const p = pose, W = {}, junta = (pai, de, a, r) => mul(W[pai], mul(mover(a[0] - de[0], a[1] - de[1], a[2] - de[2]), dobra(r)));
   W.raiz = mul(mover(0, 0, p.sobe), dobra(p.deita)); W.quadril = mul(W.raiz, mul(mover(J.quadril[0] + p.desvio[0], J.quadril[1] + p.desvio[1], J.quadril[2] + p.desvio[2] + p.alto), dobra(p.quadril)));
-  W.coluna = junta('quadril', J.quadril, J.coluna, p.coluna); W.peito = junta('coluna', J.coluna, J.peito, p.peito); const olha = p.cabeca; W.pescoco = junta('peito', J.peito, J.pescoco, vezes(olha, .35)); W.cabeca = junta('pescoco', J.pescoco, J.cabeca, vezes(olha, .65));
+  W.coluna = junta('quadril', J.quadril, J.coluna, p.coluna); W.peito = junta('coluna', J.coluna, J.peito, p.peito); const olha = p.cabeca; W.pescoco = junta('peito', J.peito, J.pescoco, vezes(olha, .35)); W.cabeca = junta('pescoco', J.pescoco, J.cabeca, vezes(olha, .65)); if (p.testa !== 1) W.cabeca = mul(W.cabeca, escalar(p.testa));
   const dr = norma(p.rumo), cima = Math.abs(dr[2]) > .92 ? [0, -1, .1] : [0, 0, 1], arma = eixos(p.arma, dr, cima); W.arma = mul(W.raiz, arma);
   const pega = k => rumoPonto(W.raiz, soma(p.arma, dr, k)), maos = {};
   for (const [q, s] of [['D', -1], ['E', 1]]) { const A = ponto(W.peito, tira(lado(J.ombro, s), J.peito)), k = p['pega' + q], T = k != null ? pega(k) : ponto(W.raiz, p['solta' + q]), pol = rumo(W.peito, p['coto' + q]), [b, a, F] = membro(A, T, L_BRACO, L_ANTE, pol, rumo(W.peito, [0, 1, 0])); W['braco' + q] = b; W['antebraco' + q] = a; const m = new Float32Array(a); m[12] = F[0]; m[13] = F[1]; m[14] = F[2]; W['mao' + q] = m; maos[q] = F;
