@@ -4,7 +4,7 @@ import { Modelo, MAT, P } from '../modelar.js';
 export const Q = 4;
 const { pedra, porta, ouro, viga, laje, fogo, vao, cal, runa, tinta } = MAT;
 export function montarMapa(semente, tema = 'cripta', o = {}) {
-  const p = interior(semente, tema, o), { G, L, A, salas, portas } = p, i_ = (x, y) => y * L + x, X0 = -L * Q / 2, Y0 = -A * Q / 2, g = (x, y) => x < 0 || y < 0 || x >= L || y >= A ? 0 : G[i_(x, y)], casa = (x, y) => [Math.floor((x - X0) / Q), Math.floor((y - Y0) / Q)], meio = (x, y) => [X0 + (x + .5) * Q, Y0 + (y + .5) * Q];
+  const p = o.pronta || interior(semente, tema, o), { G, L, A, salas, portas } = p, i_ = (x, y) => y * L + x, X0 = -L * Q / 2, Y0 = -A * Q / 2, g = (x, y) => x < 0 || y < 0 || x >= L || y >= A ? 0 : G[i_(x, y)], casa = (x, y) => [Math.floor((x - X0) / Q), Math.floor((y - Y0) / Q)], meio = (x, y) => [X0 + (x + .5) * Q, Y0 + (y + .5) * Q];
   // regiões: 1 a n são as salas; cada corredor ganha o número seguinte
   const R = new Int16Array(L * A); let nr = salas.length; for (let i = 0; i < L * A; i++) if (G[i] > 0) R[i] = G[i]; for (let i = 0; i < L * A; i++) if (G[i] === -1 && !R[i]) { nr++; const F = [i]; R[i] = nr; while (F.length) { const c = F.pop(); for (const d of [1, -1, L, -L]) if (G[c + d] === -1 && !R[c + d]) { R[c + d] = nr; F.push(c + d); } } }
   const perto = (x, y) => { const [a, b] = casa(x, y); let m = 0, d0 = 1e9; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const X = a + i, Y = b + j; if (!g(X, Y)) continue; const [cx, cy] = meio(X, Y), d = Math.max(Math.abs(cx - x), Math.abs(cy - y)); if (d < d0) { d0 = d; m = R[i_(X, Y)]; } } return m; };

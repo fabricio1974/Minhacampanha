@@ -14,5 +14,5 @@ export const CRIPTA = {
   lutas: {
     cripta: { sala: 3, gatilho: 'dentro', fala: 'As lajes se arrastam. Os mortos se levantam.', quem: [['esqueleto', 13, 9, 'levantar'], ['esqueleto', 15, 8, 'levantar'], ['esqueleto', 13, 10, 'levantar'], ['esqueleto', 17, 9, 'levantar'], ['arqueiro', 18, 10, 'levantar']], onda: { rodada: 3, fala: 'A última laje se parte por dentro.', quem: [['carnical', 13, 9, 'levantar'], ['arqueiro', 15, 8, 'levantar']] } },
     fosso: { sala: 5, gatilho: 'dentro', fala: 'Do outro lado do fosso, alguém larga o que estava comendo.', quem: [['carnical', 17, 1], ['carnical', 18, 4], ['arqueiro', 19, 2], ['arqueiro', 15, 1]] },
-    sombras: { sala: 4, gatilho: 'erro', fala: 'A chama apaga. O escuro toma forma.', quem: [['sombra', 2, 12], ['sombra', 7, 13], ['sombra', 4, 11]] },
+    sombras: { fogo: 1, sala: 4, gatilho: 'erro', fala: 'A chama apaga. O escuro toma forma.', quem: [['sombra', 2, 12], ['sombra', 7, 13], ['sombra', 4, 11]] },
     rei: { sala: 2, gatilho: 'dentro', fala: 'O rei se senta no sepulcro e estende a mão para a espada.', quem: [['rei', 4, 5, 'levantar'], ['esqueleto', 2, 2], ['esqueleto', 7, 2]] } } };
