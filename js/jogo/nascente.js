@@ -39,7 +39,7 @@ function montarUi() { const som = n => globalThis.cripta?.cena?.som(n), palco = 
 /* ---------- a aventura ---------- */
 export const NASCENTE = { id: 'nascente', nome: 'Véspera em Vrysoula', resumo: 'Citera, véspera de Ano-Novo. A barca só sai depois de Reis, e a vila onde Ícaro desce está sem água.', selo: 'Fora da campanha: nada muda na ficha. O resultado fica guardado.', mochilaPropria: true,
   chegada: '', caiuFala: '', textos: null, ui: null, arte: {}, itens: {}, salaFala: {}, salaArte: {}, capa: null, pistas: [], Jogo: JogoNascente, npcs: GENTE,
-  planta, comeco: [7, 5], salas: { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, I: 9, J: 10 }, livres: [],
+  planta, comeco: [7, 5], salas: { entrada: 1, A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, I: 9, J: 10 }, livres: [],
   ocupadas: [[11, 3], [2, 9], [22, 3], [20, 5], [4, 15], [8, 15], [4, 18], [8, 18], [17, 15], [21, 15], [25, 15], [17, 18], [21, 18], [25, 18], [31, 3], [36, 3], [31, 8], [36, 8], [29, 22], [37, 27], [32, 25], [43, 15], [42, 3], [45, 3], [47, 6], [41, 6], [40, 9], [47, 9], [40, 2]], fosso: [],
   portas: [{ id: 'forja', em: [13, 4, 1, 0], tipo: 'folha' }, { id: 'tampa', em: [6, 9, 0, 1], tipo: 'grade', trancada: true }, { id: 'aqueduto', em: [11, 16, 1, 0], tipo: 'folha' }, { id: 'canal', em: [27, 16, 1, 0], tipo: 'folha' }, { id: 'subida', em: [33, 13, 0, -1], tipo: 'folha' }, { id: 'patio', em: [36, 5, 1, 0], tipo: 'folha' }, { id: 'cera', em: [44, 9, 0, 1], tipo: 'folha' }, { id: 'tanque', em: [44, 18, 0, 1], tipo: 'folha' }, { id: 'nascente', em: [33, 19, 0, 1], tipo: 'folha' }, { id: 'escada', em: [37, 24, 1, 0], tipo: 'nobre', trancada: true }],
   braseiros: [], respiros: [], ordem: [], baus: [],
